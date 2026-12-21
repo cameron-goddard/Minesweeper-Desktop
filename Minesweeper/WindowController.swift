@@ -17,19 +17,17 @@ class WindowController: NSWindowController {
         let item = NSMenuToolbarItem(itemIdentifier: .toolbarThemesMenuItem)
         item.label = "Themes"
         item.toolTip = "Themes"
-
-        if #available(macOS 26.0, *) {
-            item.image = NSImage(systemSymbolName: "paintbrush", accessibilityDescription: nil)?
-                .withSymbolConfiguration(.init(scale: .medium))
-        } else {
-            item.image = NSImage(systemSymbolName: "paintbrush", accessibilityDescription: nil)
-        }
-
+        item.image = .toolbarSymbol("paintbrush", accessibilityDescription: "Themes")
+        item.showsIndicator = false
         return item
     }()
 
     private var statsWC: NSWindowController = {
-        NSStoryboard.main.instantiateController(withIdentifier: "Stats") as! NSWindowController
+        let controller =
+            NSStoryboard.main.instantiateController(withIdentifier: "Stats") as! NSWindowController
+        let panel = controller.window as! NSPanel
+        panel.becomesKeyOnlyIfNeeded = true
+        return controller
     }()
 
     var viewController: ViewController {
@@ -123,7 +121,7 @@ class WindowController: NSWindowController {
             statsWC.window?.close()
             statsWC.dismissController(self)
         } else {
-            statsWC.showWindow(self)
+            statsWC.window?.orderFront(self)
             // TODO: Handle edge cases for screen edge
             let x = self.window!.frame.origin.x + self.window!.frame.width + 25
             let y = self.window!.frame.origin.y + self.window!.frame.height
@@ -192,69 +190,53 @@ extension WindowController: NSToolbarDelegate {
         _ toolbar: NSToolbar, itemForItemIdentifier itemIdentifier: NSToolbarItem.Identifier,
         willBeInsertedIntoToolbar flag: Bool
     ) -> NSToolbarItem? {
+        guard itemIdentifier == .toolbarItemGroup else { return nil }
 
-        if itemIdentifier == .toolbarShareButtonItem {
-            let item = NSSharingServicePickerToolbarItem(itemIdentifier: itemIdentifier)
-            item.delegate = self
+        updateThemesMenu()
 
-            let shareImage: NSImage?
-            if #available(macOS 26.0, *) {
-                shareImage = NSImage(
-                    systemSymbolName: "square.and.arrow.up", accessibilityDescription: nil)?
-                    .withSymbolConfiguration(.init(scale: .medium))
-                item.image = shareImage
-            } else {
-                shareImage = NSImage(
-                    systemSymbolName: "square.and.arrow.up", accessibilityDescription: nil)
-            }
-            item.menuFormRepresentation?.image = shareImage
+        let statsItem = NSToolbarItem(itemIdentifier: .toolbarStatsItem)
+        statsItem.label = "Stats"
+        statsItem.toolTip = "Stats"
+        statsItem.image = .toolbarSymbol("chart.bar", accessibilityDescription: "Stats")
+        statsItem.target = self
+        statsItem.action = #selector(toggleStatsWindow)
 
-            return item
-        }
+        let moreItem = NSMenuToolbarItem(itemIdentifier: .toolbarMoreMenuItem)
+        moreItem.label = "More"
+        moreItem.toolTip = "More"
+        moreItem.image = .toolbarSymbol("ellipsis", accessibilityDescription: "More")
+        moreItem.showsIndicator = false
+        moreItem.menu = makeMoreMenu()
 
-        if itemIdentifier == .toolbarThemesMenuItem {
-            updateThemesMenu()
-            return themesItem
-        }
-        if itemIdentifier == .toolbarStatsItem {
-            let item = NSToolbarItem(itemIdentifier: itemIdentifier)
-            item.label = "Stats"
-            item.toolTip = "Stats"
-            item.isBordered = true
-            if #available(macOS 26.0, *) {
-                item.image = NSImage(systemSymbolName: "chart.bar", accessibilityDescription: nil)?
-                    .withSymbolConfiguration(.init(scale: .medium))
-            } else {
-                item.image = NSImage(systemSymbolName: "chart.bar", accessibilityDescription: nil)
-            }
-            item.action = #selector(toggleStatsWindow)
-            return item
-        }
-        return nil
+        let group = NSToolbarItemGroup(itemIdentifier: itemIdentifier)
+        group.subitems = [themesItem, statsItem, moreItem]
+        return group
     }
 
     func toolbarDefaultItemIdentifiers(_ toolbar: NSToolbar) -> [NSToolbarItem.Identifier] {
-        return [
-            .toolbarStatsItem,
-            .toolbarThemesMenuItem,
-            .toolbarShareButtonItem,
-        ]
+        [.toolbarItemGroup]
     }
 
     func toolbarAllowedItemIdentifiers(_ toolbar: NSToolbar) -> [NSToolbarItem.Identifier] {
-        return [
-            .toolbarStatsItem,
-            .toolbarThemesMenuItem,
-            .toolbarShareButtonItem,
-        ]
+        [.toolbarItemGroup]
+    }
+
+    private func makeMoreMenu() -> NSMenu {
+        let menu = NSMenu()
+        menu.autoenablesItems = false
+        return menu
     }
 }
 
-extension WindowController: NSSharingServicePickerToolbarItemDelegate {
-
-    func items(for pickerToolbarItem: NSSharingServicePickerToolbarItem) -> [Any] {
-        let sharableItems = [URL(string: "https://www.apple.com/")!]
-        return sharableItems
+extension NSImage {
+    fileprivate static func toolbarSymbol(_ name: String, accessibilityDescription: String)
+        -> NSImage?
+    {
+        let image = NSImage(systemSymbolName: name, accessibilityDescription: accessibilityDescription)
+        if #available(macOS 26.0, *) {
+            return image?.withSymbolConfiguration(.init(scale: .medium))
+        }
+        return image
     }
 }
 
@@ -263,7 +245,8 @@ extension NSToolbar.Identifier {
 }
 
 extension NSToolbarItem.Identifier {
-    static let toolbarShareButtonItem = NSToolbarItem.Identifier(rawValue: "ToolbarShareButtonItem")
+    static let toolbarItemGroup = NSToolbarItem.Identifier(rawValue: "ToolbarItemGroup")
     static let toolbarThemesMenuItem = NSToolbarItem.Identifier(rawValue: "ToolbarThemesMenuItem")
     static let toolbarStatsItem = NSToolbarItem.Identifier(rawValue: "ToolbarStatsItem")
+    static let toolbarMoreMenuItem = NSToolbarItem.Identifier(rawValue: "ToolbarMoreMenuItem")
 }

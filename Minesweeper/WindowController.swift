@@ -10,14 +10,9 @@ import Defaults
 
 class WindowController: NSWindowController {
 
-    @IBOutlet weak var toolbar: NSToolbar!
-
     // There is a bug in the way macOS handles adding to NSMenu, see updateThemesMenu
     let themesItem: NSMenuToolbarItem = {
-        let item = NSMenuToolbarItem(itemIdentifier: .toolbarThemesMenuItem)
-        item.label = "Themes"
-        item.toolTip = "Themes"
-        item.image = .toolbarSymbol("paintbrush", accessibilityDescription: "Themes")
+        let item = NSMenuToolbarItem(.toolbarThemesMenuItem, label: "Themes", symbol: "paintbrush")
         item.showsIndicator = false
         return item
     }()
@@ -29,6 +24,8 @@ class WindowController: NSWindowController {
         panel.becomesKeyOnlyIfNeeded = true
         return controller
     }()
+
+    private var appearanceObservation: NSKeyValueObservation?
 
     var viewController: ViewController {
         self.contentViewController as! ViewController
@@ -61,9 +58,9 @@ class WindowController: NSWindowController {
             object: nil)
         NotificationCenter.default.addObserver(
             self, selector: #selector(self.setTheme(notification:)), name: .setTheme, object: nil)
-        DistributedNotificationCenter.default().addObserver(
-            self, selector: #selector(interfaceThemeChanged), name: .appleInterfaceThemeChanged,
-            object: nil)
+        appearanceObservation = NSApp.observe(\.effectiveAppearance) { [weak self] _, _ in
+            MainActor.assumeIsolated { self?.systemAppearanceChanged() }
+        }
 
         if let zoomButton = window?.standardWindowButton(.zoomButton) {
             zoomButton.target = self
@@ -87,27 +84,15 @@ class WindowController: NSWindowController {
         NotificationCenter.default.post(name: .setScale, object: nil)
     }
 
-    @objc func interfaceThemeChanged() {
-        if Defaults[.General.appearance] != "System" {
-            return
-        }
+    private func systemAppearanceChanged() {
+        guard Defaults[.General.appearance] == "System" else { return }
 
-        if UserDefaults.standard.string(forKey: "AppleInterfaceStyle") != nil {
-            if ThemeManager.shared.current.name == "Classic" {
-                ThemeManager.shared.setCurrent(with: "Classic Dark")
-                Defaults[.Themes.theme] = "Classic Dark"
-            }
-        } else {
-            if ThemeManager.shared.current.name == "Classic Dark" {
-                ThemeManager.shared.setCurrent(with: "Classic")
-                Defaults[.Themes.theme] = "Classic"
-            }
+        let isDark = NSApp.effectiveAppearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
+        switch (isDark, ThemeManager.shared.current.name) {
+        case (true, "Classic"): applyTheme(named: "Classic Dark")
+        case (false, "Classic Dark"): applyTheme(named: "Classic")
+        default: break
         }
-
-        if let gameScene = viewController.getScene() {
-            gameScene.updateTextures()
-        }
-        updateThemesMenu()
     }
 
     @objc func toggleStatsWindow() {
@@ -119,7 +104,6 @@ class WindowController: NSWindowController {
 
         if statsWC.window!.isVisible {
             statsWC.window?.close()
-            statsWC.dismissController(self)
         } else {
             statsWC.window?.orderFront(self)
             // TODO: Handle edge cases for screen edge
@@ -130,22 +114,17 @@ class WindowController: NSWindowController {
     }
 
     @objc func setTheme(sender: NSMenuItem) {
-        ThemeManager.shared.setCurrent(with: sender.title)
-        Defaults[.Themes.theme] = sender.title
-
-        if let gameScene = viewController.getScene() {
-            gameScene.updateTextures()
-        }
-        updateThemesMenu()
+        applyTheme(named: sender.title)
     }
 
     @objc func setTheme(notification: Notification) {
-        ThemeManager.shared.setCurrent(with: notification.object as! String)
-        Defaults[.Themes.theme] = notification.object as! String
+        applyTheme(named: notification.object as! String)
+    }
 
-        if let gameScene = viewController.getScene() {
-            gameScene.updateTextures()
-        }
+    private func applyTheme(named name: String) {
+        ThemeManager.shared.setCurrent(with: name)
+        Defaults[.Themes.theme] = name
+        viewController.getScene()?.updateTextures()
         updateThemesMenu()
     }
 
@@ -194,17 +173,11 @@ extension WindowController: NSToolbarDelegate {
 
         updateThemesMenu()
 
-        let statsItem = NSToolbarItem(itemIdentifier: .toolbarStatsItem)
-        statsItem.label = "Stats"
-        statsItem.toolTip = "Stats"
-        statsItem.image = .toolbarSymbol("chart.bar", accessibilityDescription: "Stats")
+        let statsItem = NSToolbarItem(.toolbarStatsItem, label: "Stats", symbol: "chart.bar")
         statsItem.target = self
         statsItem.action = #selector(toggleStatsWindow)
 
-        let moreItem = NSMenuToolbarItem(itemIdentifier: .toolbarMoreMenuItem)
-        moreItem.label = "More"
-        moreItem.toolTip = "More"
-        moreItem.image = .toolbarSymbol("ellipsis", accessibilityDescription: "More")
+        let moreItem = NSMenuToolbarItem(.toolbarMoreMenuItem, label: "More", symbol: "ellipsis")
         moreItem.showsIndicator = false
         moreItem.menu = makeMoreMenu()
 
@@ -228,20 +201,18 @@ extension WindowController: NSToolbarDelegate {
     }
 }
 
-extension NSImage {
-    fileprivate static func toolbarSymbol(_ name: String, accessibilityDescription: String)
-        -> NSImage?
-    {
-        let image = NSImage(systemSymbolName: name, accessibilityDescription: accessibilityDescription)
+extension NSToolbarItem {
+    fileprivate convenience init(_ identifier: Identifier, label: String, symbol: String) {
+        self.init(itemIdentifier: identifier)
+        self.label = label
+        toolTip = label
+        let image = NSImage(systemSymbolName: symbol, accessibilityDescription: label)
         if #available(macOS 26.0, *) {
-            return image?.withSymbolConfiguration(.init(scale: .medium))
+            self.image = image?.withSymbolConfiguration(.init(scale: .medium))
+        } else {
+            self.image = image
         }
-        return image
     }
-}
-
-extension NSToolbar.Identifier {
-    static let mainWindowToolbar = NSToolbar.Identifier("MainWindowToolbar")
 }
 
 extension NSToolbarItem.Identifier {

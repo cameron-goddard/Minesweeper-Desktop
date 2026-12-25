@@ -18,10 +18,6 @@ struct GeneralSettingsView: View {
     var body: some View {
         Form {
             Section {
-                TextField("Name", text: $playerName, prompt: Text("Your name"))
-            }
-
-            Section {
                 HStack(alignment: .top) {
                     Text("Appearance")
                     Spacer()
@@ -42,6 +38,13 @@ struct GeneralSettingsView: View {
                     .onChange(of: toolbarDifficulty) {
                         NotificationCenter.default.post(name: .setSubtitle, object: nil)
                     }
+            }
+            
+            Section {
+                TextField("Name", text: $playerName, prompt: Text("Your name"))
+                
+                // TODO
+                Toggle("Show name on board", isOn: .constant(false))
             }
         }
         .formStyle(.grouped)

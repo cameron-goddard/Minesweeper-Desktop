@@ -34,6 +34,16 @@
             skipped = "NO">
             <BuildableReference
                BuildableIdentifier = "primary"
+               BlueprintIdentifier = "AC01000000000000000000A1"
+               BuildableName = "MinesweeperTests.xctest"
+               BlueprintName = "MinesweeperTests"
+               ReferencedContainer = "container:Minesweeper.xcodeproj">
+            </BuildableReference>
+         </TestableReference>
+         <TestableReference
+            skipped = "NO">
+            <BuildableReference
+               BuildableIdentifier = "primary"
                BlueprintIdentifier = "AA01000000000000000000A1"
                BuildableName = "MinesweeperUITests.xctest"
                BlueprintName = "MinesweeperUITests"

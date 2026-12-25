@@ -542,7 +542,7 @@ extension Board {
 
     /// Calculates the 3BV of the current board
     /// - Returns: The total 3BV value
-    private func calculate3BV() -> Int {
+    func calculate3BV() -> Int {
         var marked = Array(repeating: Array(repeating: false, count: cols), count: rows)
         var bvCount = 0
 

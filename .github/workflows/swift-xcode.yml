@@ -37,6 +37,19 @@ jobs:
             -configuration Release \
             CODE_SIGN_IDENTITY="" CODE_SIGNING_REQUIRED=NO
 
+      - name: Unit Tests
+        run: |
+          xcodebuild test \
+            -project Minesweeper.xcodeproj \
+            -scheme Minesweeper \
+            -configuration Debug \
+            -destination 'platform=macOS' \
+            -only-testing:MinesweeperTests \
+            -resultBundlePath UnitTestResults.xcresult \
+            CODE_SIGN_IDENTITY=- \
+            CODE_SIGN_STYLE=Manual \
+            DEVELOPMENT_TEAM=""
+
       - name: UI Tests
         run: |
           xcodebuild test \
@@ -44,6 +57,7 @@ jobs:
             -scheme Minesweeper \
             -configuration Debug \
             -destination 'platform=macOS' \
+            -only-testing:MinesweeperUITests \
             -parallel-testing-enabled NO \
             -retry-tests-on-failure \
             -test-iterations 2 \
@@ -57,5 +71,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: TestResults
-          path: TestResults.xcresult
+          path: |
+            UnitTestResults.xcresult
+            TestResults.xcresult
           retention-days: 14

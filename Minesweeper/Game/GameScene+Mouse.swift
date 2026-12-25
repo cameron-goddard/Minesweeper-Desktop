@@ -13,6 +13,7 @@ extension GameScene {
 
     override func mouseDown(with event: NSEvent) {
         selection = .none
+        currentTile = nil
 
         let clickedNode = self.nodes(at: event.location(in: scene!))
         if let name = clickedNode[0].name {
@@ -42,34 +43,39 @@ extension GameScene {
     }
 
     override func mouseUp(with event: NSEvent) {
-        let clickedNode = self.nodes(at: event.location(in: scene!))
+        let name = self.nodes(at: event.location(in: scene!)).first?.name
 
-        if clickedNode.isEmpty {
+        // The main button only counts as clicked if the press started on it
+        let clickedMainButton = name == "Main Button" && mainButton.state == .HappyPressed
+
+        switch gameState {
+        case .Won: mainButton.set(state: .Cool)
+        case .Lost: mainButton.set(state: .Dead)
+        default: mainButton.set(state: .Happy)
+        }
+
+        if clickedMainButton {
             mainButton.set(state: .Happy)
-            if isChord {
-                // Raise tiles if we were chording and released outside a tile
-                if let tileName = currentTile {
-                    let coords = convertLocation(name: tileName)
-                    board.adjacentRaiseAt(r: coords[0], c: coords[1])
-                }
-                isChord = false
-            }
+            newGame()
             return
         }
 
-        if let name = clickedNode[0].name {
-            if name == "Main Button" {
-                mainButton.set(state: .Happy)
-                newGame()
-            } else {
-                if gameState.isFinished { return }
+        // Ignore presses that didn't start on a tile
+        guard let currentTile, !gameState.isFinished else { return }
 
-                mainButton.set(state: .Happy)
-                let coords = convertLocation(name: name)
-                revealTile(r: coords[0], c: coords[1], isChord: isChord)
-                isChord = false
+        if let name, name != "Main Button" {
+            let coords = convertLocation(name: name)
+            revealTile(r: coords[0], c: coords[1], isChord: isChord)
+        } else {
+            // Let go off the board, so raise the pressed tiles without revealing anything
+            let coords = convertLocation(name: currentTile)
+            if isChord {
+                board.adjacentRaiseAt(r: coords[0], c: coords[1])
+            } else {
+                board.tileAt(r: coords[0], c: coords[1])?.raised()
             }
         }
+        isChord = false
     }
 
     override func rightMouseDown(with event: NSEvent) {
@@ -129,13 +135,16 @@ extension GameScene {
     }
 
     override func mouseDragged(with event: NSEvent) {
+        // Ignore drags that didn't start on a tile
+        guard let currentTile else { return }
+
         let clickedNode = self.nodes(at: event.location(in: scene!))
 
         if clickedNode.count != 0, let name = clickedNode[0].name {
             if name == "Main Button" { return }
             if gameState.isFinished { return }
 
-            if currentTile == clickedNode[0].name {
+            if currentTile == name {
                 let coords = convertLocation(name: name)
                 let tile = board.tileAt(r: coords[0], c: coords[1])
 
@@ -146,7 +155,7 @@ extension GameScene {
                     board.adjacentPressAt(r: tile!.r, c: tile!.c)
                 }
             } else {
-                let coords = convertLocation(name: currentTile!)
+                let coords = convertLocation(name: currentTile)
                 let tile = board.tileAt(r: coords[0], c: coords[1])
 
                 if isChord {
@@ -155,7 +164,7 @@ extension GameScene {
                 } else {
                     tile?.raised()
                 }
-                currentTile = clickedNode[0].name
+                self.currentTile = name
             }
         }
     }

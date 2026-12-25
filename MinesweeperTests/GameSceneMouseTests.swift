@@ -1,0 +1,209 @@
+//
+//  GameSceneMouseTests.swift
+//  MinesweeperTests
+//
+//  Created by Cameron Goddard on 12/25/26.
+//
+
+import Defaults
+import SpriteKit
+import Testing
+
+@testable import Minesweeper
+
+@MainActor
+@Suite final class GameSceneMouseTests {
+
+    /// Places the mouse can be
+    enum Location {
+        case tile(Int, Int)
+        case mainButton
+        case mineCounter
+        case leftBorder
+    }
+
+    private let window: NSWindow
+    private let view: SKView
+    private let scene: GameScene
+
+    /// An 8×8 game with mines along the top row, where (1, 1) is a 3 and the middle is blank. Three more mines
+    /// wall off the safe tile at (7, 7), so opening the blank area can't win
+    init() {
+        let size = CGSize(width: 24 + 8 * 16, height: 67 + 8 * 16)
+        let frame = CGRect(origin: .zero, size: size)
+
+        window = NSWindow(contentRect: frame, styleMask: .borderless, backing: .buffered, defer: false)
+        window.isReleasedWhenClosed = false
+        view = SKView(frame: frame)
+        window.contentView = view
+
+        let mines = (0..<8).map { (0, $0) } + [(6, 6), (6, 7), (7, 6)]
+        scene = GameScene(size: size, scale: 1, rows: 8, cols: 8, mines: mines.count, minesLayout: mines)
+        view.presentScene(scene)
+    }
+
+    // MARK: - Helpers
+
+    private func send(
+        _ type: NSEvent.EventType, _ location: Location, modifiers: NSEvent.ModifierFlags = []
+    ) {
+        let point: CGPoint
+        switch location {
+        case .tile(let r, let c):
+            let frame = scene.board.tileAt(r: r, c: c)!.node.frame
+            point = CGPoint(x: frame.midX, y: frame.midY)
+        case .mainButton:
+            point = CGPoint(x: scene.mainButton.frame.midX, y: scene.mainButton.frame.midY)
+        case .mineCounter:
+            point = CGPoint(x: scene.mineCounter.position.x + 5, y: scene.mineCounter.position.y - 5)
+        case .leftBorder:
+            point = CGPoint(x: -scene.size.width / 2 + 3, y: 0)
+        }
+
+        let event = NSEvent.mouseEvent(
+            with: type, location: view.convert(scene.convertPoint(toView: point), to: nil),
+            modifierFlags: modifiers, timestamp: 0, windowNumber: window.windowNumber, context: nil,
+            eventNumber: 0, clickCount: 1, pressure: 1)!
+
+        switch type {
+        case .leftMouseDown: scene.mouseDown(with: event)
+        case .leftMouseDragged: scene.mouseDragged(with: event)
+        case .leftMouseUp: scene.mouseUp(with: event)
+        case .rightMouseDown: scene.rightMouseDown(with: event)
+        case .rightMouseUp: scene.rightMouseUp(with: event)
+        default: Issue.record("Unsupported event type")
+        }
+    }
+
+    private func click(_ location: Location) {
+        send(.leftMouseDown, location)
+        send(.leftMouseUp, location)
+    }
+
+    private func state(_ r: Int, _ c: Int) -> Tile.State {
+        scene.board.tileAt(r: r, c: c)!.state
+    }
+
+    /// The tiles that are drawn pressed in
+    private var pressedTiles: Set<[Int]> {
+        let pressed = ThemeManager.shared.current.tiles.pressed
+        let positions = (0..<8).flatMap { r in (0..<8).map { c in [r, c] } }
+        return Set(positions.filter { scene.board.tileAt(r: $0[0], c: $0[1])!.node.texture === pressed })
+    }
+
+    // MARK: - Drags that start off the board
+
+    @Test(arguments: [Location.mainButton, .mineCounter, .leftBorder])
+    func draggingOntoTheBoardDoesNothing(from start: Location) {
+        send(.leftMouseDown, start)
+        send(.leftMouseDragged, .tile(3, 3))
+        send(.leftMouseDragged, .tile(3, 3))
+        send(.leftMouseDragged, .tile(3, 4))
+        #expect(pressedTiles.isEmpty)
+
+        send(.leftMouseUp, .tile(3, 4))
+        #expect(scene.gameState == .Unstarted)
+        #expect(scene.board.revealedTiles == 0)
+        #expect(scene.mainButton.state == .Happy)
+    }
+
+    @Test(arguments: [Location.mainButton, .mineCounter, .leftBorder])
+    func draggingOntoTheBoardDoesNothingAfterATileWasClicked(from start: Location) {
+        click(.tile(1, 1))
+        #expect(scene.board.revealedTiles == 1)
+
+        send(.leftMouseDown, start)
+        send(.leftMouseDragged, .tile(3, 3))
+        send(.leftMouseDragged, .tile(3, 3))
+        #expect(pressedTiles.isEmpty)
+
+        send(.leftMouseUp, .tile(3, 3))
+        #expect(scene.board.revealedTiles == 1)
+        #expect(scene.gameState == .InProgress)
+        scene.gameTimer.stop()
+    }
+
+    @Test func lettingGoOfTheMainButtonElsewhereDoesNotLeaveItPressed() {
+        send(.leftMouseDown, .mainButton)
+        #expect(scene.mainButton.state == .HappyPressed)
+        send(.leftMouseUp, .leftBorder)
+        #expect(scene.mainButton.state == .Happy)
+
+        // After a loss, the face goes back to showing the loss
+        click(.tile(0, 0))
+        #expect(scene.gameState == .Lost)
+        send(.leftMouseDown, .mainButton)
+        send(.leftMouseUp, .tile(3, 3))
+        #expect(scene.mainButton.state == .Dead)
+    }
+
+    @Test func clickingTheMainButtonStartsANewGame() {
+        click(.tile(1, 1))
+        click(.mainButton)
+        #expect(scene.gameState == .Unstarted)
+        #expect(scene.board.revealedTiles == 0)
+        #expect(scene.mainButton.state == .Happy)
+    }
+
+    @Test(arguments: [Location.tile(3, 3), .mineCounter, .leftBorder])
+    func lettingGoOnTheMainButtonDoesNothingIfThePressStartedElsewhere(from start: Location) {
+        click(.tile(1, 1))
+
+        send(.leftMouseDown, start)
+        send(.leftMouseDragged, .mainButton)
+        send(.leftMouseUp, .mainButton)
+        #expect(scene.gameState == .InProgress)
+        #expect(scene.board.revealedTiles == 1)
+        #expect(scene.mainButton.state == .Happy)
+        #expect(pressedTiles.isEmpty)
+        scene.gameTimer.stop()
+    }
+
+    // MARK: - Drags that start on the board
+
+    @Test(arguments: [NSEvent.ModifierFlags(), .command])
+    func lettingGoOffTheBoardCancelsThePress(modifiers: NSEvent.ModifierFlags) {
+        send(.leftMouseDown, .tile(3, 3), modifiers: modifiers)
+        send(.leftMouseUp, .leftBorder, modifiers: modifiers)
+        #expect(scene.gameState == .Unstarted)
+        #expect(scene.mainButton.state == .Happy)
+        #expect(pressedTiles.isEmpty)
+        #expect(!scene.isChord)
+    }
+
+    @Test func draggingBetweenTilesRevealsOnlyTheLast() {
+        send(.leftMouseDown, .tile(1, 1))
+        #expect(pressedTiles == [[1, 1]])
+        #expect(scene.mainButton.state == .Cautious)
+
+        send(.leftMouseDragged, .tile(1, 2))
+        send(.leftMouseDragged, .tile(1, 2))
+        #expect(pressedTiles == [[1, 2]])
+
+        send(.leftMouseUp, .tile(1, 2))
+        #expect(state(1, 1) == .Covered)
+        #expect(state(1, 2) == .Uncovered)
+        #expect(scene.board.revealedTiles == 1)
+        #expect(scene.gameState == .InProgress)
+        scene.gameTimer.stop()
+    }
+
+    @Test(.enabled("Needs the chording setting on") { Defaults[.Gameplay.chording] })
+    func draggingAChordMovesThePressedTiles() {
+        click(.tile(1, 1))
+        for c in 0..<3 { scene.toggleFlag(r: 0, c: c) }
+
+        // Start on a covered tile, then drag to the revealed 3, whose mines are all flagged
+        send(.leftMouseDown, .tile(1, 3), modifiers: .command)
+        #expect(pressedTiles.contains([2, 4]))
+        for c in [2, 2, 1, 1] { send(.leftMouseDragged, .tile(1, c), modifiers: .command) }
+        #expect(pressedTiles == [[1, 0], [1, 2], [2, 0], [2, 1], [2, 2]])
+
+        // The chord opens the blank area
+        send(.leftMouseUp, .tile(1, 1), modifiers: .command)
+        #expect(state(3, 3) == .Uncovered)
+        #expect(scene.gameState == .InProgress)
+        #expect(pressedTiles.isEmpty)
+        scene.gameTimer.stop()
+    }
+}

@@ -7,6 +7,8 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		ACB4000000000000000000A2 /* BoardTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACB4000000000000000000A1 /* BoardTests.swift */; };
+		ACB5000000000000000000A2 /* GameSceneMouseTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACB5000000000000000000A1 /* GameSceneMouseTests.swift */; };
 		3B34CCBC2869FE3800B76AE6 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B34CCBB2869FE3800B76AE6 /* Theme.swift */; };
 		3B402A132E15B1D600EB9ACE /* CustomGameView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B402A122E15B1D600EB9ACE /* CustomGameView.swift */; };
 		3B48305A2842C76F0060FCFD /* NumberDisplay.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B4830592842C76F0060FCFD /* NumberDisplay.swift */; };
@@ -62,9 +64,19 @@
 			remoteGlobalIDString = 3B5AB53727F96F710059BB0A;
 			remoteInfo = Minesweeper;
 		};
+		AC09000000000000000000A1 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 3B5AB53027F96F710059BB0A /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 3B5AB53727F96F710059BB0A;
+			remoteInfo = Minesweeper;
+		};
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		ACB4000000000000000000A1 /* BoardTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BoardTests.swift; sourceTree = "<group>"; };
+		ACB5000000000000000000A1 /* GameSceneMouseTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameSceneMouseTests.swift; sourceTree = "<group>"; };
+		AC10000000000000000000A1 /* MinesweeperTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = MinesweeperTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		3B34CCBB2869FE3800B76AE6 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
 		3B402A122E15B1D600EB9ACE /* CustomGameView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CustomGameView.swift; sourceTree = "<group>"; };
 		3B4830592842C76F0060FCFD /* NumberDisplay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NumberDisplay.swift; sourceTree = "<group>"; };
@@ -127,6 +139,11 @@
 			files = (
 			);
 		};
+		AC06000000000000000000A1 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			files = (
+			);
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -145,6 +162,7 @@
 				3BB6CA15290DE6F2009F339D /* README.md */,
 				3B5AB53A27F96F710059BB0A /* Minesweeper */,
 				AA11000000000000000000A1 /* MinesweeperUITests */,
+				AC11000000000000000000A1 /* MinesweeperTests */,
 				3B5AB53927F96F710059BB0A /* Products */,
 			);
 			sourceTree = "<group>";
@@ -154,6 +172,7 @@
 			children = (
 				3B5AB53827F96F710059BB0A /* Minesweeper.app */,
 				AA10000000000000000000A1 /* MinesweeperUITests.xctest */,
+				AC10000000000000000000A1 /* MinesweeperTests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -246,6 +265,15 @@
 			path = MinesweeperUITests;
 			sourceTree = "<group>";
 		};
+		AC11000000000000000000A1 /* MinesweeperTests */ = {
+			isa = PBXGroup;
+			children = (
+				ACB4000000000000000000A1 /* BoardTests.swift */,
+				ACB5000000000000000000A1 /* GameSceneMouseTests.swift */,
+			);
+			path = MinesweeperTests;
+			sourceTree = "<group>";
+		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
@@ -287,6 +315,24 @@
 			productReference = AA10000000000000000000A1 /* MinesweeperUITests.xctest */;
 			productType = "com.apple.product-type.bundle.ui-testing";
 		};
+		AC01000000000000000000A1 /* MinesweeperTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = AC02000000000000000000A1 /* Build configuration list for PBXNativeTarget "MinesweeperTests" */;
+			buildPhases = (
+				AC05000000000000000000A1 /* Sources */,
+				AC06000000000000000000A1 /* Frameworks */,
+				AC07000000000000000000A1 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				AC08000000000000000000A1 /* PBXTargetDependency */,
+			);
+			name = MinesweeperTests;
+			productName = MinesweeperTests;
+			productReference = AC10000000000000000000A1 /* MinesweeperTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -301,6 +347,10 @@
 						CreatedOnToolsVersion = 13.3;
 					};
 					AA01000000000000000000A1 = {
+						CreatedOnToolsVersion = 16.4;
+						TestTargetID = 3B5AB53727F96F710059BB0A;
+					};
+					AC01000000000000000000A1 = {
 						CreatedOnToolsVersion = 16.4;
 						TestTargetID = 3B5AB53727F96F710059BB0A;
 					};
@@ -326,6 +376,7 @@
 			targets = (
 				3B5AB53727F96F710059BB0A /* Minesweeper */,
 				AA01000000000000000000A1 /* MinesweeperUITests */,
+				AC01000000000000000000A1 /* MinesweeperTests */,
 			);
 		};
 /* End PBXProject section */
@@ -341,6 +392,11 @@
 			);
 		};
 		AA07000000000000000000A1 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			files = (
+			);
+		};
+		AC07000000000000000000A1 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			files = (
 			);
@@ -396,6 +452,13 @@
 				AAB5000000000000000000A2 /* StatsAndToolbarTests.swift in Sources */,
 			);
 		};
+		AC05000000000000000000A1 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			files = (
+				ACB4000000000000000000A2 /* BoardTests.swift in Sources */,
+				ACB5000000000000000000A2 /* GameSceneMouseTests.swift in Sources */,
+			);
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
@@ -403,6 +466,11 @@
 			isa = PBXTargetDependency;
 			target = 3B5AB53727F96F710059BB0A /* Minesweeper */;
 			targetProxy = AA09000000000000000000A1 /* PBXContainerItemProxy */;
+		};
+		AC08000000000000000000A1 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 3B5AB53727F96F710059BB0A /* Minesweeper */;
+			targetProxy = AC09000000000000000000A1 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -642,6 +710,46 @@
 			};
 			name = Release;
 		};
+		AC03000000000000000000A1 /* Debug configuration for PBXNativeTarget "MinesweeperTests" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = AUBXDCV2VL;
+				GENERATE_INFOPLIST_FILE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.camerongoddard.MinesweeperTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 6.0;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Minesweeper.app/Contents/MacOS/Minesweeper";
+			};
+			name = Debug;
+		};
+		AC04000000000000000000A1 /* Release configuration for PBXNativeTarget "MinesweeperTests" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = AUBXDCV2VL;
+				GENERATE_INFOPLIST_FILE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.camerongoddard.MinesweeperTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 6.0;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Minesweeper.app/Contents/MacOS/Minesweeper";
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -666,6 +774,14 @@
 			buildConfigurations = (
 				AA03000000000000000000A1 /* Debug configuration for PBXNativeTarget "MinesweeperUITests" */,
 				AA04000000000000000000A1 /* Release configuration for PBXNativeTarget "MinesweeperUITests" */,
+			);
+			defaultConfigurationName = Release;
+		};
+		AC02000000000000000000A1 /* Build configuration list for PBXNativeTarget "MinesweeperTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				AC03000000000000000000A1 /* Debug configuration for PBXNativeTarget "MinesweeperTests" */,
+				AC04000000000000000000A1 /* Release configuration for PBXNativeTarget "MinesweeperTests" */,
 			);
 			defaultConfigurationName = Release;
 		};

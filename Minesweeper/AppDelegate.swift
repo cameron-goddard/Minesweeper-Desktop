@@ -194,43 +194,14 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     private func openFromURL(_ url: URL) {
-        guard let window = NSApplication.shared.mainWindow,
+        guard let window = NSApp.windows.first(where: { $0.identifier?.rawValue == "Main" }),
             let oldController = window.contentViewController as? ViewController,
             let oldScene = oldController.getScene()
         else { return }
 
         do {
-            let file = try Data(contentsOf: url)
-            if file.count < 4 {
-                throw NSError.invalidBoardError()
-            }
-
-            let rows = Int(file[1])
-            let cols = Int(file[0])
-            if rows == 0 || cols == 0 {
-                throw NSError.invalidBoardError()
-            }
-
-            let mines = Int(file[3]) | Int(file[2]) << 8
-            if mines > rows * cols {
-                throw NSError.invalidBoardError()
-            }
-
-            let minesData = file[4...]
-            if minesData.count != mines * 2 {
-                throw NSError.invalidBoardError()
-            }
-
-            var minesLayout: [(Int, Int)] = []
-            for i in stride(from: minesData.startIndex, to: minesData.endIndex, by: 2) {
-                if i + 1 < minesData.endIndex {
-                    minesLayout.append((Int(minesData[i + 1]), Int(minesData[i])))
-                }
-            }
-
-            Defaults[.Game.customDifficulty][0] = rows
-            Defaults[.Game.customDifficulty][1] = cols
-            Defaults[.Game.customDifficulty][2] = mines
+            let (rows, cols, minesLayout) = try Board.deserialize(Data(contentsOf: url))
+            Defaults[.Game.customDifficulty] = [rows, cols, minesLayout.count]
 
             oldScene.gameTimer.reset()
 

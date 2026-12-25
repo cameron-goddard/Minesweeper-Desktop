@@ -12,7 +12,7 @@ extension NSError {
         return NSError(
             domain: "Invalid Board File",
             code: 0,
-            userInfo: [NSLocalizedDescriptionKey: "The selected file is not a valid Minesweeper board."]
+            userInfo: [NSLocalizedDescriptionKey: "The selected file is not a valid Minesweeper board, or it's too large."]
         )
     }
 

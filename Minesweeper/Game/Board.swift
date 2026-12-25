@@ -47,6 +47,9 @@ class Board {
     var selectedPosition: (r: Int, c: Int)? {
         didSet { layoutSelection() }
     }
+    
+    /// The row and column counts a board can have
+    static let sizes = 1...250
 
     private var tileSize: CGSize {
         CGSize(
@@ -397,23 +400,22 @@ class Board {
         return false
     }
 
-    /// Recursively reveals a blank section of tiles
+    /// Reveals a blank section of tiles
     /// - Parameters:
     ///   - r: The row of the current file to reveal at
     ///   - c: The column of the current tile to reveal at
     private func reveal(r: Int, c: Int) {
-        tiles[r][c].setState(state: .Uncovered)
-        revealedTiles += 1
+        setAt(r: r, c: c, state: .Uncovered)
 
-        for tile in getAdjacentTiles(r: r, c: c) {
-            if tile.isNumber() {
-                if tiles[tile.r][tile.c].state != .Uncovered {
-                    tiles[tile.r][tile.c].setState(state: .Uncovered)
-                    revealedTiles += 1
+        var blanks = [tiles[r][c]]
+        while let blank = blanks.popLast() {
+            for tile in getAdjacentTiles(r: blank.r, c: blank.c) {
+                if tile.isNumber() && tile.state != .Uncovered {
+                    setAt(r: tile.r, c: tile.c, state: .Uncovered)
+                } else if tile.value == .Empty && tile.state == .Covered {
+                    setAt(r: tile.r, c: tile.c, state: .Uncovered)
+                    blanks.append(tile)
                 }
-            }
-            if tile.value == .Empty && tile.state == .Covered {
-                reveal(r: tile.r, c: tile.c)
             }
         }
     }
@@ -527,6 +529,23 @@ class Board {
         return data
     }
 
+    /// Reads a board saved by `serialize()`
+    /// - Returns: The board dimensions and mine layout
+    static func deserialize(_ data: Data) throws -> (rows: Int, cols: Int, minesLayout: [(Int, Int)]) {
+        let bytes = data.map(Int.init)
+        guard bytes.count >= 4 else { throw NSError.invalidBoardError() }
+
+        let (cols, rows, mines) = (bytes[0], bytes[1], bytes[2] << 8 | bytes[3])
+        let minesLayout = stride(from: 4, to: bytes.count - 1, by: 2).map { (bytes[$0 + 1], bytes[$0]) }
+
+        guard sizes.contains(rows), sizes.contains(cols), mines < rows * cols, bytes.count == 4 + mines * 2,
+            minesLayout.allSatisfy({ $0 < rows && $1 < cols }),
+            Set(minesLayout.map { $0 * cols + $1 }).count == mines
+        else { throw NSError.invalidBoardError() }
+
+        return (rows, cols, minesLayout)
+    }
+
     /// Sets up a board to be used for previewing a theme in settings
     private func initThemePreview() {
         let _ = revealAt(r: 2, c: 2, isChord: false)
@@ -545,19 +564,14 @@ extension Board {
     ///   - r: The row of the current tile to flood fill at
     ///   - c: The column of the current tile to flood fill at
     private func floodFill(marked: inout [[Bool]], r: Int, c: Int) {
-        if r < 0 || r >= rows || c < 0 || c >= cols || marked[r][c] {
-            return
-        }
-
         marked[r][c] = true
 
-        if tiles[r][c].value != .Empty {
-            return
-        }
-
-        let directions = [(-1, -1), (-1, 0), (-1, 1), (0, -1), (0, 1), (1, -1), (1, 0), (1, 1)]
-        for (dr, dc) in directions {
-            floodFill(marked: &marked, r: r + dr, c: c + dc)
+        var blanks = [tiles[r][c]]
+        while let blank = blanks.popLast() {
+            for tile in getAdjacentTiles(r: blank.r, c: blank.c) where !marked[tile.r][tile.c] {
+                marked[tile.r][tile.c] = true
+                if tile.value == .Empty { blanks.append(tile) }
+            }
         }
     }
 

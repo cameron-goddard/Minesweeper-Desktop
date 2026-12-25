@@ -122,6 +122,38 @@ import Testing
         #expect(data.count == 4 + 300 * 2)
     }
 
+    @Test func theLargestBoardCanOpenAllAtOnce() {
+        let board = makeRandomBoard(rows: 250, cols: 250, mines: 0)
+        #expect(board.calculate3BV() == 1)
+        #expect(!board.revealAt(r: 0, c: 0, isChord: false))
+        #expect(board.revealedTiles == 250 * 250)
+    }
+
+    @Test(arguments: [(8, 8, 10), (16, 30, 300), (250, 250, 62_499), (1, 1, 0)])
+    func savedBoardsLoadBackTheSame(rows: Int, cols: Int, mines: Int) throws {
+        let board = makeRandomBoard(rows: rows, cols: cols, mines: mines)
+        let loaded = try Board.deserialize(board.serialize())
+        #expect(loaded.rows == rows)
+        #expect(loaded.cols == cols)
+        #expect(loaded.minesLayout.elementsEqual(board.minesLayout, by: ==))
+    }
+
+    @Test(arguments: [
+        [],
+        [3, 2, 0],
+        [0, 2, 0, 0],  // No columns
+        [251, 2, 0, 0],  // Too many columns
+        [3, 2, 0, 1],  // Missing its mine
+        [3, 2, 0, 1, 0, 0, 1],  // Half a mine too many
+        [3, 2, 0, 1, 3, 0],  // A mine past the last column
+        [3, 2, 0, 1, 0, 2],  // A mine past the last row
+        [3, 2, 0, 2, 1, 1, 1, 1],  // The same mine twice
+        [2, 1, 0, 2, 0, 0, 1, 0],  // Nothing but mines
+    ])
+    func invalidBoardFilesAreRejected(bytes: [Int]) {
+        #expect(throws: NSError.self) { try Board.deserialize(Data(bytes.map { UInt8($0) })) }
+    }
+
     @Test func restartingKeepsEveryMineInPlace() {
         let board = makeRandomBoard(rows: 8, cols: 8, mines: 10)
         let before = values(of: board)

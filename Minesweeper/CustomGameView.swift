@@ -18,31 +18,26 @@ struct CustomGameView: View {
     @State private var rowsError: Bool = false
     @State private var colsError: Bool = false
 
-    var maxMines: Double {
-        guard let r = Int(rows), let c = Int(columns) else {
-            return 0
+    /// The number of tiles on the board, or nil if its size isn't valid
+    var tileCount: Int? {
+        guard let r = Int(rows), let c = Int(columns), Board.sizes.contains(r), Board.sizes.contains(c) else {
+            return nil
         }
-
-        guard r > 0, c > 0 else {
-            return 0
-        }
-        return Double(r * c)
+        return r * c
     }
 
+    /// Leaves at least one tile without a mine
+    var maxMines: Int { (tileCount ?? 1) - 1 }
+
+    /// The slider keeps its old value when the board gets smaller
+    var mineCount: Int { min(Int(mines), maxMines) }
+
     var difficultyLabel: String {
-        guard let r = Int(rows), let c = Int(columns) else {
-            return "Unknown"
-        }
+        guard let tileCount else { return "Unknown" }
 
-        guard r > 0, c > 0 else {
-            return "Unknown"
-        }
+        let ratio = Double(tileCount) / Double(mineCount)
 
-        let ratio = maxMines / mines
-
-        if ratio <= 1 {
-            return "Impossible"
-        } else if ratio < 5 {
+        if ratio < 5 {
             return "Hard"
         } else if ratio < 8 {
             return "Intermediate"
@@ -59,7 +54,7 @@ struct CustomGameView: View {
                         TextField("Rows", text: $rows, prompt: Text("Rows"))
                             .accessibilityIdentifier("customGame.rows")
                         if rowsError {
-                            Text("Invalid number of rows")
+                            Text("Rows must be from 1 to \(Board.sizes.upperBound)")
                                 .font(.caption)
                                 .foregroundColor(.red)
                         }
@@ -69,14 +64,14 @@ struct CustomGameView: View {
                         TextField("Columns", text: $columns, prompt: Text("Columns"))
                             .accessibilityIdentifier("customGame.columns")
                         if colsError {
-                            Text("Invalid number of columns")
+                            Text("Columns must be from 1 to \(Board.sizes.upperBound)")
                                 .font(.caption)
                                 .foregroundColor(.red)
                         }
                     }
 
-                    Slider(value: $mines, in: 0...maxMines) {
-                        Text("\(Int(mines)) Mines")
+                    Slider(value: $mines, in: 0...Double(maxMines)) {
+                        Text("\(mineCount) Mines")
                     }
                     .accessibilityIdentifier("customGame.mines")
                 } header: {
@@ -97,9 +92,9 @@ struct CustomGameView: View {
 
             HStack {
                 Button("Random") {
-                    rows = String(Int.random(in: 1..<40))
-                    columns = String(Int.random(in: 1..<40))
-                    mines = .random(in: 1..<maxMines)
+                    rows = String(Int.random(in: 2..<40))
+                    columns = String(Int.random(in: 2..<40))
+                    mines = Double(Int.random(in: 1...maxMines))
                 }
                 .accessibilityIdentifier("customGame.random")
                 Spacer()
@@ -108,17 +103,12 @@ struct CustomGameView: View {
                 }
                 .accessibilityIdentifier("customGame.cancel")
                 Button("Generate") {
-                    if rows == "" || columns == "" {
-                        return
-                    }
-                    if rowsError || colsError {
-                        return
-                    }
+                    guard tileCount != nil else { return }
 
                     NotificationCenter.default.post(
                         name: .newCustomGame,
                         object: [
-                            Int(rows), Int(columns), Int(mines),
+                            Int(rows), Int(columns), mineCount,
                         ], userInfo: nil)
 
                     self.onDismiss?()
@@ -129,25 +119,12 @@ struct CustomGameView: View {
             .padding(.horizontal, 20)
             .padding(.bottom, 20)
             .padding(.top, 12)
-            .onChange(
-                of: rows,
-                perform: { input in
-                    if let val = Int(input), val > 0 {
-                        rowsError = false
-                    } else {
-                        rowsError = true
-                    }
-                }
-            )
-            .onChange(
-                of: columns,
-                perform: { input in
-                    if let val = Int(input), val > 0 {
-                        colsError = false
-                    } else {
-                        colsError = true
-                    }
-                })
+            .onChange(of: rows) {
+                rowsError = !Board.sizes.contains(Int(rows) ?? 0)
+            }
+            .onChange(of: columns) {
+                colsError = !Board.sizes.contains(Int(columns) ?? 0)
+            }
         }
         .frame(width: 350)
         .fixedSize(horizontal: false, vertical: true)

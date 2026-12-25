@@ -63,6 +63,8 @@ class ViewController: NSViewController {
     }
 
     override func viewDidAppear() {
+        view.window?.makeFirstResponder(skView)
+
         if Defaults[.General.toolbarDifficulty] {
             view.window!.subtitle = difficulty
         }

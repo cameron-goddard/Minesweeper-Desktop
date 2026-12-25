@@ -16,12 +16,17 @@ extension Defaults.Keys {
     }
 
     enum General {
-        static let appearance = Key<String>("appearance", default: "Light")
+        static let playerName = Key<String>("playerName", default: "")
+        static let appearance = Key<Appearance>("appearance", default: .light)
         static let toolbarDifficulty = Key<Bool>("toolbarDifficulty", default: false)
         static let scale = Key<CGFloat>("scale", default: 1.5)
-        static let questions = Key<Bool>("questions", default: false)
-        static let safeFirstClick = Key<Bool>("safeFirstClick", default: true)
         static let keepOnTop = Key<Bool>("keepOnTop", default: false)
+    }
+
+    enum Gameplay {
+        static let safeFirstClick = Key<Bool>("safeFirstClick", default: true)
+        static let questions = Key<Bool>("questions", default: false)
+        static let chording = Key<Bool>("chording", default: true)
     }
 
     enum Themes {
@@ -35,8 +40,8 @@ extension Defaults.Keys {
             ])
     }
 
-    enum Keys {
-
+    enum Keyboard {
+        static let bindings = Key<KeyBindings>("keyBindings", default: KeyBindings())
     }
 
     enum BestTimes {

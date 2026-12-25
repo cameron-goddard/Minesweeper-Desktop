@@ -19,8 +19,18 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     private var updaterController: SPUStandardUpdaterController!
     private var hostingController: NSHostingController<CustomGameView>?
 
+    private lazy var settingsWindowController = SettingsWindowController()
+
     // Runs before the main storyboard is loaded, so themes are available for viewDidLoad()
     func applicationWillFinishLaunching(_ aNotification: Notification) {
+        // Apply the Appearance setting before any window shows
+        NSApp.appearance = Defaults[.General.appearance].appKitAppearance
+        Task {
+            for await appearance in Defaults.updates(.General.appearance, initial: false) {
+                NSApp.appearance = appearance.appKitAppearance
+            }
+        }
+
         updaterController = SPUStandardUpdaterController(
             startingUpdater: true, updaterDelegate: nil, userDriverDelegate: nil)
 
@@ -237,6 +247,10 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             alert.informativeText = error.localizedDescription
             alert.runModal()
         }
+    }
+
+    @IBAction func showSettings(_ sender: NSMenuItem) {
+        settingsWindowController.showWindow(sender)
     }
 
     @IBAction func showStats(_ sender: NSMenuItem) {

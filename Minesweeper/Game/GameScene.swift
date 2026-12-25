@@ -14,6 +14,13 @@ enum GameState {
     case InProgress
     case Won
     case Lost
+
+    var isFinished: Bool { self == .Won || self == .Lost }
+}
+
+enum TileSelection {
+    case none
+    case at(r: Int, c: Int)
 }
 
 class GameScene: SKScene {
@@ -33,6 +40,22 @@ class GameScene: SKScene {
 
     var currentTile: String? = nil
     var isChord = false
+
+    /// The tile chosen with the keyboard
+    var selection: TileSelection = .none {
+        didSet {
+            switch selection {
+            case .none:
+                board.selectedPosition = nil
+            case .at(let r, let c):
+                board.selectedPosition = (r, c)
+                lastSelectedPosition = (r, c)
+            }
+        }
+    }
+
+    /// Where the selection last was, so it can come back there after the mouse hides it
+    private(set) var lastSelectedPosition: (r: Int, c: Int)?
 
     init(
         size: CGSize, scale: CGFloat, rows: Int, cols: Int, mines: Int, minesLayout: [(Int, Int)]?,
@@ -54,8 +77,10 @@ class GameScene: SKScene {
 
         super.init(size: size)
 
-        NotificationCenter.default.addObserver(
-            self, selector: #selector(self.restartGame(_:)), name: .restartGame, object: nil)
+        if !isThemePreview {
+            NotificationCenter.default.addObserver(
+                self, selector: #selector(self.restartGame(_:)), name: .restartGame, object: nil)
+        }
     }
 
     /// Called when the scene is presented by a view
@@ -113,6 +138,7 @@ class GameScene: SKScene {
     /// - Parameter won: Whether the player won the game
     func finishGame(won: Bool) {
         NotificationCenter.default.post(name: .revealStats, object: nil)
+        selection = .none
 
         if won {
             gameState = .Won
@@ -126,6 +152,52 @@ class GameScene: SKScene {
             mainButton.set(state: .Dead)
         }
         gameTimer.stop()
+    }
+
+    /// Reveals a tile, or chords on it. Starts the game if it hasn't started, and ends it if this reveal wins or loses
+    /// - Parameters:
+    ///   - r: The row of the target tile
+    ///   - c: The column of the target tile
+    ///   - isChord: Whether to chord on the tile instead of revealing it
+    func revealTile(r: Int, c: Int, isChord: Bool) {
+        if gameState == .Unstarted {
+            gameTimer.start()
+            gameState = .InProgress
+        }
+
+        if board.tileAt(r: r, c: c)?.state == .Flagged {
+            mineCounter.increment()
+        }
+
+        if board.revealAt(r: r, c: c, isChord: isChord) {
+            finishGame(won: false)
+        } else if board.revealedTiles == rows * cols - mines {
+            finishGame(won: true)
+        }
+    }
+
+    /// Moves a covered tile to flagged, then to a question mark if those are on, then back to covered
+    /// - Parameters:
+    ///   - r: The row of the target tile
+    ///   - c: The column of the target tile
+    func toggleFlag(r: Int, c: Int) {
+        guard let tile = board.tileAt(r: r, c: c) else { return }
+
+        switch tile.state {
+        case .Covered:
+            board.setAt(r: r, c: c, state: .Flagged)
+            mineCounter.decrement()
+        case .Flagged:
+            board.setAt(r: r, c: c, state: Defaults[.Gameplay.questions] ? .Question : .Covered)
+            mineCounter.increment()
+        case .Question:
+            board.setAt(r: r, c: c, state: .Covered)
+        case .Uncovered:
+            break
+        }
+
+        NotificationCenter.default.post(name: .updateStat, object: nil, userInfo: ["Effective": 0])
+        NotificationCenter.default.post(name: .updateStat, object: nil, userInfo: ["Right": 0])
     }
 
     /// Update the list of best game times across all difficulties

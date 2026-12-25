@@ -13,6 +13,7 @@ import SpriteKit
     let name: String
     let fileName: String
     let desc: String
+    let spriteSheet: NSImage
 
     let mainButton: MainButton
     let numbers: Numbers
@@ -25,8 +26,9 @@ import SpriteKit
 
     init(
         name: String, fileName: String = "", desc: String = "User-generated theme",
-        isDefault: Bool = false, isFavorite: Bool = false, spriteSheetTexture: SKTexture
+        isDefault: Bool = false, isFavorite: Bool = false, spriteSheet: NSImage
     ) {
+        let spriteSheetTexture = SKTexture(image: spriteSheet)
 
         mainButton = MainButton(tileSheet: SpriteSheet(atlas: spriteSheetTexture))
         numbers = Numbers(tileSheet: SpriteSheet(atlas: spriteSheetTexture))
@@ -36,6 +38,7 @@ import SpriteKit
         self.name = name
         self.fileName = fileName
         self.desc = desc
+        self.spriteSheet = spriteSheet
         self.isDefault = isDefault
         self.isFavorite = isFavorite
     }

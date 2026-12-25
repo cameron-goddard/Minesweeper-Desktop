@@ -15,4 +15,22 @@ extension NSError {
             userInfo: [NSLocalizedDescriptionKey: "The selected file is not a valid Minesweeper board."]
         )
     }
+
+    static func duplicateThemeError(named name: String) -> NSError {
+        return NSError(
+            domain: "Duplicate Theme",
+            code: 0,
+            userInfo: [NSLocalizedDescriptionKey: "A theme named “\(name)” already exists."]
+        )
+    }
+
+    static func invalidThemeError() -> NSError {
+        return NSError(
+            domain: "Invalid Theme",
+            code: 0,
+            userInfo: [
+                NSLocalizedDescriptionKey: "The selected file is not a valid theme format."
+            ]
+        )
+    }
 }

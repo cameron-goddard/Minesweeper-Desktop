@@ -37,6 +37,14 @@ class Board {
     /// Whether this board is being loaded as a preview for the settings window
     private var isThemePreview: Bool
 
+    /// The outline around a tile selected via keyboard
+    private let selectionNode = SKShapeNode()
+
+    /// The tile outlined as selected with the keyboard, if any
+    var selectedPosition: (r: Int, c: Int)? {
+        didSet { layoutSelection() }
+    }
+
     private var tileSize: CGSize {
         CGSize(
             width: 16 * scale,
@@ -56,6 +64,11 @@ class Board {
         self.mines = mines
 
         self.isThemePreview = isThemePreview
+
+        selectionNode.strokeColor = .controlAccentColor
+        selectionNode.fillColor = .clear
+        selectionNode.isAntialiased = false
+        selectionNode.zPosition = 1
 
         // Mark this as a loaded board if given a predefined mine layout
         if let minesLayout {
@@ -82,19 +95,9 @@ class Board {
             }
         }
 
-        // Set tile sizes and positions
-        let originX = -(CGFloat(cols) * tileSize.width) / 2
-        let originY = (CGFloat(rows) * tileSize.height) / 2
-
-        for r in 0..<rows {
-            for c in 0..<cols {
-                let x = originX + CGFloat(c) * tileSize.width
-                let y = originY - CGFloat(r) * tileSize.height - (21.5 * scale)
-
-                tiles[r][c].node.size = tileSize
-                tiles[r][c].node.position = CGPoint(x: x, y: y)
-            }
-        }
+        // The tiles were replaced, so put the selection back over them
+        node.addChild(selectionNode)
+        layoutTiles()
 
         // Add mines
         if loadedBoard || restart {
@@ -140,6 +143,11 @@ class Board {
     /// Force update the size of all tiles. Called when the scale setting is changed, or the Zoom button is pressed
     func updateScale(scale: CGFloat) {
         self.scale = scale
+        layoutTiles()
+    }
+
+    /// Sets the size and position of every tile, and the selection outline, for the current scale
+    private func layoutTiles() {
         let originX = -(CGFloat(cols) * tileSize.width) / 2
         let originY = (CGFloat(rows) * tileSize.height) / 2
 
@@ -152,6 +160,24 @@ class Board {
                 tiles[r][c].node.position = CGPoint(x: x, y: y)
             }
         }
+        layoutSelection()
+    }
+
+    /// Fits the selection outline to the selected tile at the current scale
+    private func layoutSelection() {
+        guard let (r, c) = selectedPosition else {
+            selectionNode.isHidden = true
+            return
+        }
+
+        let lineWidth = 2 * scale
+        let outline = CGRect(origin: CGPoint(x: 0, y: -tileSize.height), size: tileSize)
+            .insetBy(dx: lineWidth / 2, dy: lineWidth / 2)
+
+        selectionNode.path = CGPath(rect: outline, transform: nil)
+        selectionNode.lineWidth = lineWidth
+        selectionNode.position = tiles[r][c].node.position
+        selectionNode.isHidden = false
     }
 
     /// Returns a list of the adjacent tiles to a target tile
@@ -315,7 +341,7 @@ class Board {
             if tile.value == .Empty {
                 reveal(r: r, c: c)
             } else {
-                if revealedTiles == 0 && Defaults[.General.safeFirstClick] && tile.value == .Mine
+                if revealedTiles == 0 && Defaults[.Gameplay.safeFirstClick] && tile.value == .Mine
                     && !loadedBoard
                 {
                     let neighborhood = getAdjacentTiles(r: tile.r, c: tile.c) + [tile]

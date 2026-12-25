@@ -58,8 +58,9 @@ class WindowController: NSWindowController {
             object: nil)
         NotificationCenter.default.addObserver(
             self, selector: #selector(self.setTheme(notification:)), name: .setTheme, object: nil)
-        appearanceObservation = NSApp.observe(\.effectiveAppearance) { [weak self] _, _ in
-            MainActor.assumeIsolated { self?.systemAppearanceChanged() }
+
+        appearanceObservation = NSApp.observe(\.effectiveAppearance, options: .initial) { [weak self] _, _ in
+            MainActor.assumeIsolated { self?.appearanceChanged() }
         }
 
         if let zoomButton = window?.standardWindowButton(.zoomButton) {
@@ -84,9 +85,8 @@ class WindowController: NSWindowController {
         NotificationCenter.default.post(name: .setScale, object: nil)
     }
 
-    private func systemAppearanceChanged() {
-        guard Defaults[.General.appearance] == "System" else { return }
-
+    /// Switches between the light and dark Classic themes to match the app's appearance
+    private func appearanceChanged() {
         let isDark = NSApp.effectiveAppearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
         switch (isDark, ThemeManager.shared.current.name) {
         case (true, "Classic"): applyTheme(named: "Classic Dark")

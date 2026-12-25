@@ -1,5 +1,5 @@
 //
-//  GameScene+Input.swift
+//  GameScene+Mouse.swift
 //  Minesweeper
 //
 //  Created by Cameron Goddard on 6/13/22.
@@ -12,12 +12,14 @@ import SpriteKit
 extension GameScene {
 
     override func mouseDown(with event: NSEvent) {
+        selection = .none
+
         let clickedNode = self.nodes(at: event.location(in: scene!))
         if let name = clickedNode[0].name {
             if name == "Main Button" {
                 mainButton.set(state: .HappyPressed)
             } else {
-                if gameState == .Won || gameState == .Lost { return }
+                if gameState.isFinished { return }
                 mainButton.set(state: .Cautious)
 
                 currentTile = clickedNode[0].name
@@ -28,7 +30,9 @@ extension GameScene {
                 if tile.state != .Uncovered {
                     tile.pressed()
                 }
-                if isMiddleClick() || event.modifierFlags.contains(.command) {
+                if Defaults[.Gameplay.chording]
+                    && (isMiddleClick() || event.modifierFlags.contains(.command))
+                {
                     // TODO: Decrement right clicks by 1
                     isChord = true
                     board.adjacentPressAt(r: tile.r, c: tile.c)
@@ -58,36 +62,20 @@ extension GameScene {
                 mainButton.set(state: .Happy)
                 newGame()
             } else {
-                if gameState == .Won || gameState == .Lost { return }
-                if gameState == .Unstarted {
-                    gameTimer.start()
-                    gameState = .InProgress
-                }
+                if gameState.isFinished { return }
 
                 mainButton.set(state: .Happy)
                 let coords = convertLocation(name: name)
-                let tile = board.tileAt(r: coords[0], c: coords[1])!
-
-                if tile.state == .Flagged {
-                    mineCounter.increment()
-                }
-
-                if board.revealAt(r: coords[0], c: coords[1], isChord: isChord) {
-                    finishGame(won: false)
-                } else if board.revealedTiles == rows * cols - mines {
-                    finishGame(won: true)
-                }
+                revealTile(r: coords[0], c: coords[1], isChord: isChord)
                 isChord = false
             }
         }
     }
 
-    override func keyDown(with event: NSEvent) {
-
-    }
-
     override func rightMouseDown(with event: NSEvent) {
-        if gameState == .Won || gameState == .Lost { return }
+        selection = .none
+
+        if gameState.isFinished { return }
         let clickedNode = self.nodes(at: event.location(in: scene!))
 
         if let name = clickedNode[0].name {
@@ -96,28 +84,13 @@ extension GameScene {
             let coords = convertLocation(name: name)
             let tile = board.tileAt(r: coords[0], c: coords[1])!
 
-            if isMiddleClick() {
+            if Defaults[.Gameplay.chording] && isMiddleClick() {
                 isChord = true
                 board.adjacentPressAt(r: tile.r, c: tile.c)
                 return
             }
 
-            if tile.state == .Flagged {
-                if Defaults[.General.questions] {
-                    board.setAt(r: coords[0], c: coords[1], state: .Question)
-                } else {
-                    board.setAt(r: coords[0], c: coords[1], state: .Covered)
-                }
-                mineCounter.increment()
-            } else if tile.state == .Covered {
-                board.setAt(r: coords[0], c: coords[1], state: .Flagged)
-                mineCounter.decrement()
-            } else if tile.state == .Question {
-                board.setAt(r: coords[0], c: coords[1], state: .Covered)
-            }
-
-            NotificationCenter.default.post(name: .updateStat, object: nil, userInfo: ["Effective": 0])
-            NotificationCenter.default.post(name: .updateStat, object: nil, userInfo: ["Right": 0])
+            toggleFlag(r: tile.r, c: tile.c)
         }
     }
 
@@ -128,7 +101,7 @@ extension GameScene {
 
             // If still over a tile, perform the chord
             if !clickedNode.isEmpty, let name = clickedNode[0].name, name != "Main Button" {
-                if gameState == .Won || gameState == .Lost {
+                if gameState.isFinished {
                     isChord = false
                     return
                 }
@@ -160,7 +133,7 @@ extension GameScene {
 
         if clickedNode.count != 0, let name = clickedNode[0].name {
             if name == "Main Button" { return }
-            if gameState == .Won || gameState == .Lost { return }
+            if gameState.isFinished { return }
 
             if currentTile == clickedNode[0].name {
                 let coords = convertLocation(name: name)

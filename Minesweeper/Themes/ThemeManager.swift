@@ -10,7 +10,7 @@ import Foundation
 import NaturalLanguage
 import SpriteKit
 
-@MainActor
+@MainActor @Observable
 class ThemeManager {
 
     static let shared = ThemeManager()
@@ -24,21 +24,21 @@ class ThemeManager {
             desc: "The original Minesweeper theme",
             isDefault: true,
             isFavorite: Defaults[.Themes.favorites].contains("Classic"),
-            spriteSheetTexture: SKTexture(imageNamed: "classic")
+            spriteSheet: NSImage(resource: .classic)
         ),
         Theme(
             name: "Classic 95",
             desc: "The default theme from Windows 95",
             isDefault: true,
             isFavorite: Defaults[.Themes.favorites].contains("Classic 95"),
-            spriteSheetTexture: SKTexture(imageNamed: "classic_95")
+            spriteSheet: NSImage(resource: .classic95)
         ),
         Theme(
             name: "Classic Dark",
             desc: "A dark twist on the original theme",
             isDefault: true,
             isFavorite: Defaults[.Themes.favorites].contains("Classic Dark"),
-            spriteSheetTexture: SKTexture(imageNamed: "classic_dark")
+            spriteSheet: NSImage(resource: .classicDark)
         ),
     ]
 
@@ -58,7 +58,8 @@ class ThemeManager {
         current = theme(with: name)
     }
 
-    func addTheme(fileName: String) throws {
+    @discardableResult
+    func addTheme(fileName: String) throws -> Theme {
         let themePath = themesURL.appendingPathComponent(fileName)
 
         let name = themePath.deletingPathExtension().lastPathComponent
@@ -69,9 +70,10 @@ class ThemeManager {
             name: toTheme(name: name),
             fileName: fileName,
             isFavorite: Defaults[.Themes.favorites].contains(name),
-            spriteSheetTexture: SKTexture(image: image)
+            spriteSheet: image
         )
         themes.append(theme)
+        return theme
     }
 
     func loadSavedThemes() throws {
@@ -97,9 +99,53 @@ class ThemeManager {
                 name: name,
                 fileName: fileName,
                 isFavorite: Defaults[.Themes.favorites].contains(name),
-                spriteSheetTexture: SKTexture(image: image)
+                spriteSheet: image
             )
             self.themes.append(theme)
+        }
+        NotificationCenter.default.post(name: .updateFavorites, object: nil)
+    }
+
+    /// Copies the sprite sheet at `url` into the themes folder and adds it as a custom theme.
+    /// - Parameter url: The sprite sheet image to import
+    /// - Returns: The new theme
+    @discardableResult
+    func importTheme(from url: URL) throws -> Theme {
+        let destination = themesURL.appendingPathComponent(url.lastPathComponent)
+        let name = toTheme(name: url.deletingPathExtension().lastPathComponent)
+
+        let isDuplicate =
+            FileManager.default.fileExists(atPath: destination.path) || themes.contains { $0.name == name }
+        if isDuplicate {
+            throw NSError.duplicateThemeError(named: name)
+        }
+        guard NSImage(contentsOf: url) != nil else {
+            throw NSError.invalidThemeError()
+        }
+
+        try FileManager.default.copyItem(at: url, to: destination)
+        return try addTheme(fileName: destination.lastPathComponent)
+    }
+
+    /// Deletes a custom theme's sprite sheet, and removes the theme from the themes and favorites.
+    /// - Parameter theme: The custom theme to remove
+    func removeTheme(_ theme: Theme) throws {
+        precondition(!theme.isDefault, "Built-in themes can't be removed")
+
+        try FileManager.default.removeItem(at: themesURL.appendingPathComponent(theme.fileName))
+        themes.removeAll { $0 == theme }
+        setFavorite(false, for: theme)
+    }
+
+    /// Adds a theme to, or removes it from, the favorites listed in the toolbar's Themes menu.
+    /// - Parameters:
+    ///   - isFavorite: Whether the theme should be a favorite
+    ///   - theme: The theme to change
+    func setFavorite(_ isFavorite: Bool, for theme: Theme) {
+        theme.isFavorite = isFavorite
+        Defaults[.Themes.favorites].removeAll { $0 == theme.name }
+        if isFavorite {
+            Defaults[.Themes.favorites].append(theme.name)
         }
         NotificationCenter.default.post(name: .updateFavorites, object: nil)
     }

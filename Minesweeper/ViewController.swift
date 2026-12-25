@@ -70,6 +70,11 @@ class ViewController: NSViewController {
         }
     }
 
+    // SKView passes the left and right buttons on to its scene, but not the middle one
+    override func otherMouseDown(with event: NSEvent) { getScene()?.otherMouseDown(with: event) }
+    override func otherMouseDragged(with event: NSEvent) { getScene()?.otherMouseDragged(with: event) }
+    override func otherMouseUp(with event: NSEvent) { getScene()?.otherMouseUp(with: event) }
+
     @objc func setSubtitle(_: Notification) {
         if Defaults[.General.toolbarDifficulty] {
             view.window!.subtitle = difficulty

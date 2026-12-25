@@ -277,20 +277,7 @@ class Board {
     /// - Parameters:
     ///   - r: The row of the target tile
     ///   - c: The column of the target tile
-    ///   - diffR: The row of the last adjacently raised tile
-    ///   - diffC: The column of the last adjacently raised tile
-    func adjacentRaiseAt(r: Int, c: Int, diffR: Int = -1, diffC: Int = -1) {
-        if diffR != -1 && diffC != -1 {
-            let fromTiles = getAdjacentTiles(r: r, c: c)
-            var toTiles = getAdjacentTiles(r: diffR, c: diffC)
-            toTiles.append(tileAt(r: diffR, c: diffC)!)
-            let diff = fromTiles.filter { !toTiles.contains($0) }
-
-            for tile in diff {
-                tile.raised()
-            }
-            return
-        }
+    func adjacentRaiseAt(r: Int, c: Int) {
         tiles[r][c].raised()
         for tile in getAdjacentTiles(r: r, c: c) {
             tile.raised()
@@ -306,19 +293,11 @@ class Board {
         let tile = tiles[r][c]
 
         NotificationCenter.default.post(name: .updateStat, object: nil, userInfo: ["Middle": 1])
-        if !tile.isNumber() {
-            adjacentRaiseAt(r: r, c: c)
-            return false
-        }
+        if tile.state != .Uncovered || !tile.isNumber() { return false }
 
         let adjacentTiles = getAdjacentTiles(r: r, c: c)
         let flaggedCount = adjacentTiles.filter { $0.state == .Flagged }.count
-        if flaggedCount != numberOfAdjacentMines(r: r, c: c) {
-            adjacentRaiseAt(r: r, c: c)
-            return false
-        }
-
-        tile.setState(state: .Uncovered)
+        if flaggedCount != numberOfAdjacentMines(r: r, c: c) { return false }
 
         var didHitMine = false
         for tile in adjacentTiles {

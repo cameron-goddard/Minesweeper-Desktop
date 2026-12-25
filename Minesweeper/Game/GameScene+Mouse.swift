@@ -11,181 +11,153 @@ import SpriteKit
 
 extension GameScene {
 
+    // MARK: - Left button
+
     override func mouseDown(with event: NSEvent) {
         selection = .none
-        currentTile = nil
+        if isMainButton(event) { mainButton.set(state: .HappyPressed) }
+        if gameState.isFinished { return }
 
-        let clickedNode = self.nodes(at: event.location(in: scene!))
-        if let name = clickedNode[0].name {
-            if name == "Main Button" {
-                mainButton.set(state: .HappyPressed)
-            } else {
-                if gameState.isFinished { return }
-                mainButton.set(state: .Cautious)
-
-                currentTile = clickedNode[0].name
-
-                let coords = convertLocation(name: name)
-                let tile = board.tileAt(r: coords[0], c: coords[1])!
-
-                if tile.state != .Uncovered {
-                    tile.pressed()
-                }
-                if Defaults[.Gameplay.chording]
-                    && (isMiddleClick() || event.modifierFlags.contains(.command))
-                {
-                    isChord = true
-                    if isMiddleClick() && rightClickWasted {
-                        // The right click only started this chord, so don't count it too
-                        NotificationCenter.default.post(
-                            name: .updateStat, object: nil, userInfo: ["Right": -1])
-                        rightClickWasted = false
-                    }
-                    board.adjacentPressAt(r: tile.r, c: tile.c)
-                }
+        let canChord = Defaults[.Gameplay.chording]
+        switch mousePress {
+        case .right(let wasted) where canChord:
+            if wasted {
+                // The right click only started this chord, so don't count it too
+                NotificationCenter.default.post(name: .updateStat, object: nil, userInfo: ["Right": -1])
             }
+            mousePress = .chord(bothButtons: true)
+        case .chordReleased:
+            mousePress = .chord(bothButtons: true)
+        default:
+            let isCommandClick = event.modifierFlags.contains(.command)
+            mousePress = canChord && isCommandClick ? .chord(bothButtons: false) : .left
         }
+        press(tile(under: event))
+    }
+
+    override func mouseDragged(with event: NSEvent) {
+        movePress(with: event)
     }
 
     override func mouseUp(with event: NSEvent) {
-        let name = self.nodes(at: event.location(in: scene!)).first?.name
-
         // The main button only counts as clicked if the press started on it
-        let clickedMainButton = name == "Main Button" && mainButton.state == .HappyPressed
+        let clickedMainButton = isMainButton(event) && mainButton.state == .HappyPressed
+        if clickedMainButton { newGame() }
 
+        switch mousePress {
+        case .left, .chord: release(with: event)
+        case .chordReleased: mousePress = .none
+        case .none, .right: updateFace()
+        }
+    }
+
+    // MARK: - Right button
+
+    override func rightMouseDown(with event: NSEvent) {
+        selection = .none
+        if gameState.isFinished { return }
+
+        let tile = tile(under: event)
+        switch mousePress {
+        case .left where Defaults[.Gameplay.chording], .chordReleased:
+            mousePress = .chord(bothButtons: true)
+            press(tile ?? pressedTile)
+            return
+        case .chord:
+            return  // A one-button chord ends with that button
+        case .left:
+            break
+        case .none, .right:
+            mousePress = .right(wasted: tile?.state == .Uncovered)
+        }
+        if let tile { toggleFlag(r: tile.r, c: tile.c) }
+    }
+
+    override func rightMouseDragged(with event: NSEvent) {
+        movePress(with: event)
+    }
+
+    override func rightMouseUp(with event: NSEvent) {
+        switch mousePress {
+        case .chord(bothButtons: true): release(with: event)
+        case .right, .chordReleased: mousePress = .none
+        default: break
+        }
+    }
+
+    // MARK: - Middle button
+
+    override func otherMouseDown(with event: NSEvent) {
+        selection = .none
+        guard event.buttonNumber == 2, Defaults[.Gameplay.chording], !gameState.isFinished,
+            let tile = tile(under: event)
+        else { return }
+
+        mousePress = .chord(bothButtons: false)
+        press(tile)
+    }
+
+    override func otherMouseDragged(with event: NSEvent) {
+        movePress(with: event)
+    }
+
+    override func otherMouseUp(with event: NSEvent) {
+        if event.buttonNumber == 2, mousePress == .chord(bothButtons: false) { release(with: event) }
+    }
+
+    // MARK: - Presses
+
+    /// Draws a tile as pressed, along with its neighbors for a chord, and raises the ones that were before
+    private func press(_ tile: Tile?) {
+        if let pressedTile { board.adjacentRaiseAt(r: pressedTile.r, c: pressedTile.c) }
+        pressedTile = tile
+
+        guard let tile else { return }
+        mainButton.set(state: .Cautious)
+        if tile.state != .Uncovered { tile.pressed() }
+        if case .chord = mousePress { board.adjacentPressAt(r: tile.r, c: tile.c) }
+    }
+
+    /// Moves a press to the tile now under the pointer
+    private func movePress(with event: NSEvent) {
+        guard let pressedTile, !gameState.isFinished, let tile = tile(under: event), tile != pressedTile
+        else { return }
+        press(tile)
+    }
+
+    /// Ends a left click or chord
+    private func release(with event: NSEvent) {
+        let isChord = mousePress != .left
+        let startedOnTile = pressedTile != nil
+        mousePress = mousePress == .chord(bothButtons: true) ? .chordReleased : .none
+        press(nil)
+        updateFace()
+
+        if startedOnTile, !gameState.isFinished, let tile = tile(under: event) {
+            revealTile(r: tile.r, c: tile.c, isChord: isChord, at: event.timestamp)
+        }
+    }
+
+    /// Shows the face for the state of the game, once the mouse isn't pressing anything
+    func updateFace() {
         switch gameState {
         case .Won: mainButton.set(state: .Cool)
         case .Lost: mainButton.set(state: .Dead)
         default: mainButton.set(state: .Happy)
         }
-
-        if clickedMainButton {
-            mainButton.set(state: .Happy)
-            newGame()
-            return
-        }
-
-        // Ignore presses that didn't start on a tile
-        guard let currentTile, !gameState.isFinished else { return }
-
-        if let name, name != "Main Button" {
-            let coords = convertLocation(name: name)
-            revealTile(r: coords[0], c: coords[1], isChord: isChord, at: event.timestamp)
-        } else {
-            // Let go off the board, so raise the pressed tiles without revealing anything
-            let coords = convertLocation(name: currentTile)
-            if isChord {
-                board.adjacentRaiseAt(r: coords[0], c: coords[1])
-            } else {
-                board.tileAt(r: coords[0], c: coords[1])?.raised()
-            }
-        }
-        isChord = false
     }
 
-    override func rightMouseDown(with event: NSEvent) {
-        selection = .none
-        rightClickWasted = false
+    // MARK: - Locations
 
-        if gameState.isFinished { return }
-        let clickedNode = self.nodes(at: event.location(in: scene!))
-
-        if let name = clickedNode[0].name {
-            if name == "Main Button" { return }
-
-            let coords = convertLocation(name: name)
-            let tile = board.tileAt(r: coords[0], c: coords[1])!
-
-            if Defaults[.Gameplay.chording] && isMiddleClick() {
-                isChord = true
-                currentTile = name
-                board.adjacentPressAt(r: tile.r, c: tile.c)
-                return
-            }
-
-            rightClickWasted = tile.state == .Uncovered
-            toggleFlag(r: tile.r, c: tile.c)
-        }
+    private func isMainButton(_ event: NSEvent) -> Bool {
+        nodes(at: event.location(in: self)).first == mainButton
     }
 
-    override func rightMouseUp(with event: NSEvent) {
-        // If we were chording, we need to perform the chord action
-        if isChord {
-            let clickedNode = self.nodes(at: event.location(in: scene!))
-
-            // If still over a tile, perform the chord
-            if !clickedNode.isEmpty, let name = clickedNode[0].name, name != "Main Button" {
-                if gameState.isFinished {
-                    isChord = false
-                    return
-                }
-                if gameState == .Unstarted {
-                    gameTimer.start(at: event.timestamp)
-                    gameState = .InProgress
-                }
-
-                let coords = convertLocation(name: name)
-
-                if board.revealAt(r: coords[0], c: coords[1], isChord: true) {
-                    finishGame(won: false, at: event.timestamp)
-                } else if board.revealedTiles == rows * cols - mines {
-                    finishGame(won: true, at: event.timestamp)
-                }
-            } else if let tileName = currentTile {
-                // If not over a tile, use the last known tile position
-                let coords = convertLocation(name: tileName)
-                board.adjacentRaiseAt(r: coords[0], c: coords[1])
-            }
-
-            isChord = false
-            currentTile = nil  // The left button is still down, but letting go of it shouldn't do anything
-            mainButton.set(state: .Happy)
-        }
-    }
-
-    override func mouseDragged(with event: NSEvent) {
-        // Ignore drags that didn't start on a tile
-        guard let currentTile else { return }
-
-        let clickedNode = self.nodes(at: event.location(in: scene!))
-
-        if clickedNode.count != 0, let name = clickedNode[0].name {
-            if name == "Main Button" { return }
-            if gameState.isFinished { return }
-
-            if currentTile == name {
-                let coords = convertLocation(name: name)
-                let tile = board.tileAt(r: coords[0], c: coords[1])
-
-                if tile?.state != .Uncovered {
-                    tile?.pressed()
-                }
-                if isChord {
-                    board.adjacentPressAt(r: tile!.r, c: tile!.c)
-                }
-            } else {
-                let coords = convertLocation(name: currentTile)
-                let tile = board.tileAt(r: coords[0], c: coords[1])
-
-                if isChord {
-                    let coords = convertLocation(name: clickedNode[0].name!)
-                    board.adjacentRaiseAt(r: tile!.r, c: tile!.c, diffR: coords[0], diffC: coords[1])
-                } else {
-                    tile?.raised()
-                }
-                self.currentTile = name
-            }
-        }
-    }
-
-    private func isMiddleClick() -> Bool {
-        return (NSEvent.pressedMouseButtons & 0b11) == 0b11
-    }
-
-    private func convertLocation(name: String) -> [Int] {
-        let coords = name.components(separatedBy: ",")
-        let r = Int(String(coords[0]))!
-        let c = Int(String(coords[1]))!
-        return [r, c]
+    /// The tile under the pointer, whose node is named with its row and column
+    private func tile(under event: NSEvent) -> Tile? {
+        let name = nodes(at: event.location(in: self)).first?.name ?? ""
+        let position = name.split(separator: ",").compactMap { Int($0) }
+        guard position.count == 2 else { return nil }
+        return board.tileAt(r: position[0], c: position[1])
     }
 }

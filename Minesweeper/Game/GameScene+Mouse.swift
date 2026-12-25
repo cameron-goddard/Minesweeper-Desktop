@@ -34,8 +34,13 @@ extension GameScene {
                 if Defaults[.Gameplay.chording]
                     && (isMiddleClick() || event.modifierFlags.contains(.command))
                 {
-                    // TODO: Decrement right clicks by 1
                     isChord = true
+                    if isMiddleClick() && rightClickWasted {
+                        // The right click only started this chord, so don't count it too
+                        NotificationCenter.default.post(
+                            name: .updateStat, object: nil, userInfo: ["Right": -1])
+                        rightClickWasted = false
+                    }
                     board.adjacentPressAt(r: tile.r, c: tile.c)
                 }
             }
@@ -80,6 +85,7 @@ extension GameScene {
 
     override func rightMouseDown(with event: NSEvent) {
         selection = .none
+        rightClickWasted = false
 
         if gameState.isFinished { return }
         let clickedNode = self.nodes(at: event.location(in: scene!))
@@ -92,10 +98,12 @@ extension GameScene {
 
             if Defaults[.Gameplay.chording] && isMiddleClick() {
                 isChord = true
+                currentTile = name
                 board.adjacentPressAt(r: tile.r, c: tile.c)
                 return
             }
 
+            rightClickWasted = tile.state == .Uncovered
             toggleFlag(r: tile.r, c: tile.c)
         }
     }
@@ -130,6 +138,7 @@ extension GameScene {
             }
 
             isChord = false
+            currentTile = nil  // The left button is still down, but letting go of it shouldn't do anything
             mainButton.set(state: .Happy)
         }
     }

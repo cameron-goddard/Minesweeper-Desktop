@@ -53,6 +53,8 @@ class WindowController: NSWindowController {
     override func windowDidLoad() {
         super.windowDidLoad()
 
+        viewController.getScene()?.gameTimer.delegate = statsWC.contentViewController as? StatsViewController
+
         NotificationCenter.default.addObserver(
             self, selector: #selector(self.updateFavorites(_:)), name: .updateFavorites,
             object: nil)
@@ -96,12 +98,6 @@ class WindowController: NSWindowController {
     }
 
     @objc func toggleStatsWindow() {
-        if let statsVC = statsWC.contentViewController as? StatsViewController {
-            if let gameScene = viewController.getScene() {
-                gameScene.gameTimer.delegate = statsVC
-            }
-        }
-
         if statsWC.window!.isVisible {
             statsWC.window?.close()
         } else {

@@ -254,4 +254,80 @@ import Testing
         #expect(pressedTiles.isEmpty)
         scene.gameTimer.stop()
     }
+
+    // MARK: - Stats
+
+    /// Opens a Stats panel for the test's game. Call this inside the test, because it hears about every game
+    private func openStats() -> StatsViewController {
+        let window = NSStoryboard.main!.instantiateController(withIdentifier: "Stats") as! NSWindowController
+        let stats = window.contentViewController as! StatsViewController
+        stats.loadViewIfNeeded()
+        scene.gameTimer.delegate = stats
+        return stats
+    }
+
+    private func clicks(in stats: StatsViewController) -> [Double?] {
+        ["Left", "Right", "Middle"].map { stats.stats[$0] }
+    }
+
+    @Test func aChordCountsAsOneClick() {
+        let stats = openStats()
+        click(.tile(1, 1))
+        for c in 0..<3 { scene.toggleFlag(r: 0, c: c) }
+
+        scene.isChord = true
+        send(.rightMouseUp, .tile(1, 1))
+        #expect(state(3, 3) == .Uncovered)
+        #expect(clicks(in: stats) == [1, 3, 1])
+        scene.gameTimer.stop()
+    }
+
+    @Test func lettingGoOfTheLeftButtonAfterAChordDoesNothing() {
+        let stats = openStats()
+        send(.leftMouseDown, .tile(1, 1))
+        scene.isChord = true
+        send(.rightMouseUp, .tile(1, 1))
+        send(.leftMouseUp, .tile(3, 3))
+        #expect(scene.board.revealedTiles == 0)
+        #expect(clicks(in: stats) == [0, 0, 1])
+        scene.gameTimer.stop()
+    }
+
+    @Test func themePreviewsAreKeptOutOfTheStats() {
+        let stats = openStats()
+        _ = GameScene(
+            size: scene.size, scale: 1, rows: 8, cols: 8, mines: 1, minesLayout: [(0, 0)],
+            isThemePreview: true)
+        #expect(stats.stats.values.allSatisfy { $0 == 0 })
+    }
+
+    @Test func aWinSolvesAllOfThe3BV() {
+        let stats = openStats()
+        click(.tile(3, 3))
+        click(.tile(3, 3))  // Wasted, but still a click
+        scene.toggleFlag(r: 0, c: 0)
+        send(.leftMouseDown, .tile(7, 7))
+        send(.leftMouseUp, .tile(7, 7), at: 9.996)
+
+        #expect(scene.gameState == .Won)
+        #expect(clicks(in: stats) == [3, 1, 0])
+        #expect(stats.stats["3BV"] == 2)
+        #expect(stats.total3BV == 2)
+        #expect(stats.stats["3BV/s"] == 2 / 9.996)
+        #expect(stats.stats["Estimated"] == 9.996)
+    }
+
+    @Test func aLossEstimatesTheTimeFromTheSolved3BV() {
+        let stats = openStats()
+        click(.tile(3, 3))
+        scene.toggleFlag(r: 7, c: 7)  // Wrong, but it still counts toward the total
+        send(.leftMouseDown, .tile(0, 0))
+        send(.leftMouseUp, .tile(0, 0), at: 20)
+
+        #expect(scene.gameState == .Lost)
+        #expect(stats.stats["3BV"] == 1)
+        #expect(stats.total3BV == 2)
+        #expect(stats.stats["3BV/s"] == 1 / 20.0)
+        #expect(stats.stats["Estimated"] == 40)
+    }
 }

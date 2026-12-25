@@ -231,7 +231,7 @@ class Board {
         return ret
     }
 
-    /// Sets the adjacency numbers for every tile on the board, and sends the total 3BV to Stats
+    /// Sets the adjacency numbers for every tile on the board
     private func setNumbers() {
         for r in 0..<rows {
             for c in 0..<cols {
@@ -258,11 +258,6 @@ class Board {
                     }
                 }
             }
-        }
-
-        if !isThemePreview {
-            NotificationCenter.default.post(
-                name: .updateStat, object: nil, userInfo: ["Total3BV": calculate3BV()])
         }
     }
 
@@ -310,7 +305,7 @@ class Board {
     private func chordAt(r: Int, c: Int) -> Bool {
         let tile = tiles[r][c]
 
-        NotificationCenter.default.post(name: .updateStat, object: nil, userInfo: ["Middle": 0])
+        NotificationCenter.default.post(name: .updateStat, object: nil, userInfo: ["Middle": 1])
         if !tile.isNumber() {
             adjacentRaiseAt(r: r, c: c)
             return false
@@ -352,15 +347,6 @@ class Board {
         }
 
         if tile.state != .Uncovered {
-            NotificationCenter.default.post(name: .updateStat, object: nil, userInfo: ["Effective": 0])
-
-            if tileAt(r: r, c: c)?.value == .Empty
-                || (tileAt(r: r, c: c)?.value != .Mine
-                    && !getAdjacentTiles(r: r, c: c).contains(where: { $0.value == .Empty }))
-            {
-                NotificationCenter.default.post(name: .updateStat, object: nil, userInfo: ["3BV": 0])
-            }
-
             if tile.value == .Empty {
                 reveal(r: r, c: c)
             } else {
@@ -384,12 +370,7 @@ class Board {
                     revealedTiles += 1
                 }
             }
-        } else {
-            NotificationCenter.default.post(
-                name: .updateStat, object: nil, userInfo: ["NonEffective": 0])
         }
-
-        NotificationCenter.default.post(name: .updateStat, object: nil, userInfo: ["Left": 0])
 
         if tile.value == .Mine {
             tile.setValue(val: .MineRed)
@@ -563,21 +544,27 @@ extension Board {
     ///   - marked: The list of already-marked tiles
     ///   - r: The row of the current tile to flood fill at
     ///   - c: The column of the current tile to flood fill at
-    private func floodFill(marked: inout [[Bool]], r: Int, c: Int) {
+    /// - Returns: Whether every blank tile it reached is uncovered
+    private func floodFill(marked: inout [[Bool]], r: Int, c: Int) -> Bool {
         marked[r][c] = true
 
+        var isUncovered = true
         var blanks = [tiles[r][c]]
         while let blank = blanks.popLast() {
+            if blank.state != .Uncovered { isUncovered = false }
+
             for tile in getAdjacentTiles(r: blank.r, c: blank.c) where !marked[tile.r][tile.c] {
                 marked[tile.r][tile.c] = true
                 if tile.value == .Empty { blanks.append(tile) }
             }
         }
+        return isUncovered
     }
 
     /// Calculates the 3BV of the current board
-    /// - Returns: The total 3BV value
-    func calculate3BV() -> Int {
+    /// - Parameter solvedOnly: Whether to leave out what hasn't been uncovered yet
+    /// - Returns: The total or solved 3BV value
+    func calculate3BV(solvedOnly: Bool = false) -> Int {
         var marked = Array(repeating: Array(repeating: false, count: cols), count: rows)
         var bvCount = 0
 
@@ -585,8 +572,8 @@ extension Board {
         for r in 0..<rows {
             for c in 0..<cols {
                 if tiles[r][c].value == .Empty && !marked[r][c] {
-                    bvCount += 1
-                    floodFill(marked: &marked, r: r, c: c)
+                    let isSolved = floodFill(marked: &marked, r: r, c: c)
+                    if isSolved || !solvedOnly { bvCount += 1 }
                 }
             }
         }
@@ -594,7 +581,8 @@ extension Board {
         // Count individually revealed numbered tiles
         for r in 0..<rows {
             for c in 0..<cols {
-                if !marked[r][c] && tiles[r][c].isNumber() {
+                let tile = tiles[r][c]
+                if !marked[r][c] && tile.isNumber() && (tile.state == .Uncovered || !solvedOnly) {
                     bvCount += 1
                 }
             }

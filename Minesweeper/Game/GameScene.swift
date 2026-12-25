@@ -47,6 +47,9 @@ class GameScene: SKScene {
     var currentTile: String? = nil
     var isChord = false
 
+    /// Whether the last right click was on an uncovered tile (it may turn out to be the start of a chord)
+    var rightClickWasted = false
+
     /// The tile chosen with the keyboard
     var selection: TileSelection = .none {
         didSet {
@@ -147,7 +150,9 @@ class GameScene: SKScene {
     ///   - time: When the action that ended the game happened
     func finishGame(won: Bool, at time: TimeInterval) {
         gameTimer.stop(at: time)
-        NotificationCenter.default.post(name: .revealStats, object: nil)
+        NotificationCenter.default.post(
+            name: .revealStats, object: nil,
+            userInfo: ["Solved3BV": board.calculate3BV(solvedOnly: true), "Total3BV": board.calculate3BV()])
         selection = .none
 
         if won {
@@ -196,6 +201,10 @@ class GameScene: SKScene {
             mineCounter.increment()
         }
 
+        if !isChord {
+            NotificationCenter.default.post(name: .updateStat, object: nil, userInfo: ["Left": 1])
+        }
+
         if board.revealAt(r: r, c: c, isChord: isChord) {
             finishGame(won: false, at: time)
         } else if board.revealedTiles == rows * cols - mines {
@@ -223,8 +232,7 @@ class GameScene: SKScene {
             break
         }
 
-        NotificationCenter.default.post(name: .updateStat, object: nil, userInfo: ["Effective": 0])
-        NotificationCenter.default.post(name: .updateStat, object: nil, userInfo: ["Right": 0])
+        NotificationCenter.default.post(name: .updateStat, object: nil, userInfo: ["Right": 1])
     }
 
     /// Adds a winning time to the saved best times, if it's in the top three for its difficulty

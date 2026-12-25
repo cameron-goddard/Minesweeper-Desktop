@@ -209,4 +209,17 @@ import Testing
         #expect(!board.isNoGuess)
         #expect(values(of: board) == before)
     }
+
+    @Test func aBlankAreaIsSolvedOnceAllOfItIsOpen() {
+        // The two flags split the blank area
+        let board = makeBoard(["......*", "......."])
+        for r in 0..<2 { board.setAt(r: r, c: 2, state: .Flagged) }
+        #expect(board.calculate3BV(solvedOnly: true) == 0)
+
+        #expect(!board.revealAt(r: 0, c: 0, isChord: false))
+        #expect(board.calculate3BV(solvedOnly: true) == 0)
+
+        for r in 0..<2 { #expect(!board.revealAt(r: r, c: 2, isChord: false)) }
+        #expect(board.calculate3BV(solvedOnly: true) == 1)
+    }
 }

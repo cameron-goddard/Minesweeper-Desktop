@@ -38,6 +38,15 @@ class GameScene: SKScene {
 
     let isThemePreview: Bool
 
+    /// The name of the difficulty being played, or "Custom" or "Loaded Custom"
+    let difficulty: String
+
+    /// Whether this board has been played before
+    private var isReplay = false
+
+    /// Whether a win can be a best time. The player already knows where the mines are on a replayed board
+    var countsForBestTimes: Bool { !isReplay }
+
     var currentTile: String? = nil
     var isChord = false
 
@@ -59,12 +68,13 @@ class GameScene: SKScene {
 
     init(
         size: CGSize, scale: CGFloat, rows: Int, cols: Int, mines: Int, minesLayout: [(Int, Int)]?,
-        isThemePreview: Bool = false
+        difficulty: String = "Custom", isThemePreview: Bool = false
     ) {
         self.rows = rows
         self.cols = cols
         self.mines = mines
         self.scale = scale
+        self.difficulty = difficulty
         self.isThemePreview = isThemePreview
 
         borders = Borders(sceneSize: size, scale: scale)
@@ -135,8 +145,11 @@ class GameScene: SKScene {
     }
 
     /// Handle game ending logic for the board, main button, and stats
-    /// - Parameter won: Whether the player won the game
-    func finishGame(won: Bool) {
+    /// - Parameters:
+    ///   - won: Whether the player won the game
+    ///   - time: When the action that ended the game happened
+    func finishGame(won: Bool, at time: TimeInterval) {
+        gameTimer.stop(at: time)
         NotificationCenter.default.post(name: .revealStats, object: nil)
         selection = .none
 
@@ -145,13 +158,15 @@ class GameScene: SKScene {
             board.flagMines()
             mainButton.set(state: .Cool)
 
-            updateBestTimes()
+            if countsForBestTimes {
+                Defaults[.BestTimes.bestTimes] = Self.addBestTime(
+                    gameTimer.elapsedTime, for: difficulty, to: Defaults[.BestTimes.bestTimes])
+            }
         } else {
             gameState = .Lost
             board.lostGame()
             mainButton.set(state: .Dead)
         }
-        gameTimer.stop()
     }
 
     /// Reveals a tile, or chords on it. Starts the game if it hasn't started, and ends it if this reveal wins or loses
@@ -159,9 +174,10 @@ class GameScene: SKScene {
     ///   - r: The row of the target tile
     ///   - c: The column of the target tile
     ///   - isChord: Whether to chord on the tile instead of revealing it
-    func revealTile(r: Int, c: Int, isChord: Bool) {
+    ///   - time: When the click or key press happened, from its event
+    func revealTile(r: Int, c: Int, isChord: Bool, at time: TimeInterval) {
         if gameState == .Unstarted {
-            gameTimer.start()
+            gameTimer.start(at: time)
             gameState = .InProgress
         }
 
@@ -170,9 +186,9 @@ class GameScene: SKScene {
         }
 
         if board.revealAt(r: r, c: c, isChord: isChord) {
-            finishGame(won: false)
+            finishGame(won: false, at: time)
         } else if board.revealedTiles == rows * cols - mines {
-            finishGame(won: true)
+            finishGame(won: true, at: time)
         }
     }
 
@@ -200,42 +216,29 @@ class GameScene: SKScene {
         NotificationCenter.default.post(name: .updateStat, object: nil, userInfo: ["Right": 0])
     }
 
-    /// Update the list of best game times across all difficulties
-    private func updateBestTimes() {
-        let offset: Int
-        switch Defaults[.Game.difficulty] {
-        case "Beginner":
-            offset = 0
-        case "Intermediate":
-            offset = 2
-        case "Hard":
-            offset = 5
-        default:
-            return
+    /// Adds a winning time to the saved best times, if it's in the top three for its difficulty
+    /// - Parameters:
+    ///   - time: The winning time in seconds
+    ///   - difficulty: The difficulty that was won. Only the three standard ones have best times
+    ///   - times: Three times each for Beginner, Intermediate and Hard, fastest first, with -1 for empty places
+    /// - Returns: The updated list
+    static func addBestTime(_ time: Double, for difficulty: String, to times: [Double]) -> [Double] {
+        guard let index = ["Beginner", "Intermediate", "Hard"].firstIndex(of: difficulty) else {
+            return times
         }
 
-        if gameTimer.elapsedTime < Defaults[.BestTimes.bestTimes][offset]
-            || Defaults[.BestTimes.bestTimes][offset] == -1
-        {
-            Defaults[.BestTimes.bestTimes][offset + 2] = Defaults[.BestTimes.bestTimes][offset + 1]
-            Defaults[.BestTimes.bestTimes][offset + 1] = Defaults[.BestTimes.bestTimes][offset]
-            Defaults[.BestTimes.bestTimes][offset] = gameTimer.elapsedTime
-        } else if gameTimer.elapsedTime < Defaults[.BestTimes.bestTimes][offset + 1]
-            || Defaults[.BestTimes.bestTimes][offset + 1] == -1
-        {
-            Defaults[.BestTimes.bestTimes][offset + 2] = Defaults[.BestTimes.bestTimes][offset + 1]
-            Defaults[.BestTimes.bestTimes][offset + 1] = gameTimer.elapsedTime
-        } else if gameTimer.elapsedTime < Defaults[.BestTimes.bestTimes][offset + 2]
-            || Defaults[.BestTimes.bestTimes][offset + 2] == -1
-        {
-            Defaults[.BestTimes.bestTimes][offset + 2] = gameTimer.elapsedTime
-        }
+        var times = times
+        let places = index * 3..<index * 3 + 3
+        let best = (times[places].filter { $0 != -1 } + [time]).sorted() + [-1, -1]
+        times.replaceSubrange(places, with: best.prefix(3))
+        return times
     }
 
     /// Handles game reset logic for the board, stats, and number displays
     /// - Parameter restart: Whether the previous board is being replayed
     func newGame(restart: Bool = false) {
         gameState = .Unstarted
+        isReplay = restart
         NotificationCenter.default.post(name: .resetStats, object: nil)
 
         board.reset(restart: restart)

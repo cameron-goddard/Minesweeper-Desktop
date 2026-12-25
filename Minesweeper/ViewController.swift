@@ -54,7 +54,7 @@ class ViewController: NSViewController {
 
             let scene = GameScene(
                 size: self.skView.frame.size, scale: scale, rows: rows, cols: cols, mines: mines,
-                minesLayout: minesLayout)
+                minesLayout: minesLayout, difficulty: difficulty)
             view.presentScene(scene)
 
             // view.showsFPS = true

@@ -45,7 +45,8 @@ import Testing
     // MARK: - Helpers
 
     private func send(
-        _ type: NSEvent.EventType, _ location: Location, modifiers: NSEvent.ModifierFlags = []
+        _ type: NSEvent.EventType, _ location: Location, modifiers: NSEvent.ModifierFlags = [],
+        at time: TimeInterval = 0
     ) {
         let point: CGPoint
         switch location {
@@ -62,7 +63,7 @@ import Testing
 
         let event = NSEvent.mouseEvent(
             with: type, location: view.convert(scene.convertPoint(toView: point), to: nil),
-            modifierFlags: modifiers, timestamp: 0, windowNumber: window.windowNumber, context: nil,
+            modifierFlags: modifiers, timestamp: time, windowNumber: window.windowNumber, context: nil,
             eventNumber: 0, clickCount: 1, pressure: 1)!
 
         switch type {
@@ -157,6 +158,52 @@ import Testing
         #expect(scene.mainButton.state == .Happy)
         #expect(pressedTiles.isEmpty)
         scene.gameTimer.stop()
+    }
+
+    @Test func onlyReplayedBoardsAreKeptOutOfBestTimes() {
+        #expect(scene.countsForBestTimes)
+        scene.newGame(restart: true)
+        #expect(!scene.countsForBestTimes)
+        scene.newGame()
+        #expect(scene.countsForBestTimes)
+    }
+
+    /// The real time these tests take is nothing like 12.345 seconds, so only the events' own times can match
+    @Test(arguments: [NSEvent.EventType.leftMouseUp, .rightMouseUp])
+    func gamesAreTimedFromTheFirstActionToTheLast(lastEvent: NSEvent.EventType) {
+        send(.leftMouseDown, .tile(1, 1), at: 99)
+        send(.leftMouseUp, .tile(1, 1), at: 100)
+
+        if lastEvent == .leftMouseUp {
+            send(.leftMouseDown, .tile(0, 0), at: 112)
+            send(.leftMouseUp, .tile(0, 0), at: 112.345)
+        } else {
+            // Chord on the 3 with three wrong flags
+            for (r, c) in [(1, 0), (2, 0), (2, 1)] { scene.toggleFlag(r: r, c: c) }
+            scene.isChord = true
+            send(.rightMouseUp, .tile(1, 1), at: 112.345)
+        }
+
+        #expect(scene.gameState == .Lost)
+        #expect(abs(scene.gameTimer.elapsedTime - 12.345) < 0.000_001)
+        #expect(!scene.gameTimer.gameTimer.isValid)
+
+        let digits = ThemeManager.shared.current.numbers.digits
+        #expect(scene.gameTimer.nodeTens.texture === digits[1])
+        #expect(scene.gameTimer.nodeOnes.texture === digits[2])
+    }
+
+    @Test(arguments: [
+        (0, "0.00"), (0.29, "0.29"), (9.996, "9.99"), (10, "10.00"), (59.999, "59.99"), (123.456, "123.45"),
+    ])
+    func timesAreCutOffAfterHundredths(time: TimeInterval, text: String) {
+        #expect(GameTimer.format(time) == text)
+    }
+
+    @Test func newGameClearsTheLastTime() {
+        scene.gameTimer.elapsedTime = 73
+        scene.newGame()
+        #expect(scene.gameTimer.elapsedTime == 0)
     }
 
     // MARK: - Drags that start on the board

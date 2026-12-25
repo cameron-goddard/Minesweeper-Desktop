@@ -8,10 +8,11 @@
 import Cocoa
 import SpriteKit
 
+/// Times a game from its first action to its last.
 class GameTimer: NumberDisplay {
 
     var gameTimer = Timer()
-    var startTime: Date?
+    var startTime: TimeInterval?
     var elapsedTime: TimeInterval = 0
 
     weak var delegate: GameTimerDelegate?
@@ -22,32 +23,49 @@ class GameTimer: NumberDisplay {
             x: sceneSize.width / 2 - 57 * scale, y: sceneSize.height / 2 - (scale * 15))
     }
 
-    func start() {
-        startTime = Date()
+    func start(at time: TimeInterval) {
+        startTime = time
         gameTimer = Timer.scheduledTimer(
-            timeInterval: 0.01, target: self, selector: #selector(fire), userInfo: nil,
+            timeInterval: 1 / 30, target: self, selector: #selector(fire), userInfo: nil,
             repeats: true)
         RunLoop.current.add(gameTimer, forMode: .common)
         self.set(value: 0)
     }
 
-    func stop() {
+    func stop(at time: TimeInterval? = nil) {
         gameTimer.invalidate()
+        if let time { update(at: time) }
     }
 
     func reset() {
         gameTimer.invalidate()
+        startTime = nil
+        elapsedTime = 0
 
         self.set(value: 0)
         delegate?.updateTime(0)
     }
 
     @objc func fire() {
-        guard let startTime = self.startTime else { return }
-        elapsedTime = Date().timeIntervalSince(startTime)
-        self.set(value: Int(elapsedTime))
+        update(at: ProcessInfo.processInfo.systemUptime)
+    }
+
+    private func update(at time: TimeInterval) {
+        guard let startTime else { return }
+        let lastSecond = Int(elapsedTime)
+        elapsedTime = time - startTime
+
+        // Setting a texture redraws the whole board, so only do it when the digits change
+        if Int(elapsedTime) != lastSecond {
+            self.set(value: Int(elapsedTime))
+        }
 
         delegate?.updateTime(elapsedTime)
+    }
+
+    /// Formats a time for display.
+    static func format(_ time: TimeInterval) -> String {
+        String(format: "%.2f", (time * 100 + 0.000_001).rounded(.down) / 100)
     }
 
     /// Force update all textures. Called when a theme is changed

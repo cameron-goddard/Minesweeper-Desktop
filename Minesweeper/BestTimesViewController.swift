@@ -44,8 +44,7 @@ class BestTimesViewController: NSViewController {
             if Defaults[.BestTimes.bestTimes][i] == -1 {
                 textFields[i].stringValue = "-"
             } else {
-                textFields[i].stringValue =
-                    "\((Double(Defaults[.BestTimes.bestTimes][i]) * 100).rounded() / 100) s"
+                textFields[i].stringValue = GameTimer.format(Defaults[.BestTimes.bestTimes][i]) + " s"
             }
         }
     }

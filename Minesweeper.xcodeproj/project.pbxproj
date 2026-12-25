@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		ACB6000000000000000000A2 /* BestTimesTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACB6000000000000000000A1 /* BestTimesTests.swift */; };
 		ACB4000000000000000000A2 /* BoardTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACB4000000000000000000A1 /* BoardTests.swift */; };
 		ACB5000000000000000000A2 /* GameSceneMouseTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACB5000000000000000000A1 /* GameSceneMouseTests.swift */; };
 		3B34CCBC2869FE3800B76AE6 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B34CCBB2869FE3800B76AE6 /* Theme.swift */; };
@@ -74,6 +75,7 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		ACB6000000000000000000A1 /* BestTimesTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BestTimesTests.swift; sourceTree = "<group>"; };
 		ACB4000000000000000000A1 /* BoardTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BoardTests.swift; sourceTree = "<group>"; };
 		ACB5000000000000000000A1 /* GameSceneMouseTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameSceneMouseTests.swift; sourceTree = "<group>"; };
 		AC10000000000000000000A1 /* MinesweeperTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = MinesweeperTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -269,6 +271,7 @@
 			isa = PBXGroup;
 			children = (
 				ACB4000000000000000000A1 /* BoardTests.swift */,
+				ACB6000000000000000000A1 /* BestTimesTests.swift */,
 				ACB5000000000000000000A1 /* GameSceneMouseTests.swift */,
 			);
 			path = MinesweeperTests;
@@ -456,6 +459,7 @@
 			isa = PBXSourcesBuildPhase;
 			files = (
 				ACB4000000000000000000A2 /* BoardTests.swift in Sources */,
+				ACB6000000000000000000A2 /* BestTimesTests.swift in Sources */,
 				ACB5000000000000000000A2 /* GameSceneMouseTests.swift in Sources */,
 			);
 		};

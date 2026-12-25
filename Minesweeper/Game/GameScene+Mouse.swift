@@ -65,7 +65,7 @@ extension GameScene {
 
         if let name, name != "Main Button" {
             let coords = convertLocation(name: name)
-            revealTile(r: coords[0], c: coords[1], isChord: isChord)
+            revealTile(r: coords[0], c: coords[1], isChord: isChord, at: event.timestamp)
         } else {
             // Let go off the board, so raise the pressed tiles without revealing anything
             let coords = convertLocation(name: currentTile)
@@ -112,16 +112,16 @@ extension GameScene {
                     return
                 }
                 if gameState == .Unstarted {
-                    gameTimer.start()
+                    gameTimer.start(at: event.timestamp)
                     gameState = .InProgress
                 }
 
                 let coords = convertLocation(name: name)
 
                 if board.revealAt(r: coords[0], c: coords[1], isChord: true) {
-                    finishGame(won: false)
+                    finishGame(won: false, at: event.timestamp)
                 } else if board.revealedTiles == rows * cols - mines {
-                    finishGame(won: true)
+                    finishGame(won: true, at: event.timestamp)
                 }
             } else if let tileName = currentTile {
                 // If not over a tile, use the last known tile position

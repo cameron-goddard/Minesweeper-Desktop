@@ -24,7 +24,9 @@ extension GameScene {
         case .moveLeft: moveSelection(rows: 0, columns: -1)
         case .moveRight: moveSelection(rows: 0, columns: 1)
         case .reveal:
-            if let (r, c) = selectedTile(for: event) { revealTile(r: r, c: c, isChord: false) }
+            if let (r, c) = selectedTile(for: event) {
+                revealTile(r: r, c: c, isChord: false, at: event.timestamp)
+            }
         case .flag:
             if let (r, c) = selectedTile(for: event) { toggleFlag(r: r, c: c) }
         case .chord:
@@ -32,7 +34,7 @@ extension GameScene {
             if let (r, c) = selectedTile(for: event), Defaults[.Gameplay.chording],
                 board.tileAt(r: r, c: c)?.state == .Uncovered
             {
-                revealTile(r: r, c: c, isChord: true)
+                revealTile(r: r, c: c, isChord: true, at: event.timestamp)
             }
         }
     }

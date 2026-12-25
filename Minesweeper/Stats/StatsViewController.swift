@@ -119,10 +119,7 @@ extension StatsViewController: GameTimerDelegate {
 
     func updateTime(_ time: TimeInterval) {
         elapsedTime = time
-        let seconds = Int(elapsedTime)
-        let hundredths = Int((elapsedTime.truncatingRemainder(dividingBy: 1)) * 100)
-
-        timerField.stringValue = String(format: "%d.%02d", seconds, hundredths)
+        timerField.stringValue = GameTimer.format(elapsedTime)
 
         //        TODO: Add back in
         //        if (elapsedTime.magnitude == 0) {

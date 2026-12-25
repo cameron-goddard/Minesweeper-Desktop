@@ -52,6 +52,12 @@ class ThemeManager {
     private init() {
         current = defaultThemes.first!
         themes = defaultThemes
+        
+        // Add all themes from the Themes folder
+        try? FileManager.default.createDirectory(at: themesURL, withIntermediateDirectories: true)
+        for fileName in (try? FileManager.default.contentsOfDirectory(atPath: themesURL.path)) ?? [] {
+            _ = try? addTheme(fileName: fileName)
+        }
     }
 
     func setCurrent(with name: String) {
@@ -60,50 +66,19 @@ class ThemeManager {
 
     @discardableResult
     func addTheme(fileName: String) throws -> Theme {
-        let themePath = themesURL.appendingPathComponent(fileName)
-
-        let name = themePath.deletingPathExtension().lastPathComponent
-        let image = NSImage(contentsOf: themePath)!
+        let url = themesURL.appendingPathComponent(fileName)
+        guard let image = NSImage(contentsOf: url) else { throw NSError.invalidThemeError() }
         image.size = NSSize(width: 144, height: 122)  // Account for different DPIs
 
+        let name = toTheme(name: url.deletingPathExtension().lastPathComponent)
         let theme = Theme(
-            name: toTheme(name: name),
+            name: name,
             fileName: fileName,
             isFavorite: Defaults[.Themes.favorites].contains(name),
             spriteSheet: image
         )
         themes.append(theme)
         return theme
-    }
-
-    func loadSavedThemes() throws {
-        let themes = try FileManager.default.contentsOfDirectory(atPath: themesURL.path)
-
-        for theme in themes {
-            if theme == ".DS_Store" { continue }
-            let themePath = themesURL.appendingPathComponent(theme)
-
-            let name = toTheme(name: themePath.deletingPathExtension().lastPathComponent)
-            let fileName = themePath.lastPathComponent
-
-            guard let image = NSImage(contentsOf: themePath) else {
-                throw NSError(
-                    domain: "Invalid Theme", code: 0,
-                    userInfo: [
-                        NSLocalizedDescriptionKey: "Failed to load theme from file: \(theme)"
-                    ])
-            }
-            image.size = NSSize(width: 144, height: 122)  // Account for different DPIs
-
-            let theme = Theme(
-                name: name,
-                fileName: fileName,
-                isFavorite: Defaults[.Themes.favorites].contains(name),
-                spriteSheet: image
-            )
-            self.themes.append(theme)
-        }
-        NotificationCenter.default.post(name: .updateFavorites, object: nil)
     }
 
     /// Copies the sprite sheet at `url` into the themes folder and adds it as a custom theme.

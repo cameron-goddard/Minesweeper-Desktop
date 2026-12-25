@@ -21,7 +21,6 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 
     private lazy var settingsWindowController = SettingsWindowController()
 
-    // Runs before the main storyboard is loaded, so themes are available for viewDidLoad()
     func applicationWillFinishLaunching(_ aNotification: Notification) {
         // Apply the Appearance setting before any window shows
         NSApp.appearance = Defaults[.General.appearance].appKitAppearance
@@ -33,38 +32,6 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 
         updaterController = SPUStandardUpdaterController(
             startingUpdater: true, updaterDelegate: nil, userDriverDelegate: nil)
-
-        let fileManager = FileManager.default
-        let appSupportURL = fileManager.urls(for: .applicationSupportDirectory, in: .userDomainMask)
-            .first!
-        let msSupportURL = appSupportURL.appendingPathComponent("Minesweeper Desktop")
-        var isDir = ObjCBool(true)
-
-        if fileManager.fileExists(atPath: msSupportURL.path, isDirectory: &isDir) {
-            do {
-                try ThemeManager.shared.loadSavedThemes()
-            } catch {
-                let alert = NSAlert()
-                alert.messageText = "Invalid Theme File"
-                alert.informativeText = error.localizedDescription
-                alert.runModal()
-
-                NSApplication.shared.terminate(self)
-            }
-        } else {
-            do {
-                try fileManager.createDirectory(
-                    at: msSupportURL, withIntermediateDirectories: true, attributes: nil)
-                try fileManager.createDirectory(
-                    at: ThemeManager.shared.themesURL, withIntermediateDirectories: true, attributes: nil
-                )
-                try fileManager.createDirectory(
-                    at: msSupportURL.appendingPathComponent("Scores"), withIntermediateDirectories: true,
-                    attributes: nil)
-            } catch {
-                print("could not create directory")
-            }
-        }
 
         hostingController = NSHostingController(rootView: CustomGameView(onDismiss: { [weak self] in
             guard let self else { return }

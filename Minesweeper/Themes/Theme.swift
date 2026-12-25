@@ -142,7 +142,7 @@ import SpriteKit
 
             borderTopLeft = tileSheet.textureAt(x: 0, y: 27, w: 12, h: 1)
             borderTopRight = tileSheet.textureAt(x: 15, y: 27, w: 12, h: 1)
-            borderLeft = tileSheet.textureAt(x: 15, y: 13, w: 12, h: 1)
+            borderLeft = tileSheet.textureAt(x: 0, y: 13, w: 12, h: 1)
             borderRight = tileSheet.textureAt(x: 15, y: 13, w: 12, h: 1)
 
             borderTop = tileSheet.textureAt(x: 13, y: 29, w: 1, h: 11)

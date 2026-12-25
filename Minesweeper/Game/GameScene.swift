@@ -23,6 +23,18 @@ enum TileSelection {
     case at(r: Int, c: Int)
 }
 
+/// What the mouse buttons being held down on the board are doing
+enum MousePress: Equatable {
+    case none
+    case left
+    /// A right click is wasted if it was on an uncovered tile, where it does nothing
+    case right(wasted: Bool)
+    /// A chord uses the left and right buttons, or just one if it's a middle click or Command-click
+    case chord(bothButtons: Bool)
+    /// One button of a chord was let go, so letting go of the other does nothing
+    case chordReleased
+}
+
 class GameScene: SKScene {
 
     var gameState: GameState = .Unstarted
@@ -44,11 +56,10 @@ class GameScene: SKScene {
     /// Whether a win is eligible for a best time
     var countsForBestTimes: Bool { !board.loadedBoard && !board.isNoGuess }
 
-    var currentTile: String? = nil
-    var isChord = false
+    var mousePress: MousePress = .none
 
-    /// Whether the last right click was on an uncovered tile (it may turn out to be the start of a chord)
-    var rightClickWasted = false
+    /// The tile drawn as pressed, or nil if nothing is pressed or the press started off the board
+    var pressedTile: Tile?
 
     /// The tile chosen with the keyboard
     var selection: TileSelection = .none {
@@ -197,7 +208,7 @@ class GameScene: SKScene {
             gameState = .InProgress
         }
 
-        if board.tileAt(r: r, c: c)?.state == .Flagged {
+        if !isChord, board.tileAt(r: r, c: c)?.state == .Flagged {
             mineCounter.increment()
         }
 
@@ -257,6 +268,9 @@ class GameScene: SKScene {
     /// - Parameter restart: Whether the previous board is being replayed
     func newGame(restart: Bool = false) {
         gameState = .Unstarted
+        mousePress = .none
+        pressedTile = nil
+        updateFace()
         NotificationCenter.default.post(name: .resetStats, object: nil)
 
         board.reset(restart: restart)

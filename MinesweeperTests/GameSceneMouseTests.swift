@@ -11,6 +11,13 @@ import Testing
 
 @testable import Minesweeper
 
+extension Trait where Self == ConditionTrait {
+    /// Skips a test if the owner has turned chording off, because tests can't change settings
+    fileprivate static var needsChording: Self {
+        .enabled("Needs the chording setting on") { Defaults[.Gameplay.chording] }
+    }
+}
+
 @MainActor
 @Suite final class GameSceneMouseTests {
 
@@ -46,7 +53,7 @@ import Testing
 
     private func send(
         _ type: NSEvent.EventType, _ location: Location, modifiers: NSEvent.ModifierFlags = [],
-        at time: TimeInterval = 0
+        button: Int64 = 2, at time: TimeInterval = 0
     ) {
         let point: CGPoint
         switch location {
@@ -61,10 +68,17 @@ import Testing
             point = CGPoint(x: -scene.size.width / 2 + 3, y: 0)
         }
 
-        let event = NSEvent.mouseEvent(
+        var event = NSEvent.mouseEvent(
             with: type, location: view.convert(scene.convertPoint(toView: point), to: nil),
             modifierFlags: modifiers, timestamp: time, windowNumber: window.windowNumber, context: nil,
             eventNumber: 0, clickCount: 1, pressure: 1)!
+
+        if [.otherMouseDown, .otherMouseUp].contains(type) {
+            // Only a CGEvent can say which button it was
+            let cgEvent = event.cgEvent!
+            cgEvent.setIntegerValueField(.mouseEventButtonNumber, value: button)
+            event = NSEvent(cgEvent: cgEvent)!
+        }
 
         switch type {
         case .leftMouseDown: scene.mouseDown(with: event)
@@ -72,6 +86,9 @@ import Testing
         case .leftMouseUp: scene.mouseUp(with: event)
         case .rightMouseDown: scene.rightMouseDown(with: event)
         case .rightMouseUp: scene.rightMouseUp(with: event)
+        case .rightMouseDragged: scene.rightMouseDragged(with: event)
+        case .otherMouseDown: scene.otherMouseDown(with: event)
+        case .otherMouseUp: scene.otherMouseUp(with: event)
         default: Issue.record("Unsupported event type")
         }
     }
@@ -79,6 +96,12 @@ import Testing
     private func click(_ location: Location) {
         send(.leftMouseDown, location)
         send(.leftMouseUp, location)
+    }
+
+    /// Opens the 3 at (1, 1) and flags its mines, so chording on it opens the blank area
+    private func prepareChord() {
+        click(.tile(1, 1))
+        for c in 0..<3 { scene.toggleFlag(r: 0, c: c) }
     }
 
     private func state(_ r: Int, _ c: Int) -> Tile.State {
@@ -170,7 +193,7 @@ import Testing
     }
 
     /// The real time these tests take is nothing like 12.345 seconds, so only the events' own times can match
-    @Test(arguments: [NSEvent.EventType.leftMouseUp, .rightMouseUp])
+    @Test(.needsChording, arguments: [NSEvent.EventType.leftMouseUp, .rightMouseUp])
     func gamesAreTimedFromTheFirstActionToTheLast(lastEvent: NSEvent.EventType) {
         send(.leftMouseDown, .tile(1, 1), at: 99)
         send(.leftMouseUp, .tile(1, 1), at: 100)
@@ -181,7 +204,8 @@ import Testing
         } else {
             // Chord on the 3 with three wrong flags
             for (r, c) in [(1, 0), (2, 0), (2, 1)] { scene.toggleFlag(r: r, c: c) }
-            scene.isChord = true
+            send(.leftMouseDown, .tile(1, 1), at: 112)
+            send(.rightMouseDown, .tile(1, 1), at: 112)
             send(.rightMouseUp, .tile(1, 1), at: 112.345)
         }
 
@@ -216,7 +240,7 @@ import Testing
         #expect(scene.gameState == .Unstarted)
         #expect(scene.mainButton.state == .Happy)
         #expect(pressedTiles.isEmpty)
-        #expect(!scene.isChord)
+        #expect(scene.mousePress == .none)
     }
 
     @Test func draggingBetweenTilesRevealsOnlyTheLast() {
@@ -236,10 +260,8 @@ import Testing
         scene.gameTimer.stop()
     }
 
-    @Test(.enabled("Needs the chording setting on") { Defaults[.Gameplay.chording] })
-    func draggingAChordMovesThePressedTiles() {
-        click(.tile(1, 1))
-        for c in 0..<3 { scene.toggleFlag(r: 0, c: c) }
+    @Test(.needsChording) func draggingAChordMovesThePressedTiles() {
+        prepareChord()
 
         // Start on a covered tile, then drag to the revealed 3, whose mines are all flagged
         send(.leftMouseDown, .tile(1, 3), modifiers: .command)
@@ -251,6 +273,108 @@ import Testing
         send(.leftMouseUp, .tile(1, 1), modifiers: .command)
         #expect(state(3, 3) == .Uncovered)
         #expect(scene.gameState == .InProgress)
+        #expect(pressedTiles.isEmpty)
+        scene.gameTimer.stop()
+    }
+
+    // MARK: - Chords
+
+    @Test(.needsChording, arguments: [NSEvent.EventType.leftMouseDown, .rightMouseDown])
+    func eitherButtonOfAChordCanStartOffTheBoard(first: NSEvent.EventType) {
+        prepareChord()
+        send(first, .leftBorder)
+        send(first == .leftMouseDown ? .rightMouseDown : .leftMouseDown, .tile(1, 1))
+        send(.leftMouseUp, .tile(1, 1))
+        send(.rightMouseUp, .tile(1, 1))
+        #expect(state(3, 3) == .Uncovered)
+        scene.gameTimer.stop()
+    }
+
+    @Test func restartingClearsTheFace() {
+        click(.tile(0, 0))
+        #expect(scene.mainButton.state == .Dead)
+        scene.newGame(restart: true)
+        #expect(scene.mainButton.state == .Happy)
+    }
+
+    @Test(.needsChording) func aButtonThatStaysDownCanChordAgain() {
+        prepareChord()
+        send(.leftMouseDown, .tile(1, 1))
+        for _ in 0..<2 {
+            send(.rightMouseDown, .tile(1, 2))
+            #expect(pressedTiles == [[0, 3], [1, 2], [1, 3], [2, 1], [2, 2], [2, 3]])
+            send(.rightMouseUp, .tile(1, 2))
+            #expect(pressedTiles.isEmpty)
+        }
+        send(.leftMouseUp, .tile(1, 2))
+        #expect(state(1, 2) == .Covered)
+        scene.gameTimer.stop()
+    }
+
+    @Test(.needsChording) func theMiddleButtonChords() {
+        prepareChord()
+        send(.otherMouseDown, .tile(1, 1))
+        #expect(pressedTiles == [[1, 0], [1, 2], [2, 0], [2, 1], [2, 2]])
+        send(.otherMouseUp, .tile(1, 1))
+        #expect(state(3, 3) == .Uncovered)
+        #expect(pressedTiles.isEmpty)
+
+        // It was a whole chord, so the next left click is an ordinary one
+        click(.tile(7, 7))
+        #expect(state(7, 7) == .Uncovered)
+    }
+
+    @Test(.needsChording, arguments: [NSEvent.EventType.otherMouseUp, .rightMouseUp])
+    func theRightButtonDoesNothingDuringAMiddleClick(firstUp: NSEvent.EventType) {
+        send(.otherMouseDown, .tile(3, 3))
+        send(.rightMouseDown, .tile(3, 3))
+        send(firstUp, .tile(3, 3))
+        send(firstUp == .rightMouseUp ? .otherMouseUp : .rightMouseUp, .tile(3, 3))
+        #expect(state(3, 3) == .Covered)
+        #expect(scene.mousePress == .none)
+        scene.gameTimer.stop()
+    }
+
+    @Test func otherMouseButtonsDoNothing() {
+        prepareChord()
+        send(.otherMouseDown, .tile(1, 1), button: 3)
+        send(.otherMouseUp, .tile(1, 1), button: 3)
+        #expect(scene.board.revealedTiles == 1)
+        scene.gameTimer.stop()
+    }
+
+    @Test(.needsChording, arguments: [NSEvent.EventType.leftMouseUp, .rightMouseUp])
+    func losingWithAChordShowsTheLoss(firstUp: NSEvent.EventType) {
+        click(.tile(1, 1))
+        for (r, c) in [(1, 0), (2, 0), (2, 1)] { scene.toggleFlag(r: r, c: c) }
+        send(.leftMouseDown, .tile(1, 1))
+        send(.rightMouseDown, .tile(1, 1))
+        send(firstUp, .tile(1, 1))
+        send(firstUp == .leftMouseUp ? .rightMouseUp : .leftMouseUp, .tile(1, 1))
+        #expect(scene.gameState == .Lost)
+        #expect(scene.mainButton.state == .Dead)
+    }
+
+    @Test(.needsChording) func chordingOnACoveredTileDoesNothing() {
+        for c in 0..<3 { scene.toggleFlag(r: 0, c: c) }
+        for location in [Location.tile(1, 1), .tile(0, 0)] {
+            send(.leftMouseDown, location, modifiers: .command)
+            send(.leftMouseUp, location, modifiers: .command)
+        }
+        #expect(state(1, 1) == .Covered)
+        #expect(scene.board.revealedTiles == 0)
+        #expect(scene.mineCounter.mines == scene.mines - 3)
+        #expect(pressedTiles.isEmpty)
+        scene.gameTimer.stop()
+    }
+
+    @Test(.needsChording) func draggingAChordQuicklyLeavesNoTilesPressed() {
+        send(.leftMouseDown, .tile(1, 1))
+        send(.rightMouseDown, .tile(1, 1))
+        send(.rightMouseDragged, .tile(4, 4))
+        #expect(pressedTiles == Set((3...5).flatMap { r in (3...5).map { [r, $0] } }))
+        send(.rightMouseUp, .tile(4, 4))
+        send(.leftMouseUp, .tile(4, 4))
         #expect(pressedTiles.isEmpty)
         scene.gameTimer.stop()
     }
@@ -270,26 +394,38 @@ import Testing
         ["Left", "Right", "Middle"].map { stats.stats[$0] }
     }
 
-    @Test func aChordCountsAsOneClick() {
+    @Test(
+        .needsChording, arguments: [NSEvent.EventType.leftMouseDown, .rightMouseDown],
+        [NSEvent.EventType.leftMouseUp, .rightMouseUp])
+    func aChordCountsAsOneClick(first: NSEvent.EventType, firstUp: NSEvent.EventType) {
         let stats = openStats()
-        click(.tile(1, 1))
-        for c in 0..<3 { scene.toggleFlag(r: 0, c: c) }
+        prepareChord()
 
-        scene.isChord = true
-        send(.rightMouseUp, .tile(1, 1))
+        send(first, .tile(1, 1))
+        send(first == .leftMouseDown ? .rightMouseDown : .leftMouseDown, .tile(1, 1))
+        send(firstUp, .tile(1, 1))
         #expect(state(3, 3) == .Uncovered)
+        let revealed = scene.board.revealedTiles
+
+        // Letting go of the other button does nothing, even over a covered tile
+        send(firstUp == .leftMouseUp ? .rightMouseUp : .leftMouseUp, .tile(7, 7))
+        #expect(scene.board.revealedTiles == revealed)
         #expect(clicks(in: stats) == [1, 3, 1])
+        #expect(scene.mousePress == .none)
         scene.gameTimer.stop()
     }
 
-    @Test func lettingGoOfTheLeftButtonAfterAChordDoesNothing() {
+    @Test(.needsChording) func flaggingAMineThenSlidingToAChordCountsBoth() {
         let stats = openStats()
+        click(.tile(1, 1))
+        for c in 0..<2 { scene.toggleFlag(r: 0, c: c) }
+
+        send(.rightMouseDown, .tile(0, 2))
+        send(.rightMouseDragged, .tile(1, 1))
         send(.leftMouseDown, .tile(1, 1))
-        scene.isChord = true
-        send(.rightMouseUp, .tile(1, 1))
-        send(.leftMouseUp, .tile(3, 3))
-        #expect(scene.board.revealedTiles == 0)
-        #expect(clicks(in: stats) == [0, 0, 1])
+        send(.leftMouseUp, .tile(1, 1))
+        #expect(state(3, 3) == .Uncovered)
+        #expect(clicks(in: stats) == [1, 3, 1])
         scene.gameTimer.stop()
     }
 

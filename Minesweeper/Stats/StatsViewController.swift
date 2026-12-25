@@ -25,8 +25,6 @@ class StatsViewController: NSViewController {
     var revealStats: Bool = false
     var elapsedTime: TimeInterval = 0
     var total3BV: Int = 0
-    var totalClicks: Int = 0
-    var effectiveClicks: Int = 0
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -43,75 +41,34 @@ class StatsViewController: NSViewController {
             self, selector: #selector(self.revealStats(_:)), name: .revealStats, object: nil)
     }
 
+    /// Adds to a click count
     @objc func updateStat(_ notification: Notification) {
-        let statName = notification.userInfo!.keys.first! as! String
-        let statValue = notification.userInfo!.values.first! as! Int
-
-        if statName == "NonEffective" {
-            totalClicks += 1
+        for (name, change) in notification.userInfo as! [String: Int] {
+            stats[name]! += Double(change)
         }
-        if statName == "Effective" {
-            totalClicks += 1
-            effectiveClicks += 1
-        }
-
-        if statName == "Total3BV" {
-            total3BV = statValue
-        }
-
-        if statName == "3BV" {
-            stats["3BV"]! += Double(1)
-        }
-
-        if statName == "Left" {
-            stats["Left"]! += 1
-        }
-
-        if statName == "Right" {
-            stats["Right"]! += 1
-        }
-
-        if statName == "Middle" {
-            stats["Middle"]! += 1
-        }
-
-        //        TODO: Add back in
-        //        if (totalClicks == 0) {
-        //            stats["IOE"] = 0
-        //            stats["Throughput"] = 0
-        //        } else {
-        //            stats["IOE"] = Double(round(stats["3BV"]! / Double(totalClicks)) / 1000)
-        //            stats["Throughput"] = Double(round(stats["3BV"]! / Double(effectiveClicks)) / 1000)
-        //        }
-
         tableView.reloadData()
     }
 
-    @objc func revealStats(_: Notification) {
+    @objc func revealStats(_ notification: Notification) {
+        let info = notification.userInfo as! [String: Int]
+        let solved3BV = Double(info["Solved3BV"]!)
+        total3BV = info["Total3BV"]!
+
+        stats["3BV"] = solved3BV
+        stats["3BV/s"] = solved3BV / elapsedTime
+        stats["Estimated"] = elapsedTime * Double(total3BV) / solved3BV
+
         revealStats = true
-
-        // Calculate time-based stats
-        if elapsedTime.magnitude == 0 {
-            stats["3BV/s"] = 0
-            stats["Estimated"] = 0
-        } else {
-            stats["3BV/s"] = Double(
-                round(1000 * (Double(effectiveClicks) / elapsedTime.magnitude)) / 1000)
-            stats["Estimated"] = Double(total3BV) / (Double(totalClicks) / elapsedTime.magnitude)
-        }
-
         tableView.reloadData()
     }
 
     @objc func resetStats(_: Notification) {
-        totalClicks = 0
-        effectiveClicks = 0
-
         for i in 0..<stats.values.count {
             stats.values[i] = 0
         }
 
         revealStats = false
+        tableView.reloadData()
     }
 }
 
@@ -164,8 +121,10 @@ extension StatsViewController: NSTableViewDataSource {
                 }
             case "3BV/s", "Estimated":
                 if revealStats {
-                    statsValueCell.textField!.stringValue = String(
-                        format: "%.2f", stats.elements[row].value)
+                    let (name, value) = stats.elements[row]
+                    let text = name == "Estimated" ? GameTimer.format(value) : String(format: "%.2f", value)
+                    // A game that took no time or solved nothing has no speed to show
+                    statsValueCell.textField!.stringValue = value.isFinite ? text : "–"
                 } else {
                     statsValueCell.textField!.stringValue = "•••"
                 }

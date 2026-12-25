@@ -160,12 +160,13 @@ import Testing
         scene.gameTimer.stop()
     }
 
-    @Test func onlyReplayedBoardsAreKeptOutOfBestTimes() {
-        #expect(scene.countsForBestTimes)
-        scene.newGame(restart: true)
+    @Test func loadedAndRestartedBoardsAreKeptOutOfBestTimes() {
+        // The test board counts as a loaded one
         #expect(!scene.countsForBestTimes)
         scene.newGame()
         #expect(scene.countsForBestTimes)
+        scene.newGame(restart: true)
+        #expect(!scene.countsForBestTimes)
     }
 
     /// The real time these tests take is nothing like 12.345 seconds, so only the events' own times can match

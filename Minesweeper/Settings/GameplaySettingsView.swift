@@ -11,6 +11,7 @@ import SwiftUI
 struct GameplaySettingsView: View {
 
     @Default(.Gameplay.safeFirstClick) private var safeFirstClick
+    @Default(.Gameplay.noGuess) private var noGuess
     @Default(.Gameplay.questions) private var questions
     @Default(.Gameplay.chording) private var chording
 
@@ -22,12 +23,10 @@ struct GameplaySettingsView: View {
                     Text("The first tile revealed is never a mine")
                 }
 
-                // TODO
-                Toggle(isOn: .constant(false)) {
-                    Text("No guess mode")
+                Toggle(isOn: $noGuess) {
+                    Text("No-guess mode")
                     Text("Every board can be solved without guessing")
                 }
-                .disabled(true)
             }
 
             Section {

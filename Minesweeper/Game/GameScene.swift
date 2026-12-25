@@ -41,11 +41,8 @@ class GameScene: SKScene {
     /// The name of the difficulty being played, or "Custom" or "Loaded Custom"
     let difficulty: String
 
-    /// Whether this board has been played before
-    private var isReplay = false
-
-    /// Whether a win can be a best time. The player already knows where the mines are on a replayed board
-    var countsForBestTimes: Bool { !isReplay }
+    /// Whether a win is eligible for a best time
+    var countsForBestTimes: Bool { !board.loadedBoard && !board.isNoGuess }
 
     var currentTile: String? = nil
     var isChord = false
@@ -176,6 +173,20 @@ class GameScene: SKScene {
     ///   - isChord: Whether to chord on the tile instead of revealing it
     ///   - time: When the click or key press happened, from its event
     func revealTile(r: Int, c: Int, isChord: Bool, at time: TimeInterval) {
+        var time = time
+
+        if Defaults[.Gameplay.noGuess], board.revealedTiles == 0, !isChord, !board.loadedBoard,
+            !board.generateNoGuess(r: r, c: c)
+        {
+            let alert = NSAlert()
+            alert.messageText = "This Board May Need Guessing"
+            alert.informativeText = "It has too many mines for no-guess mode."
+            alert.runModal()
+
+            // Don't count the time spent reading the alert
+            time = ProcessInfo.processInfo.systemUptime
+        }
+
         if gameState == .Unstarted {
             gameTimer.start(at: time)
             gameState = .InProgress
@@ -238,7 +249,6 @@ class GameScene: SKScene {
     /// - Parameter restart: Whether the previous board is being replayed
     func newGame(restart: Bool = false) {
         gameState = .Unstarted
-        isReplay = restart
         NotificationCenter.default.post(name: .resetStats, object: nil)
 
         board.reset(restart: restart)

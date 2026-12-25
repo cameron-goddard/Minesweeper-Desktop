@@ -31,8 +31,11 @@ class Board {
     /// The scaled size of the board
     private var scale: CGFloat
 
-    /// Whether this board layout was specifically loaded vs randomly generated
-    private var loadedBoard: Bool = false
+    /// Whether this board layout was loaded or restarted
+    private(set) var loadedBoard: Bool = false
+
+    /// Whether this board layout can be solved without guessing
+    private(set) var isNoGuess = false
 
     /// Whether this board is being loaded as a preview for the settings window
     private var isThemePreview: Bool
@@ -81,8 +84,7 @@ class Board {
     }
 
     /// Adds tiles to the anchor node. Sets mines and numbers. Calculates total 3BV
-    /// - Parameter restart: Whether the previously played board is being reloaded
-    private func initBoard(restart: Bool = false) {
+    private func initBoard() {
         // Remove all old tile nodes
         node.removeAllChildren()
 
@@ -100,7 +102,7 @@ class Board {
         layoutTiles()
 
         // Add mines
-        if loadedBoard || restart {
+        if loadedBoard {
             for (r, c) in minesLayout {
                 tiles[r][c].setValue(val: .Mine)
             }
@@ -122,11 +124,24 @@ class Board {
         if isThemePreview {
             // Set up the board to act as a preview for themes
             initThemePreview()
-        } else {
-            // Calculate total 3BV and send to Stats
-            NotificationCenter.default.post(
-                name: .updateStat, object: nil, userInfo: ["Total3BV": calculate3BV()])
         }
+    }
+
+    /// Replaces the mines with a layout that can be solved without guessing
+    /// - Parameters:
+    ///   - r: The row of the first click
+    ///   - c: The column of the first click
+    /// - Returns: False if there are too many mines, which leaves the board as it was
+    func generateNoGuess(r: Int, c: Int) -> Bool {
+        guard let layout = NoGuessBoard.generate(rows: rows, cols: cols, mines: mines, r: r, c: c) else {
+            return false
+        }
+        for (r, c) in minesLayout { tiles[r][c].setValue(val: .Empty) }
+        for (r, c) in layout { tiles[r][c].setValue(val: .Mine) }
+        minesLayout = layout
+        isNoGuess = true
+        setNumbers()
+        return true
     }
 
     /// Force update tile textures. Called when a theme is changed
@@ -213,7 +228,7 @@ class Board {
         return ret
     }
 
-    /// Sets the adjacency numbers for every tile on the board
+    /// Sets the adjacency numbers for every tile on the board, and sends the total 3BV to Stats
     private func setNumbers() {
         for r in 0..<rows {
             for c in 0..<cols {
@@ -240,6 +255,11 @@ class Board {
                     }
                 }
             }
+        }
+
+        if !isThemePreview {
+            NotificationCenter.default.post(
+                name: .updateStat, object: nil, userInfo: ["Total3BV": calculate3BV()])
         }
     }
 
@@ -441,8 +461,9 @@ class Board {
     /// - Parameter restart: Whether to replay the current board
     func reset(restart: Bool = false) {
         revealedTiles = 0
-        loadedBoard = false
-        initBoard(restart: restart)
+        loadedBoard = restart
+        isNoGuess = false
+        initBoard()
     }
 
     /// Flags all mines that are not already flagged. Called when a player wins a games

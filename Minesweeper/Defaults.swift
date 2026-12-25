@@ -25,6 +25,7 @@ extension Defaults.Keys {
 
     enum Gameplay {
         static let safeFirstClick = Key<Bool>("safeFirstClick", default: true)
+        static let noGuess = Key<Bool>("noGuess", default: false)
         static let questions = Key<Bool>("questions", default: false)
         static let chording = Key<Bool>("chording", default: true)
     }

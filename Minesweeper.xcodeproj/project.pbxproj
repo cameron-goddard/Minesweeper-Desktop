@@ -29,6 +29,7 @@
 		3B5B082D2E0B40EE0067FAE5 /* Notifications.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B5B082C2E0B40EE0067FAE5 /* Notifications.swift */; };
 		3B5B1CB12E0729A600A84348 /* Borders.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B5B1CB02E0729A600A84348 /* Borders.swift */; };
 		3B6AB6A52C03FA4000297AA8 /* Stats.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B6AB6A42C03FA4000297AA8 /* Stats.swift */; };
+		ACB7000000000000000000A2 /* NoGuessBoard.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACB7000000000000000000A1 /* NoGuessBoard.swift */; };
 		3B88CEA42800EEA8008C84E2 /* GameTimer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B88CEA32800EEA8008C84E2 /* GameTimer.swift */; };
 		3B88CEA628023695008C84E2 /* MineCounter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B88CEA528023695008C84E2 /* MineCounter.swift */; };
 		3B9DF10928971939007CADA6 /* Sparkle in Frameworks */ = {isa = PBXBuildFile; productRef = 3B9DF10828971939007CADA6 /* Sparkle */; };
@@ -100,6 +101,7 @@
 		3B5B082C2E0B40EE0067FAE5 /* Notifications.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Notifications.swift; sourceTree = "<group>"; };
 		3B5B1CB02E0729A600A84348 /* Borders.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Borders.swift; sourceTree = "<group>"; };
 		3B6AB6A42C03FA4000297AA8 /* Stats.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Stats.swift; sourceTree = "<group>"; };
+		ACB7000000000000000000A1 /* NoGuessBoard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NoGuessBoard.swift; sourceTree = "<group>"; };
 		3B88CEA32800EEA8008C84E2 /* GameTimer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameTimer.swift; sourceTree = "<group>"; };
 		3B88CEA528023695008C84E2 /* MineCounter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MineCounter.swift; sourceTree = "<group>"; };
 		3B9DF117289DBF0C007CADA6 /* StatsViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatsViewController.swift; sourceTree = "<group>"; };
@@ -210,6 +212,7 @@
 				3BF1A7632856F7CB00566000 /* GameScene+Mouse.swift */,
 				3BEC3A915DC0B759FC6F9BF3 /* GameScene+Keyboard.swift */,
 				3B5AB55227F970D30059BB0A /* Board.swift */,
+				ACB7000000000000000000A1 /* NoGuessBoard.swift */,
 				3B5B1CB02E0729A600A84348 /* Borders.swift */,
 				3B5B08252E0A362F0067FAE5 /* MainButton.swift */,
 				3B5AB55427F974AE0059BB0A /* Tile.swift */,
@@ -439,6 +442,7 @@
 				3B5AB53C27F96F710059BB0A /* AppDelegate.swift in Sources */,
 				3B34CCBC2869FE3800B76AE6 /* Theme.swift in Sources */,
 				3B5B1CB12E0729A600A84348 /* Borders.swift in Sources */,
+				ACB7000000000000000000A2 /* NoGuessBoard.swift in Sources */,
 				3B88CEA42800EEA8008C84E2 /* GameTimer.swift in Sources */,
 				3B48305A2842C76F0060FCFD /* NumberDisplay.swift in Sources */,
 				3B5B08262E0A362F0067FAE5 /* MainButton.swift in Sources */,

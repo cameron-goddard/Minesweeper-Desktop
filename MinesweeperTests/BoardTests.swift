@@ -121,4 +121,60 @@ import Testing
         #expect(data.prefix(4) == [30, 16, 1, 44])
         #expect(data.count == 4 + 300 * 2)
     }
+
+    @Test func restartingKeepsEveryMineInPlace() {
+        let board = makeRandomBoard(rows: 8, cols: 8, mines: 10)
+        let before = values(of: board)
+        board.reset(restart: true)
+        #expect(values(of: board) == before)
+
+        // Safe first click must not move this mine
+        let (r, c) = board.minesLayout[0]
+        #expect(board.revealAt(r: r, c: c, isChord: false))
+    }
+
+    // MARK: - No-guess mode
+
+    @Test(arguments: [
+        (["....", "....", "...."], true),
+        (["...", "...", ".**"], true),  // Needs only one number at a time
+        (["...", "...", "*.*"], true),  // Needs two numbers compared
+        (["..*.."], true),  // Needs the mine counter
+        (["..", "..", "*.", ".."], false),  // A 50/50
+    ])
+    func solverOnlyGuessesWhenItMust(art: [String], isSolvable: Bool) {
+        var board = NoGuessBoard(rows: art.count, cols: art[0].count)
+        board.isMine = art.joined().map { $0 == "*" }
+        let solved = board.isSolvable(from: 0)
+        #expect(solved == isSolvable)
+    }
+
+    @Test(arguments: [(8, 8, 10), (16, 16, 40), (16, 30, 99), (3, 7, 0)])
+    func noGuessBoardsOpenAtTheFirstClickAndAreSolvable(rows: Int, cols: Int, mines: Int) {
+        for (r, c) in [(0, 0), (rows / 2, cols / 2), (rows - 1, cols - 1)] {
+            let board = makeRandomBoard(rows: rows, cols: cols, mines: mines)
+            board.setAt(r: 0, c: 1, state: .Flagged)
+
+            #expect(board.generateNoGuess(r: r, c: c))
+            #expect(board.isNoGuess)
+            #expect(board.minesLayout.count == mines)
+            #expect(values(of: board) == expectedValues(of: board))
+            #expect(board.tileAt(r: r, c: c)?.value == .Empty)
+            #expect(board.tileAt(r: 0, c: 1)?.state == .Flagged)
+
+            var solver = NoGuessBoard(rows: rows, cols: cols)
+            for (r, c) in board.minesLayout { solver.isMine[r * cols + c] = true }
+            let solved = solver.isSolvable(from: r * cols + c)
+            #expect(solved)
+        }
+    }
+
+    @Test func tooManyMinesForNoGuessLeavesTheBoardAlone() {
+        let board = makeRandomBoard(rows: 8, cols: 8, mines: 60)
+        let before = values(of: board)
+
+        #expect(!board.generateNoGuess(r: 4, c: 4))
+        #expect(!board.isNoGuess)
+        #expect(values(of: board) == before)
+    }
 }

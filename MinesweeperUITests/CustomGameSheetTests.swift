@@ -27,13 +27,6 @@ final class CustomGameSheetTests: MinesweeperUITestCase {
         XCTAssertTrue(sheet.staticTexts["Difficulty: Hard"].waitForExistence(timeout: 3), "Expected Hard with half the tiles mined")
     }
 
-    func testCancelDismissesSheet() {
-        openCustomGameSheet()
-        sheet.buttons["Cancel"].click()
-
-        waitForDisappearance(of: sheet)
-    }
-
     func testRandomButtonPopulatesRowsAndColumns() {
         openCustomGameSheet()
 
@@ -44,6 +37,9 @@ final class CustomGameSheetTests: MinesweeperUITestCase {
 
         XCTAssertFalse((rowsField.value as? String ?? "").isEmpty, "Rows not populated")
         XCTAssertFalse((columnsField.value as? String ?? "").isEmpty, "Columns not populated")
+
+        sheet.buttons["Cancel"].click()
+        waitForDisappearance(of: sheet)
     }
 
     func testGenerateResizesWindowToCustomBoard() {

@@ -21,7 +21,6 @@ import SpriteKit
     let borders: Borders
 
     var isDefault: Bool
-    var isCurrent: Bool = false
     var isFavorite: Bool
 
     init(

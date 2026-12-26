@@ -6,7 +6,6 @@
 //
 
 import Defaults
-import GameplayKit
 import SpriteKit
 
 extension GameScene {

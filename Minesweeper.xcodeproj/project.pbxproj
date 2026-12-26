@@ -7,9 +7,6 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		ACB6000000000000000000A2 /* BestTimesTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACB6000000000000000000A1 /* BestTimesTests.swift */; };
-		ACB4000000000000000000A2 /* BoardTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACB4000000000000000000A1 /* BoardTests.swift */; };
-		ACB5000000000000000000A2 /* GameSceneMouseTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACB5000000000000000000A1 /* GameSceneMouseTests.swift */; };
 		3B34CCBC2869FE3800B76AE6 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B34CCBB2869FE3800B76AE6 /* Theme.swift */; };
 		3B402A132E15B1D600EB9ACE /* CustomGameView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B402A122E15B1D600EB9ACE /* CustomGameView.swift */; };
 		3B48305A2842C76F0060FCFD /* NumberDisplay.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B4830592842C76F0060FCFD /* NumberDisplay.swift */; };
@@ -28,8 +25,6 @@
 		3B5B082A2E0B1F060067FAE5 /* Defaults.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B5B08292E0B1F060067FAE5 /* Defaults.swift */; };
 		3B5B082D2E0B40EE0067FAE5 /* Notifications.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B5B082C2E0B40EE0067FAE5 /* Notifications.swift */; };
 		3B5B1CB12E0729A600A84348 /* Borders.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B5B1CB02E0729A600A84348 /* Borders.swift */; };
-		3B6AB6A52C03FA4000297AA8 /* Stats.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B6AB6A42C03FA4000297AA8 /* Stats.swift */; };
-		ACB7000000000000000000A2 /* NoGuessBoard.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACB7000000000000000000A1 /* NoGuessBoard.swift */; };
 		3B88CEA42800EEA8008C84E2 /* GameTimer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B88CEA32800EEA8008C84E2 /* GameTimer.swift */; };
 		3B88CEA628023695008C84E2 /* MineCounter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B88CEA528023695008C84E2 /* MineCounter.swift */; };
 		3B9DF10928971939007CADA6 /* Sparkle in Frameworks */ = {isa = PBXBuildFile; productRef = 3B9DF10828971939007CADA6 /* Sparkle */; };
@@ -56,6 +51,10 @@
 		AAB3000000000000000000A2 /* CustomGameSheetTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAB3000000000000000000A1 /* CustomGameSheetTests.swift */; };
 		AAB4000000000000000000A2 /* BestTimesTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAB4000000000000000000A1 /* BestTimesTests.swift */; };
 		AAB5000000000000000000A2 /* StatsAndToolbarTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAB5000000000000000000A1 /* StatsAndToolbarTests.swift */; };
+		ACB4000000000000000000A2 /* BoardTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACB4000000000000000000A1 /* BoardTests.swift */; };
+		ACB5000000000000000000A2 /* GameSceneMouseTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACB5000000000000000000A1 /* GameSceneMouseTests.swift */; };
+		ACB6000000000000000000A2 /* BestTimesTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACB6000000000000000000A1 /* BestTimesTests.swift */; };
+		ACB7000000000000000000A2 /* NoGuessBoard.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACB7000000000000000000A1 /* NoGuessBoard.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -76,10 +75,6 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
-		ACB6000000000000000000A1 /* BestTimesTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BestTimesTests.swift; sourceTree = "<group>"; };
-		ACB4000000000000000000A1 /* BoardTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BoardTests.swift; sourceTree = "<group>"; };
-		ACB5000000000000000000A1 /* GameSceneMouseTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameSceneMouseTests.swift; sourceTree = "<group>"; };
-		AC10000000000000000000A1 /* MinesweeperTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = MinesweeperTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		3B34CCBB2869FE3800B76AE6 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
 		3B402A122E15B1D600EB9ACE /* CustomGameView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CustomGameView.swift; sourceTree = "<group>"; };
 		3B4830592842C76F0060FCFD /* NumberDisplay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NumberDisplay.swift; sourceTree = "<group>"; };
@@ -100,8 +95,6 @@
 		3B5B08292E0B1F060067FAE5 /* Defaults.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Defaults.swift; sourceTree = "<group>"; };
 		3B5B082C2E0B40EE0067FAE5 /* Notifications.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Notifications.swift; sourceTree = "<group>"; };
 		3B5B1CB02E0729A600A84348 /* Borders.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Borders.swift; sourceTree = "<group>"; };
-		3B6AB6A42C03FA4000297AA8 /* Stats.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Stats.swift; sourceTree = "<group>"; };
-		ACB7000000000000000000A1 /* NoGuessBoard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NoGuessBoard.swift; sourceTree = "<group>"; };
 		3B88CEA32800EEA8008C84E2 /* GameTimer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameTimer.swift; sourceTree = "<group>"; };
 		3B88CEA528023695008C84E2 /* MineCounter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MineCounter.swift; sourceTree = "<group>"; };
 		3B9DF117289DBF0C007CADA6 /* StatsViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatsViewController.swift; sourceTree = "<group>"; };
@@ -127,6 +120,11 @@
 		AAB3000000000000000000A1 /* CustomGameSheetTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CustomGameSheetTests.swift; sourceTree = "<group>"; };
 		AAB4000000000000000000A1 /* BestTimesTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BestTimesTests.swift; sourceTree = "<group>"; };
 		AAB5000000000000000000A1 /* StatsAndToolbarTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatsAndToolbarTests.swift; sourceTree = "<group>"; };
+		AC10000000000000000000A1 /* MinesweeperTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = MinesweeperTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		ACB4000000000000000000A1 /* BoardTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BoardTests.swift; sourceTree = "<group>"; };
+		ACB5000000000000000000A1 /* GameSceneMouseTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameSceneMouseTests.swift; sourceTree = "<group>"; };
+		ACB6000000000000000000A1 /* BestTimesTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BestTimesTests.swift; sourceTree = "<group>"; };
+		ACB7000000000000000000A1 /* NoGuessBoard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NoGuessBoard.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -154,7 +152,6 @@
 		3B1BDB04286BBDD000A36569 /* Stats */ = {
 			isa = PBXGroup;
 			children = (
-				3B6AB6A42C03FA4000297AA8 /* Stats.swift */,
 				3B9DF117289DBF0C007CADA6 /* StatsViewController.swift */,
 			);
 			path = Stats;
@@ -347,7 +344,7 @@
 			attributes = {
 				BuildIndependentTargetsInParallel = 1;
 				LastSwiftUpdateCheck = 1330;
-				LastUpgradeCheck = 2630;
+				LastUpgradeCheck = 2730;
 				TargetAttributes = {
 					3B5AB53727F96F710059BB0A = {
 						CreatedOnToolsVersion = 13.3;
@@ -435,7 +432,6 @@
 				3BEBF06A7A699442FF52FDE2 /* ThemesSettingsView.swift in Sources */,
 				3BEC95965BE8A940E59FD075 /* KeyBindingsSettingsView.swift in Sources */,
 				3B5AB55327F970D30059BB0A /* Board.swift in Sources */,
-				3B6AB6A52C03FA4000297AA8 /* Stats.swift in Sources */,
 				3B402A132E15B1D600EB9ACE /* CustomGameView.swift in Sources */,
 				3B4E3F0F2E218FB7006CD97C /* Errors.swift in Sources */,
 				3B5B08282E0B18010067FAE5 /* ThemeManager.swift in Sources */,
@@ -498,6 +494,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
 				CLANG_ANALYZER_NONNULL = YES;
 				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
 				CLANG_CXX_LANGUAGE_STANDARD = "gnu++17";
@@ -562,6 +559,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
 				CLANG_ANALYZER_NONNULL = YES;
 				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
 				CLANG_CXX_LANGUAGE_STANDARD = "gnu++17";
@@ -639,7 +637,7 @@
 					"@executable_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
-				MARKETING_VERSION = 0.6.0;
+				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.camerongoddard.Minesweeper;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -672,7 +670,7 @@
 					"@executable_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
-				MARKETING_VERSION = 0.6.0;
+				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.camerongoddard.Minesweeper;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
@@ -801,7 +799,7 @@
 			repositoryURL = "https://github.com/sparkle-project/Sparkle";
 			requirement = {
 				kind = exactVersion;
-				version = 2.10.1;
+				version = 2.11.1;
 			};
 		};
 		3BB04F022AA3F01A00893F21 /* XCRemoteSwiftPackageReference "Defaults" */ = {
@@ -809,7 +807,7 @@
 			repositoryURL = "https://github.com/sindresorhus/Defaults";
 			requirement = {
 				kind = exactVersion;
-				version = 9.0.6;
+				version = 9.0.9;
 			};
 		};
 		3BF1D9AE2BC0E5A70005200A /* XCRemoteSwiftPackageReference "swift-collections" */ = {
@@ -817,7 +815,7 @@
 			repositoryURL = "https://github.com/apple/swift-collections.git";
 			requirement = {
 				kind = upToNextMajorVersion;
-				minimumVersion = 1.1.0;
+				minimumVersion = 1.7.0;
 			};
 		};
 /* End XCRemoteSwiftPackageReference section */

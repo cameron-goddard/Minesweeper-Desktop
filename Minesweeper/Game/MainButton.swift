@@ -6,7 +6,7 @@
 //
 
 import Foundation
-import GameplayKit
+import SpriteKit
 
 class MainButton: SKSpriteNode {
 

@@ -30,8 +30,8 @@ class StatsViewController: NSViewController {
         super.viewDidLoad()
 
         view.wantsLayer = true
-        // TODO: Change to default value
-        view.layer?.backgroundColor = NSColor(red: 226, green: 226, blue: 226, alpha: 1).cgColor
+        // Match the table's background
+        view.layer?.backgroundColor = NSColor(white: 30 / 255, alpha: 1).cgColor
 
         NotificationCenter.default.addObserver(
             self, selector: #selector(self.updateStat(_:)), name: .updateStat, object: nil)
@@ -77,15 +77,6 @@ extension StatsViewController: GameTimerDelegate {
     func updateTime(_ time: TimeInterval) {
         elapsedTime = time
         timerField.stringValue = GameTimer.format(elapsedTime)
-
-        //        TODO: Add back in
-        //        if (elapsedTime.magnitude == 0) {
-        //             stats["IOS"] = 0
-        //             stats["RQP"] = 0
-        //        } else {
-        //             stats["IOS"] = Double(round(1000 * log(stats["3BV"]!) / log(elapsedTime.magnitude)) / 1000)
-        //             stats["RQP"] = Double(round(1000 * elapsedTime.magnitude / stats["3BV/s"]!) / 1000)
-        //        }
     }
 
 }

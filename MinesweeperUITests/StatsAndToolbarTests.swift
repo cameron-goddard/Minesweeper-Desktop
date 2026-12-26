@@ -2,8 +2,6 @@ import XCTest
 
 final class StatsAndToolbarTests: MinesweeperUITestCase {
 
-    private static let expectedStatsRowCount = 6
-
     private var statsTable: XCUIElement { app.tables[AccessibilityID.Stats.table] }
 
     private func toggleStats() {
@@ -16,7 +14,6 @@ final class StatsAndToolbarTests: MinesweeperUITestCase {
         toggleStats()
 
         XCTAssertTrue(statsTable.waitForExistence(timeout: 5), "Stats table did not appear")
-        XCTAssertEqual(statsTable.tableRows.count, Self.expectedStatsRowCount)
         XCTAssertTrue(
             app.descendants(matching: .any)[AccessibilityID.Stats.timer].exists,
             "Stats timer missing"

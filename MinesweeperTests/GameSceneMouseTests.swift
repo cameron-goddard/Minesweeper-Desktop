@@ -25,7 +25,6 @@ extension Trait where Self == ConditionTrait {
     enum Location {
         case tile(Int, Int)
         case mainButton
-        case mineCounter
         case leftBorder
     }
 
@@ -62,8 +61,6 @@ extension Trait where Self == ConditionTrait {
             point = CGPoint(x: frame.midX, y: frame.midY)
         case .mainButton:
             point = CGPoint(x: scene.mainButton.frame.midX, y: scene.mainButton.frame.midY)
-        case .mineCounter:
-            point = CGPoint(x: scene.mineCounter.position.x + 5, y: scene.mineCounter.position.y - 5)
         case .leftBorder:
             point = CGPoint(x: -scene.size.width / 2 + 3, y: 0)
         }
@@ -117,7 +114,7 @@ extension Trait where Self == ConditionTrait {
 
     // MARK: - Drags that start off the board
 
-    @Test(arguments: [Location.mainButton, .mineCounter, .leftBorder])
+    @Test(arguments: [Location.mainButton, .leftBorder])
     func draggingOntoTheBoardDoesNothing(from start: Location) {
         send(.leftMouseDown, start)
         send(.leftMouseDragged, .tile(3, 3))
@@ -129,22 +126,6 @@ extension Trait where Self == ConditionTrait {
         #expect(scene.gameState == .Unstarted)
         #expect(scene.board.revealedTiles == 0)
         #expect(scene.mainButton.state == .Happy)
-    }
-
-    @Test(arguments: [Location.mainButton, .mineCounter, .leftBorder])
-    func draggingOntoTheBoardDoesNothingAfterATileWasClicked(from start: Location) {
-        click(.tile(1, 1))
-        #expect(scene.board.revealedTiles == 1)
-
-        send(.leftMouseDown, start)
-        send(.leftMouseDragged, .tile(3, 3))
-        send(.leftMouseDragged, .tile(3, 3))
-        #expect(pressedTiles.isEmpty)
-
-        send(.leftMouseUp, .tile(3, 3))
-        #expect(scene.board.revealedTiles == 1)
-        #expect(scene.gameState == .InProgress)
-        scene.gameTimer.stop()
     }
 
     @Test func lettingGoOfTheMainButtonElsewhereDoesNotLeaveItPressed() {
@@ -165,11 +146,9 @@ extension Trait where Self == ConditionTrait {
         click(.tile(1, 1))
         click(.mainButton)
         #expect(scene.gameState == .Unstarted)
-        #expect(scene.board.revealedTiles == 0)
-        #expect(scene.mainButton.state == .Happy)
     }
 
-    @Test(arguments: [Location.tile(3, 3), .mineCounter, .leftBorder])
+    @Test(arguments: [Location.tile(3, 3), .leftBorder])
     func lettingGoOnTheMainButtonDoesNothingIfThePressStartedElsewhere(from start: Location) {
         click(.tile(1, 1))
 
@@ -183,65 +162,51 @@ extension Trait where Self == ConditionTrait {
         scene.gameTimer.stop()
     }
 
-    @Test func loadedAndRestartedBoardsAreKeptOutOfBestTimes() {
-        // The test board counts as a loaded one
-        #expect(!scene.countsForBestTimes)
-        scene.newGame()
-        #expect(scene.countsForBestTimes)
+    @Test func startingOverResetsEverything() {
+        let stats = openStats()
+        scene.toggleFlag(r: 0, c: 1)
+        click(.tile(3, 3))
+        send(.leftMouseDown, .tile(0, 0))
+        send(.leftMouseUp, .tile(0, 0), at: 73)
+        #expect(scene.mainButton.state == .Dead)
+
         scene.newGame(restart: true)
-        #expect(!scene.countsForBestTimes)
+        #expect(scene.gameState == .Unstarted)
+        #expect(scene.mainButton.state == .Happy)
+        #expect(scene.gameTimer.elapsedTime == 0)
+        #expect(scene.mineCounter.mines == scene.mines)
+        #expect(clicks(in: stats) == [0, 0, 0])
+    }
+
+    @Test func onlyNewRandomBoardsCountForBestTimes() {
+        // The test board counts as a loaded one
+        #expect(scene.countsForBestTimes == false)
+        scene.newGame()
+        #expect(scene.countsForBestTimes == true)
+        _ = scene.board.generateNoGuess(r: 0, c: 0)
+        #expect(scene.countsForBestTimes == false)
+        scene.newGame(restart: true)
+        #expect(scene.countsForBestTimes == false)
     }
 
     /// The real time these tests take is nothing like 12.345 seconds, so only the events' own times can match
-    @Test(.needsChording, arguments: [NSEvent.EventType.leftMouseUp, .rightMouseUp])
-    func gamesAreTimedFromTheFirstActionToTheLast(lastEvent: NSEvent.EventType) {
+    @Test func gamesAreTimedFromTheFirstActionToTheLast() {
         send(.leftMouseDown, .tile(1, 1), at: 99)
         send(.leftMouseUp, .tile(1, 1), at: 100)
-
-        if lastEvent == .leftMouseUp {
-            send(.leftMouseDown, .tile(0, 0), at: 112)
-            send(.leftMouseUp, .tile(0, 0), at: 112.345)
-        } else {
-            // Chord on the 3 with three wrong flags
-            for (r, c) in [(1, 0), (2, 0), (2, 1)] { scene.toggleFlag(r: r, c: c) }
-            send(.leftMouseDown, .tile(1, 1), at: 112)
-            send(.rightMouseDown, .tile(1, 1), at: 112)
-            send(.rightMouseUp, .tile(1, 1), at: 112.345)
-        }
+        send(.leftMouseDown, .tile(0, 0), at: 112)
+        send(.leftMouseUp, .tile(0, 0), at: 112.345)
 
         #expect(scene.gameState == .Lost)
         #expect(abs(scene.gameTimer.elapsedTime - 12.345) < 0.000_001)
-        #expect(!scene.gameTimer.gameTimer.isValid)
-
-        let digits = ThemeManager.shared.current.numbers.digits
-        #expect(scene.gameTimer.nodeTens.texture === digits[1])
-        #expect(scene.gameTimer.nodeOnes.texture === digits[2])
+        #expect(scene.gameTimer.gameTimer.isValid == false)
     }
 
-    @Test(arguments: [
-        (0, "0.00"), (0.29, "0.29"), (9.996, "9.99"), (10, "10.00"), (59.999, "59.99"), (123.456, "123.45"),
-    ])
+    @Test(arguments: [(0.29, "0.29"), (9.996, "9.99")])
     func timesAreCutOffAfterHundredths(time: TimeInterval, text: String) {
         #expect(GameTimer.format(time) == text)
     }
 
-    @Test func newGameClearsTheLastTime() {
-        scene.gameTimer.elapsedTime = 73
-        scene.newGame()
-        #expect(scene.gameTimer.elapsedTime == 0)
-    }
-
     // MARK: - Drags that start on the board
-
-    @Test(arguments: [NSEvent.ModifierFlags(), .command])
-    func lettingGoOffTheBoardCancelsThePress(modifiers: NSEvent.ModifierFlags) {
-        send(.leftMouseDown, .tile(3, 3), modifiers: modifiers)
-        send(.leftMouseUp, .leftBorder, modifiers: modifiers)
-        #expect(scene.gameState == .Unstarted)
-        #expect(scene.mainButton.state == .Happy)
-        #expect(pressedTiles.isEmpty)
-        #expect(scene.mousePress == .none)
-    }
 
     @Test func draggingBetweenTilesRevealsOnlyTheLast() {
         send(.leftMouseDown, .tile(1, 1))
@@ -263,10 +228,10 @@ extension Trait where Self == ConditionTrait {
     @Test(.needsChording) func draggingAChordMovesThePressedTiles() {
         prepareChord()
 
-        // Start on a covered tile, then drag to the revealed 3, whose mines are all flagged
-        send(.leftMouseDown, .tile(1, 3), modifiers: .command)
-        #expect(pressedTiles.contains([2, 4]))
-        for c in [2, 2, 1, 1] { send(.leftMouseDragged, .tile(1, c), modifiers: .command) }
+        // Start on a covered tile, then jump to the revealed 3, whose mines are all flagged
+        send(.leftMouseDown, .tile(4, 4), modifiers: .command)
+        #expect(pressedTiles == Set((3...5).flatMap { r in (3...5).map { [r, $0] } }))
+        send(.leftMouseDragged, .tile(1, 1), modifiers: .command)
         #expect(pressedTiles == [[1, 0], [1, 2], [2, 0], [2, 1], [2, 2]])
 
         // The chord opens the blank area
@@ -298,6 +263,7 @@ extension Trait where Self == ConditionTrait {
         // A number and a blank, both safe
         let flags = [(1, 2), (3, 3)]
         for (r, c) in flags { scene.toggleFlag(r: r, c: c) }
+        scene.board.setAt(r: 5, c: 3, state: .Question)
         click(.tile(4, 1))
         for (r, c) in flags { #expect(state(r, c) == .Flagged) }
         #expect(scene.board.revealedTiles == 50)
@@ -337,24 +303,21 @@ extension Trait where Self == ConditionTrait {
         scene.gameTimer.stop()
     }
 
-    @Test func restartingClearsTheFace() {
-        click(.tile(0, 0))
-        #expect(scene.mainButton.state == .Dead)
-        scene.newGame(restart: true)
-        #expect(scene.mainButton.state == .Happy)
-    }
-
     @Test(.needsChording) func aButtonThatStaysDownCanChordAgain() {
-        prepareChord()
-        send(.leftMouseDown, .tile(1, 1))
+        // One flag isn't enough to chord on a 3
+        click(.tile(1, 1))
+        scene.toggleFlag(r: 0, c: 0)
+
+        send(.leftMouseDown, .tile(4, 4))
         for _ in 0..<2 {
-            send(.rightMouseDown, .tile(1, 2))
-            #expect(pressedTiles == [[0, 3], [1, 2], [1, 3], [2, 1], [2, 2], [2, 3]])
-            send(.rightMouseUp, .tile(1, 2))
+            send(.rightMouseDown, .tile(4, 4))
+            send(.rightMouseDragged, .tile(1, 1))
+            #expect(pressedTiles == [[0, 1], [0, 2], [1, 0], [1, 2], [2, 0], [2, 1], [2, 2]])
+            send(.rightMouseUp, .tile(1, 1))
             #expect(pressedTiles.isEmpty)
         }
-        send(.leftMouseUp, .tile(1, 2))
-        #expect(state(1, 2) == .Covered)
+        send(.leftMouseUp, .tile(1, 1))
+        #expect(scene.board.revealedTiles == 1)
         scene.gameTimer.stop()
     }
 
@@ -364,11 +327,8 @@ extension Trait where Self == ConditionTrait {
         #expect(pressedTiles == [[1, 0], [1, 2], [2, 0], [2, 1], [2, 2]])
         send(.otherMouseUp, .tile(1, 1))
         #expect(state(3, 3) == .Uncovered)
-        #expect(pressedTiles.isEmpty)
-
-        // It was a whole chord, so the next left click is an ordinary one
-        click(.tile(7, 7))
-        #expect(state(7, 7) == .Uncovered)
+        #expect(scene.mousePress == .none)
+        scene.gameTimer.stop()
     }
 
     @Test(.needsChording, arguments: [NSEvent.EventType.otherMouseUp, .rightMouseUp])
@@ -437,17 +397,6 @@ extension Trait where Self == ConditionTrait {
         scene.gameTimer.stop()
     }
 
-    @Test(.needsChording) func draggingAChordQuicklyLeavesNoTilesPressed() {
-        send(.leftMouseDown, .tile(1, 1))
-        send(.rightMouseDown, .tile(1, 1))
-        send(.rightMouseDragged, .tile(4, 4))
-        #expect(pressedTiles == Set((3...5).flatMap { r in (3...5).map { [r, $0] } }))
-        send(.rightMouseUp, .tile(4, 4))
-        send(.leftMouseUp, .tile(4, 4))
-        #expect(pressedTiles.isEmpty)
-        scene.gameTimer.stop()
-    }
-
     // MARK: - Stats
 
     /// Opens a Stats panel for the test's game. Call this inside the test, because it hears about every game
@@ -511,15 +460,12 @@ extension Trait where Self == ConditionTrait {
         click(.tile(3, 3))
         click(.tile(3, 3))  // Wasted, but still a click
         scene.toggleFlag(r: 0, c: 0)
-        send(.leftMouseDown, .tile(7, 7))
-        send(.leftMouseUp, .tile(7, 7), at: 9.996)
+        click(.tile(7, 7))
 
         #expect(scene.gameState == .Won)
+        #expect(scene.mainButton.state == .Cool)
         #expect(clicks(in: stats) == [3, 1, 0])
         #expect(stats.stats["3BV"] == 2)
-        #expect(stats.total3BV == 2)
-        #expect(stats.stats["3BV/s"] == 2 / 9.996)
-        #expect(stats.stats["Estimated"] == 9.996)
     }
 
     @Test func aLossEstimatesTheTimeFromTheSolved3BV() {

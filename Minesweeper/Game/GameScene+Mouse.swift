@@ -25,12 +25,19 @@ extension GameScene {
                 NotificationCenter.default.post(name: .updateStat, object: nil, userInfo: ["Right": -1])
             }
             mousePress = .chord(bothButtons: true)
+        case .right:
+            // Chording is off. Let go of the right button first, or other programs would chord
+            record(.rightUp, with: event)
+            mousePress = .left
         case .chordReleased:
             mousePress = .chord(bothButtons: true)
+        case .middle:
+            return
         default:
             let isCommandClick = event.modifierFlags.contains(.command)
             mousePress = canChord && isCommandClick ? .chord(bothButtons: false) : .left
         }
+        record(mousePress == .chord(bothButtons: false) ? .commandClickDown : .leftDown, with: event)
         press(tile(under: event))
     }
 
@@ -44,9 +51,11 @@ extension GameScene {
         if clickedMainButton { newGame() }
 
         switch mousePress {
-        case .left, .chord: release(with: event)
-        case .chordReleased: mousePress = .none
-        case .none, .right: updateFace()
+        case .left, .chord: release(.leftUp, with: event)
+        case .chordReleased:
+            record(.leftUp, with: event)
+            mousePress = .none
+        case .none, .right, .middle: updateFace()
         }
     }
 
@@ -59,14 +68,20 @@ extension GameScene {
         let tile = tile(under: event)
         switch mousePress {
         case .left where Defaults[.Gameplay.chording], .chordReleased:
+            record(.rightDown, with: event)
             mousePress = .chord(bothButtons: true)
             press(tile ?? pressedTile)
             return
-        case .chord:
+        case .chord, .middle:
             return  // A one-button chord ends with that button
         case .left:
-            break
+            // Chording is off. Let go of the left button for this click, or other programs would chord
+            record(.leftUp, with: event, isIgnored: true)
+            record(.rightDown, with: event)
+            record(.rightUp, with: event)
+            record(.leftDown, with: event)
         case .none, .right:
+            record(.rightDown, with: event)
             mousePress = .right(wasted: tile?.state == .Uncovered)
         }
         if let tile { toggleFlag(r: tile.r, c: tile.c) }
@@ -78,8 +93,10 @@ extension GameScene {
 
     override func rightMouseUp(with event: NSEvent) {
         switch mousePress {
-        case .chord(bothButtons: true): release(with: event)
-        case .right, .chordReleased: mousePress = .none
+        case .chord(bothButtons: true): release(.rightUp, with: event)
+        case .right, .chordReleased:
+            record(.rightUp, with: event)
+            mousePress = .none
         default: break
         }
     }
@@ -92,7 +109,8 @@ extension GameScene {
             let tile = tile(under: event)
         else { return }
 
-        mousePress = .chord(bothButtons: false)
+        record(.middleDown, with: event)
+        mousePress = .middle
         press(tile)
     }
 
@@ -101,7 +119,13 @@ extension GameScene {
     }
 
     override func otherMouseUp(with event: NSEvent) {
-        if event.buttonNumber == 2, mousePress == .chord(bothButtons: false) { release(with: event) }
+        if event.buttonNumber == 2, mousePress == .middle { release(.middleUp, with: event) }
+    }
+
+    // MARK: - Movement
+
+    override func mouseMoved(with event: NSEvent) {
+        if gameState == .InProgress { record(.move, with: event) }
     }
 
     // MARK: - Presses
@@ -114,20 +138,23 @@ extension GameScene {
         guard let tile else { return }
         mainButton.set(state: .Cautious)
         tile.pressed()
-        if case .chord = mousePress { board.adjacentPressAt(r: tile.r, c: tile.c) }
+        if mousePress != .left { board.adjacentPressAt(r: tile.r, c: tile.c) }
     }
 
     /// Moves a press to the tile now under the pointer
     private func movePress(with event: NSEvent) {
-        guard let pressedTile, !gameState.isFinished, let tile = tile(under: event), tile != pressedTile
-        else { return }
+        if gameState.isFinished { return }
+        record(.move, with: event)
+
+        guard let pressedTile, let tile = tile(under: event), tile != pressedTile else { return }
         press(tile)
     }
 
     /// Ends a left click or chord
-    private func release(with event: NSEvent) {
+    private func release(_ action: Replay.Action, with event: NSEvent) {
         let isChord = mousePress != .left
         let startedOnTile = pressedTile != nil
+        record(action, with: event, isIgnored: !startedOnTile)
         mousePress = mousePress == .chord(bothButtons: true) ? .chordReleased : .none
         press(nil)
         updateFace()
@@ -152,8 +179,8 @@ extension GameScene {
         nodes(at: event.location(in: self)).first == mainButton
     }
 
-    /// The tile under the pointer, whose node is named with its row and column
-    private func tile(under event: NSEvent) -> Tile? {
+    /// The tile under the pointer
+    func tile(under event: NSEvent) -> Tile? {
         let name = nodes(at: event.location(in: self)).first?.name ?? ""
         let position = name.split(separator: ",").compactMap { Int($0) }
         guard position.count == 2 else { return nil }

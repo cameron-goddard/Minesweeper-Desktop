@@ -16,7 +16,7 @@ extension GameScene {
             return
         }
 
-        guard !gameState.isFinished else { return }
+        guard !gameState.isFinished, mousePress == .none else { return }
 
         switch action {
         case .moveUp: moveSelection(rows: -1, columns: 0)
@@ -25,15 +25,20 @@ extension GameScene {
         case .moveRight: moveSelection(rows: 0, columns: 1)
         case .reveal:
             if let (r, c) = selectedTile(for: event) {
+                record(.leftDown, .leftUp, r: r, c: c, at: event.timestamp)
                 revealTile(r: r, c: c, isChord: false, at: event.timestamp)
             }
         case .flag:
-            if let (r, c) = selectedTile(for: event) { toggleFlag(r: r, c: c) }
+            if let (r, c) = selectedTile(for: event) {
+                record(.rightDown, .rightUp, r: r, c: c, at: event.timestamp)
+                toggleFlag(r: r, c: c)
+            }
         case .chord:
             // Only a revealed number can be chorded
             if let (r, c) = selectedTile(for: event), Defaults[.Gameplay.chording],
                 board.tileAt(r: r, c: c)?.state == .Uncovered
             {
+                record(.middleDown, .middleUp, r: r, c: c, at: event.timestamp)
                 revealTile(r: r, c: c, isChord: true, at: event.timestamp)
             }
         }

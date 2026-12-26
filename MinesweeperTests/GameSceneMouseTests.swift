@@ -180,13 +180,13 @@ extension Trait where Self == ConditionTrait {
 
     @Test func onlyNewRandomBoardsCountForBestTimes() {
         // The test board counts as a loaded one
-        #expect(scene.countsForBestTimes == false)
+        #expect(scene.bestTimeEligible == false)
         scene.newGame()
-        #expect(scene.countsForBestTimes == true)
+        #expect(scene.bestTimeEligible == true)
         _ = scene.board.generateNoGuess(r: 0, c: 0)
-        #expect(scene.countsForBestTimes == false)
+        #expect(scene.bestTimeEligible == false)
         scene.newGame(restart: true)
-        #expect(scene.countsForBestTimes == false)
+        #expect(scene.bestTimeEligible == false)
     }
 
     /// The real time these tests take is nothing like 12.345 seconds, so only the events' own times can match
@@ -199,6 +199,45 @@ extension Trait where Self == ConditionTrait {
         #expect(scene.gameState == .Lost)
         #expect(abs(scene.gameTimer.elapsedTime - 12.345) < 0.000_001)
         #expect(scene.gameTimer.gameTimer.isValid == false)
+    }
+
+    @Test func aFinishedGameHasAReplay() throws {
+        send(.leftMouseDown, .leftBorder, at: 98)
+        // The game ignores this release, so the replay puts it off the board
+        send(.leftMouseUp, .tile(2, 2), at: 98.5)
+        send(.leftMouseDown, .tile(1, 1), at: 99)
+        send(.leftMouseUp, .tile(1, 1), at: 100)
+        send(.rightMouseDown, .tile(0, 1), at: 101)
+        send(.rightMouseUp, .tile(0, 1), at: 101)
+        send(.leftMouseDown, .tile(0, 0), at: 112)
+        send(.leftMouseUp, .tile(0, 0), at: 112.3456)
+
+        let replay = try #require(scene.replay)
+        #expect(replay.fileName == "Custom 8x8 11 mines 12.34s 3BV 2.rawvf")
+        #expect(replay.content.contains("\nTime: 12.345\n"))
+        #expect(
+            replay.content.hasSuffix(
+                """
+                Board:
+                ********
+                00000000
+                00000000
+                00000000
+                00000000
+                00000000
+                000000**
+                000000*0
+                Events:
+                -2.000 lc 0 3 (-16 42)
+                -1.500 lr 0 3 (-16 39)
+                -1.000 lc 2 2 (23 23)
+                0.000 lr 2 2 (23 23)
+                1.000 rc 2 1 (23 7)
+                1.000 rr 2 1 (23 7)
+                12.000 lc 1 1 (7 7)
+                12.345 lr 1 1 (7 7)
+
+                """))
     }
 
     @Test(arguments: [(0.29, "0.29"), (9.996, "9.99")])
@@ -325,7 +364,9 @@ extension Trait where Self == ConditionTrait {
         prepareChord()
         send(.otherMouseDown, .tile(1, 1))
         #expect(pressedTiles == [[1, 0], [1, 2], [2, 0], [2, 1], [2, 2]])
+        click(.tile(7, 7))  // The other buttons do nothing until it's let go
         send(.otherMouseUp, .tile(1, 1))
+        #expect(state(7, 7) == .Covered)
         #expect(state(3, 3) == .Uncovered)
         #expect(scene.mousePress == .none)
         scene.gameTimer.stop()

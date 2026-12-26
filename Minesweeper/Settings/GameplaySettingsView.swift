@@ -14,6 +14,7 @@ struct GameplaySettingsView: View {
     @Default(.Gameplay.noGuess) private var noGuess
     @Default(.Gameplay.questions) private var questions
     @Default(.Gameplay.chording) private var chording
+    @Default(.Gameplay.saveReplays) private var saveReplays
 
     var body: some View {
         Form {
@@ -41,19 +42,19 @@ struct GameplaySettingsView: View {
                 }
             }
 
-            // TODO
             Section {
+                Toggle(isOn: $saveReplays) {
+                    Text("Save replays")
+                    Text("Keep a replay of every win that counts toward best times")
+                }
+
+                // TODO
                 Toggle(isOn: .constant(false)) {
                     Text("Save game progress")
                     Text("Resume an unfinished game where you left off")
                 }
-
-                Toggle(isOn: .constant(false)) {
-                    Text("Keep game history")
-                    Text("Keep a record of every finished game")
-                }
+                .disabled(true)
             }
-            .disabled(true)
         }
         .formStyle(.grouped)
     }

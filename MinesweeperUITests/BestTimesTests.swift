@@ -9,7 +9,7 @@ final class BestTimesTests: MinesweeperUITestCase {
     }
 
     func testResetScoresSetsAllFieldsToDash() {
-        openGameMenuItem("Best Times...")
+        openGameMenuItem("Best Times…")
         XCTAssertTrue(sheet.waitForExistence(timeout: 5), "Best Times sheet did not appear")
         sheet.buttons["Reset Scores"].click()
 

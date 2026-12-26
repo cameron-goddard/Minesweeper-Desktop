@@ -44,7 +44,7 @@ struct GeneralSettingsView: View {
                 TextField("Name", text: $playerName, prompt: Text("Your name"))
                 
                 // TODO
-                Toggle("Show name on board", isOn: .constant(false))
+                Toggle("Show name under board", isOn: .constant(false))
             }
         }
         .formStyle(.grouped)

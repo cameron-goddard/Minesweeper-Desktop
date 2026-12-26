@@ -24,6 +24,9 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     private var gameWindow: NSWindow? {
         NSApp.windows.first { $0.identifier?.rawValue == "Main" }
     }
+    private var gameScene: GameScene? {
+        (gameWindow?.contentViewController as? ViewController)?.getScene()
+    }
 
     func applicationWillFinishLaunching(_ aNotification: Notification) {
         // Apply the Appearance setting before any window shows
@@ -132,6 +135,23 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             })
     }
 
+    @IBAction func saveReplay(_ sender: NSMenuItem) {
+        guard let window = gameWindow, let replay = gameScene?.replay else { return }
+
+        let savePanel = NSSavePanel()
+        savePanel.allowedContentTypes = [.rawvf]
+        savePanel.nameFieldStringValue = replay.fileName
+
+        savePanel.beginSheetModal(for: window) { response in
+            guard response == .OK, let url = savePanel.url else { return }
+            do {
+                try replay.content.write(to: url, atomically: true, encoding: .utf8)
+            } catch {
+                NSAlert(error: error).runModal()
+            }
+        }
+    }
+
     @IBAction func openBoard(_ sender: NSMenuItem) {
         guard let window = gameWindow else { return }
 
@@ -220,6 +240,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 
 extension UTType {
     public static let mbf = UTType(exportedAs: "com.camerongoddard.Minesweeper.mbf")
+    public static let rawvf = UTType(exportedAs: "com.camerongoddard.Minesweeper.rawvf")
 }
 
 extension NSStoryboard {
@@ -239,6 +260,7 @@ extension AppDelegate: NSMenuItemValidation {
                 return false
             }
         }
+        if menuItem.action == #selector(saveReplay(_:)) { return gameScene?.replay != nil }
         return true
     }
 }

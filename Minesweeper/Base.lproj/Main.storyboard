@@ -28,7 +28,7 @@
                                                 <action selector="showSettings:" target="Voe-Tx-rLC" id="Sxq-4R-tWm"/>
                                             </connections>
                                         </menuItem>
-                                        <menuItem title="Check for Updates..." secondaryImage="arrow.trianglehead.2.clockwise.rotate.90" catalog="system" id="C1Y-N6-n45">
+                                        <menuItem title="Check for Updates…" secondaryImage="arrow.trianglehead.2.clockwise.rotate.90" catalog="system" id="C1Y-N6-n45">
                                             <modifierMask key="keyEquivalentModifierMask"/>
                                         </menuItem>
                                         <menuItem isSeparatorItem="YES" id="wFC-TO-SCJ"/>
@@ -93,17 +93,24 @@
                                                 <action selector="newGame:" target="Voe-Tx-rLC" id="gtG-C1-8rP"/>
                                             </connections>
                                         </menuItem>
-                                        <menuItem title="Custom..." id="U5c-xf-mhO" userLabel="Custom...">
+                                        <menuItem title="Custom…" id="U5c-xf-mhO" userLabel="Custom...">
                                             <modifierMask key="keyEquivalentModifierMask"/>
                                             <connections>
                                                 <action selector="customGame:" target="Voe-Tx-rLC" id="Soy-yX-0r0"/>
                                             </connections>
                                         </menuItem>
                                         <menuItem isSeparatorItem="YES" id="xY9-uv-FvY"/>
-                                        <menuItem title="Best Times..." secondaryImage="medal.fill" catalog="system" id="0fi-BC-OMd">
+                                        <menuItem title="Best Times…" secondaryImage="medal.fill" catalog="system" id="0fi-BC-OMd">
                                             <modifierMask key="keyEquivalentModifierMask"/>
                                             <connections>
                                                 <action selector="showBestTimes:" target="Voe-Tx-rLC" id="NMz-Tb-KhK"/>
+                                            </connections>
+                                        </menuItem>
+                                        <menuItem isSeparatorItem="YES" id="rPl-Sp-1aa"/>
+                                        <menuItem title="Save Replay…" secondaryImage="square.and.arrow.down" catalog="system" id="rPl-Sv-2bb">
+                                            <modifierMask key="keyEquivalentModifierMask"/>
+                                            <connections>
+                                                <action selector="saveReplay:" target="Voe-Tx-rLC" id="rPl-Sv-3cc"/>
                                             </connections>
                                         </menuItem>
                                     </items>
@@ -113,12 +120,12 @@
                                 <modifierMask key="keyEquivalentModifierMask"/>
                                 <menu key="submenu" title="Board" id="LjP-Rb-xDe">
                                     <items>
-                                        <menuItem title="Save Board..." secondaryImage="square.and.arrow.down" catalog="system" keyEquivalent="s" id="Lq0-Fd-cuC">
+                                        <menuItem title="Save Board…" secondaryImage="square.and.arrow.down" catalog="system" keyEquivalent="s" id="Lq0-Fd-cuC">
                                             <connections>
                                                 <action selector="saveBoard:" target="Voe-Tx-rLC" id="rUT-Ys-OoS"/>
                                             </connections>
                                         </menuItem>
-                                        <menuItem title="Open Board..." secondaryImage="arrow.up.forward" catalog="system" keyEquivalent="o" id="rN3-BN-MT3">
+                                        <menuItem title="Open Board…" secondaryImage="arrow.up.forward" catalog="system" keyEquivalent="o" id="rN3-BN-MT3">
                                             <connections>
                                                 <action selector="openBoard:" target="Voe-Tx-rLC" id="tBM-nh-Mnh"/>
                                             </connections>

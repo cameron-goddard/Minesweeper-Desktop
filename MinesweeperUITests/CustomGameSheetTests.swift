@@ -7,7 +7,7 @@ final class CustomGameSheetTests: MinesweeperUITestCase {
     private var columnsField: XCUIElement { sheet.textFields[AccessibilityID.CustomGame.columns] }
 
     private func openCustomGameSheet() {
-        openGameMenuItem("Custom...")
+        openGameMenuItem("Custom…")
         XCTAssertTrue(sheet.waitForExistence(timeout: 5), "Custom game sheet did not appear")
     }
 

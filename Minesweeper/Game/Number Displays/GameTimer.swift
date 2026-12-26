@@ -64,8 +64,9 @@ class GameTimer: NumberDisplay {
     }
 
     /// Formats a time for display.
-    static func format(_ time: TimeInterval) -> String {
-        String(format: "%.2f", (time * 100 + 0.000_001).rounded(.down) / 100)
+    static func format(_ time: TimeInterval, decimals: Int = 2) -> String {
+        let unit = pow(10, Double(decimals))
+        return String(format: "%.*f", decimals, (time * unit + 0.000_001).rounded(.down) / unit)
     }
 
     /// Force update all textures. Called when a theme is changed

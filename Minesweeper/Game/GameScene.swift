@@ -28,8 +28,10 @@ enum MousePress: Equatable {
     case left
     /// A right click is wasted if it was on an uncovered tile, where it does nothing
     case right(wasted: Bool)
-    /// A chord uses the left and right buttons, or just one if it's a middle click or Command-click
+    /// A chord uses the left and right buttons, or just the left if it's a Command-click
     case chord(bothButtons: Bool)
+    /// A chord with the middle button, which ignores the others until it's let go
+    case middle
     /// One button of a chord was let go, so letting go of the other does nothing
     case chordReleased
 }
@@ -47,15 +49,20 @@ class GameScene: SKScene {
     var rows, cols, mines: Int
     var scale: CGFloat
 
-    let isThemePreview: Bool
-
-    /// The name of the difficulty being played, or "Custom" or "Loaded Custom"
+    /// The name of the difficulty being played
     let difficulty: String
 
     /// Whether a win is eligible for a best time
-    var countsForBestTimes: Bool { !board.loadedBoard && !board.isNoGuess }
+    var bestTimeEligible: Bool { !board.loadedBoard && !board.isNoGuess }
 
     var mousePress: MousePress = .none
+
+    /// The replay of this game, once it's finished
+    private(set) var replay: Replay?
+    
+    /// The clicks and pointer movements in this game
+    var replayEvents: [Replay.Event] = []
+    var usedKeyboard = false
 
     /// The tile drawn as pressed, or nil if nothing is pressed or the press started off the board
     var pressedTile: Tile?
@@ -75,6 +82,9 @@ class GameScene: SKScene {
 
     /// Where the selection last was, so it can come back there after the mouse hides it
     private(set) var lastSelectedPosition: (r: Int, c: Int)?
+    
+    /// Whether this scene is being used for a theme preview.
+    let isThemePreview: Bool
 
     init(
         size: CGSize, scale: CGFloat, rows: Int, cols: Int, mines: Int, minesLayout: [(Int, Int)]?,
@@ -154,7 +164,7 @@ class GameScene: SKScene {
         mineCounter.updateScale(sceneSize: size, scale: scale)
     }
 
-    /// Handle game ending logic for the board, main button, and stats
+    /// Handle game ending logic for the board, stats, and replay
     /// - Parameters:
     ///   - won: Whether the player won the game
     ///   - time: When the action that ended the game happened
@@ -170,7 +180,7 @@ class GameScene: SKScene {
             board.flagMines()
             mainButton.set(state: .Cool)
 
-            if countsForBestTimes {
+            if bestTimeEligible {
                 Defaults[.BestTimes.bestTimes] = Self.addBestTime(
                     gameTimer.elapsedTime, for: difficulty, to: Defaults[.BestTimes.bestTimes])
             }
@@ -178,6 +188,17 @@ class GameScene: SKScene {
             gameState = .Lost
             board.lostGame()
             mainButton.set(state: .Dead)
+        }
+
+        replay = makeReplay()
+        
+        // Automatically save the replay if appropriate
+        if won, bestTimeEligible, difficulty != "Custom", Defaults[.Gameplay.saveReplays] {
+            do {
+                try replay?.save()
+            } catch {
+                NSAlert(error: error).runModal()
+            }
         }
     }
 
@@ -268,6 +289,9 @@ class GameScene: SKScene {
         gameState = .Unstarted
         mousePress = .none
         pressedTile = nil
+        replayEvents = []
+        usedKeyboard = false
+        replay = nil
         updateFace()
         NotificationCenter.default.post(name: .resetStats, object: nil)
 

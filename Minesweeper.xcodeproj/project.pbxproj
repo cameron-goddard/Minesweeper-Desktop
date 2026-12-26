@@ -39,6 +39,7 @@
 		3BE787E4CA71A6DFEC737420 /* GameplaySettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BEC8CB35FA162540510C93E /* GameplaySettingsView.swift */; };
 		3BE86C288487626F8D096340 /* GeneralSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BE240216A766DFBD3ECDB51 /* GeneralSettingsView.swift */; };
 		3BEB97973CACC615BDA6DEDD /* GameScene+Keyboard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BEC3A915DC0B759FC6F9BF3 /* GameScene+Keyboard.swift */; };
+		ACB8000000000000000000B2 /* GameScene+Replay.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACB8000000000000000000B1 /* GameScene+Replay.swift */; };
 		3BEBF06A7A699442FF52FDE2 /* ThemesSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BE9F0B8039E5264EF2285ED /* ThemesSettingsView.swift */; };
 		3BEC95965BE8A940E59FD075 /* KeyBindingsSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BE579E8F69C35927B8AE1A3 /* KeyBindingsSettingsView.swift */; };
 		3BECE35BC7397DABC75E45B3 /* ThemeSwatch.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BE0FE13171A6BC1141A7F04 /* ThemeSwatch.swift */; };
@@ -110,6 +111,7 @@
 		3BE9F0B8039E5264EF2285ED /* ThemesSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThemesSettingsView.swift; sourceTree = "<group>"; };
 		3BEB2D1A1224A12753B24FE9 /* KeyShortcut.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyShortcut.swift; sourceTree = "<group>"; };
 		3BEC3A915DC0B759FC6F9BF3 /* GameScene+Keyboard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "GameScene+Keyboard.swift"; sourceTree = "<group>"; };
+		ACB8000000000000000000B1 /* GameScene+Replay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "GameScene+Replay.swift"; sourceTree = "<group>"; };
 		3BEC8CB35FA162540510C93E /* GameplaySettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameplaySettingsView.swift; sourceTree = "<group>"; };
 		3BECB1F19F7423B0F931F962 /* AppearancePicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppearancePicker.swift; sourceTree = "<group>"; };
 		3BF1A7632856F7CB00566000 /* GameScene+Mouse.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "GameScene+Mouse.swift"; sourceTree = "<group>"; };
@@ -208,6 +210,7 @@
 				3B5AB54127F96F710059BB0A /* GameScene.swift */,
 				3BF1A7632856F7CB00566000 /* GameScene+Mouse.swift */,
 				3BEC3A915DC0B759FC6F9BF3 /* GameScene+Keyboard.swift */,
+				ACB8000000000000000000B1 /* GameScene+Replay.swift */,
 				3B5AB55227F970D30059BB0A /* Board.swift */,
 				ACB7000000000000000000A1 /* NoGuessBoard.swift */,
 				3B5B1CB02E0729A600A84348 /* Borders.swift */,
@@ -420,6 +423,7 @@
 				3B5AB54227F96F710059BB0A /* GameScene.swift in Sources */,
 				3BF1A7642856F7CB00566000 /* GameScene+Mouse.swift in Sources */,
 				3BEB97973CACC615BDA6DEDD /* GameScene+Keyboard.swift in Sources */,
+				ACB8000000000000000000B2 /* GameScene+Replay.swift in Sources */,
 				3B5AB55527F974AE0059BB0A /* Tile.swift in Sources */,
 				3B9DF118289DBF0C007CADA6 /* StatsViewController.swift in Sources */,
 				3B5B082D2E0B40EE0067FAE5 /* Notifications.swift in Sources */,
@@ -544,7 +548,7 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				MACOSX_DEPLOYMENT_TARGET = 12.0;
+				MACOSX_DEPLOYMENT_TARGET = 14.6;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
@@ -603,7 +607,7 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				MACOSX_DEPLOYMENT_TARGET = 12.0;
+				MACOSX_DEPLOYMENT_TARGET = 14.6;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				SDKROOT = macosx;

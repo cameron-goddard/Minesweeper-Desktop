@@ -28,6 +28,7 @@ extension Defaults.Keys {
         static let noGuess = Key<Bool>("noGuess", default: false)
         static let questions = Key<Bool>("questions", default: false)
         static let chording = Key<Bool>("chording", default: true)
+        static let saveReplays = Key<Bool>("saveReplays", default: true)
     }
 
     enum Themes {

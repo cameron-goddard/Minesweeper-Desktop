@@ -56,6 +56,30 @@
 				</array>
 			</dict>
 		</dict>
+		<dict>
+			<key>UTTypeConformsTo</key>
+			<array>
+				<string>public.plain-text</string>
+			</array>
+			<key>UTTypeDescription</key>
+			<string>Minesweeper Replay File</string>
+			<key>UTTypeIcons</key>
+			<dict>
+				<key>UTTypeIconBadgeName</key>
+				<string></string>
+				<key>UTTypeIconText</key>
+				<string>RAWVF</string>
+			</dict>
+			<key>UTTypeIdentifier</key>
+			<string>com.camerongoddard.Minesweeper.rawvf</string>
+			<key>UTTypeTagSpecification</key>
+			<dict>
+				<key>public.filename-extension</key>
+				<array>
+					<string>rawvf</string>
+				</array>
+			</dict>
+		</dict>
 	</array>
 </dict>
 </plist>

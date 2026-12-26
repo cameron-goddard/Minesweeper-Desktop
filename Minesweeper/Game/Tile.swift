@@ -85,10 +85,10 @@ class Tile {
     }
 
     func pressed() {
-        if self.state == .Question {
-            self.node.texture = ThemeManager.shared.current.tiles.questionPressed
-        } else {
-            self.node.texture = ThemeManager.shared.current.tiles.pressed
+        switch state {
+        case .Covered: node.texture = ThemeManager.shared.current.tiles.pressed
+        case .Question: node.texture = ThemeManager.shared.current.tiles.questionPressed
+        case .Flagged, .Uncovered: break
         }
     }
 

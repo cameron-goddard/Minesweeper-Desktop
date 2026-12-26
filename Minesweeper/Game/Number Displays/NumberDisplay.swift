@@ -48,6 +48,7 @@ class NumberDisplay: SKNode {
     }
 
     func set(value: Int, theme: Theme = ThemeManager.shared.current) {
+        let value = min(max(value, -99), 999)
         if value < 0 {
             nodeHundreds.texture = theme.numbers.digits.last
             nodeTens.texture = theme.numbers.digits[(abs(value) / 10) % 10]

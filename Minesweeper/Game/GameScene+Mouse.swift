@@ -114,7 +114,7 @@ extension GameScene {
 
         guard let tile else { return }
         mainButton.set(state: .Cautious)
-        if tile.state != .Uncovered { tile.pressed() }
+        tile.pressed()
         if case .chord = mousePress { board.adjacentPressAt(r: tile.r, c: tile.c) }
     }
 

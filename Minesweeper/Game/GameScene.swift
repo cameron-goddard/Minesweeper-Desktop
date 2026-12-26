@@ -182,7 +182,8 @@ class GameScene: SKScene {
         }
     }
 
-    /// Reveals a tile, or chords on it. Starts the game if it hasn't started, and ends it if this reveal wins or loses
+    /// Reveals a tile unless it's flagged, or chords on it. Starts the game if it hasn't started, and ends it if this
+    /// reveal wins or loses
     /// - Parameters:
     ///   - r: The row of the target tile
     ///   - c: The column of the target tile
@@ -190,6 +191,11 @@ class GameScene: SKScene {
     ///   - time: When the click or key press happened, from its event
     func revealTile(r: Int, c: Int, isChord: Bool, at time: TimeInterval) {
         var time = time
+
+        if !isChord {
+            NotificationCenter.default.post(name: .updateStat, object: nil, userInfo: ["Left": 1])
+            if board.tileAt(r: r, c: c)?.state == .Flagged { return }
+        }
 
         if Defaults[.Gameplay.noGuess], board.revealedTiles == 0, !isChord, !board.loadedBoard,
             !board.generateNoGuess(r: r, c: c)
@@ -203,17 +209,10 @@ class GameScene: SKScene {
             time = ProcessInfo.processInfo.systemUptime
         }
 
-        if gameState == .Unstarted {
+        // A chord can't open anything until something is revealed
+        if gameState == .Unstarted, !isChord {
             gameTimer.start(at: time)
             gameState = .InProgress
-        }
-
-        if !isChord, board.tileAt(r: r, c: c)?.state == .Flagged {
-            mineCounter.increment()
-        }
-
-        if !isChord {
-            NotificationCenter.default.post(name: .updateStat, object: nil, userInfo: ["Left": 1])
         }
 
         if board.revealAt(r: r, c: c, isChord: isChord) {

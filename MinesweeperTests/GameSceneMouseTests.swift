@@ -277,6 +277,53 @@ extension Trait where Self == ConditionTrait {
         scene.gameTimer.stop()
     }
 
+    // MARK: - Flags
+
+    @Test func leftClickingAFlagDoesNothing() {
+        let stats = openStats()
+        scene.toggleFlag(r: 1, c: 1)
+
+        send(.leftMouseDown, .tile(1, 1))
+        #expect(pressedTiles.isEmpty)
+        send(.leftMouseUp, .tile(1, 1))
+        #expect(state(1, 1) == .Flagged)
+        #expect(scene.gameState == .Unstarted)
+        #expect(scene.mineCounter.mines == scene.mines - 1)
+
+        // It's still a click, just a wasted one
+        #expect(clicks(in: stats) == [1, 1, 0])
+    }
+
+    @Test func openingABlankAreaKeepsItsFlags() {
+        // A number and a blank, both safe
+        let flags = [(1, 2), (3, 3)]
+        for (r, c) in flags { scene.toggleFlag(r: r, c: c) }
+        click(.tile(4, 1))
+        for (r, c) in flags { #expect(state(r, c) == .Flagged) }
+        #expect(scene.board.revealedTiles == 50)
+        #expect(scene.mineCounter.mines == scene.mines - 2)
+        scene.gameTimer.stop()
+    }
+
+    // MARK: - Number displays
+
+    @Test func numberDisplaysStopAtTheirLimits() {
+        let digits = ThemeManager.shared.current.numbers.digits
+        func shows(_ display: NumberDisplay, _ expected: [SKTexture?]) -> Bool {
+            [display.nodeHundreds, display.nodeTens, display.nodeOnes].map(\.texture) == expected
+        }
+
+        scene.gameTimer.start(at: 100)
+        scene.gameTimer.stop(at: 1100.5)
+        #expect(shows(scene.gameTimer, [digits[9], digits[9], digits[9]]))
+        #expect(scene.gameTimer.elapsedTime == 1000.5)
+
+        scene.mineCounter.set(value: 1500)
+        #expect(shows(scene.mineCounter, [digits[9], digits[9], digits[9]]))
+        scene.mineCounter.set(value: -100)
+        #expect(shows(scene.mineCounter, [digits.last, digits[9], digits[9]]))
+    }
+
     // MARK: - Chords
 
     @Test(.needsChording, arguments: [NSEvent.EventType.leftMouseDown, .rightMouseDown])
@@ -365,6 +412,28 @@ extension Trait where Self == ConditionTrait {
         #expect(scene.board.revealedTiles == 0)
         #expect(scene.mineCounter.mines == scene.mines - 3)
         #expect(pressedTiles.isEmpty)
+        scene.gameTimer.stop()
+    }
+
+    @Test(.needsChording) func aChordOpensQuestionMarks() {
+        click(.tile(1, 1))
+        for (r, c) in [(0, 0), (0, 1), (1, 0)] { scene.toggleFlag(r: r, c: c) }
+
+        // This is the third mine, so opening it loses
+        scene.board.setAt(r: 0, c: 2, state: .Question)
+        send(.otherMouseDown, .tile(1, 1))
+        send(.otherMouseUp, .tile(1, 1))
+        #expect(state(0, 2) == .Uncovered)
+        #expect(scene.gameState == .Lost)
+        scene.gameTimer.stop()
+    }
+
+    @Test(.needsChording) func aChordCannotStartTheGame() {
+        let stats = openStats()
+        send(.otherMouseDown, .tile(1, 1))
+        send(.otherMouseUp, .tile(1, 1))
+        #expect(scene.gameState == .Unstarted)
+        #expect(clicks(in: stats) == [0, 0, 1])
         scene.gameTimer.stop()
     }
 

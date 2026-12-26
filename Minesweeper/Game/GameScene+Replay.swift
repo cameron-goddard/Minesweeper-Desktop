@@ -39,7 +39,7 @@ struct Replay {
         let player: String
         let rows, cols: Int
         let minesLayout: [(Int, Int)]
-        let usesQuestionMarks: Bool
+        let enableMarks: Bool
         let events: [Event]
         /// When the first and last events happened
         let times: ClosedRange<TimeInterval>
@@ -85,7 +85,7 @@ struct Replay {
 
         return Game(
             replay: self, player: value(for: "Player") ?? "", rows: rows, cols: cols, minesLayout: minesLayout,
-            usesQuestionMarks: value(for: "Marks")?.lowercased() == "on", events: events,
+            enableMarks: value(for: "Marks")?.lowercased() == "on", events: events,
             times: start...max(end, start + 0.01))
     }
 
@@ -175,7 +175,7 @@ extension GameScene {
             Width: \(cols)
             Height: \(rows)
             Mines: \(mines)
-            Marks: \(Defaults[.Gameplay.questions] ? "On" : "Off")
+            Marks: \(enableMarks ? "On" : "Off")
             Time: \(GameTimer.format(time, decimals: 3))
             BBBV: \(total3BV)
             Timestamp: \(Int(Date.now.timeIntervalSince1970 - time))

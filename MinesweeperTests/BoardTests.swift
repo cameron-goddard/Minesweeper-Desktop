@@ -213,7 +213,7 @@ import Testing
         #expect(game.minesLayout.map { [$0, $1] } == [[1, 1]])
         #expect(game.events.map { $0.x / 16 } == [1, 1])
         #expect(game.times == 0...0.5)
-        #expect(game.usesQuestionMarks == true)
+        #expect(game.enableMarks == true)
     }
 
     @Test(arguments: [

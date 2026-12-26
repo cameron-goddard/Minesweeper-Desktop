@@ -12,9 +12,14 @@ import Testing
 @testable import Minesweeper
 
 extension Trait where Self == ConditionTrait {
-    /// Skips a test if the owner has turned chording off, because tests can't change settings
+    // These skip a test if the owner has turned a setting off, because tests can't change settings
+    fileprivate static var needsFlags: Self {
+        .enabled("Needs the flags setting on") { Defaults[.Gameplay.flags] }
+    }
     fileprivate static var needsChording: Self {
-        .enabled("Needs the chording setting on") { Defaults[.Gameplay.chording] }
+        .enabled("Needs the flags and chording settings on") {
+            Defaults[.Gameplay.flags] && Defaults[.Gameplay.chording]
+        }
     }
 }
 
@@ -221,7 +226,7 @@ extension Trait where Self == ConditionTrait {
         #expect(scene.gameTimer.gameTimer.isValid == false)
     }
 
-    @Test func aFinishedGameHasAReplay() throws {
+    @Test(.needsFlags) func aFinishedGameHasAReplay() throws {
         send(.leftMouseDown, .leftBorder, at: 98)
         // The game ignores this release, so the replay puts it off the board
         send(.leftMouseUp, .tile(2, 2), at: 98.5)
@@ -283,7 +288,7 @@ extension Trait where Self == ConditionTrait {
         #expect(playback.time == 12.345)
     }
 
-    @Test func keysUseThePointerUntilATileIsSelected() {
+    @Test(.needsFlags) func keysUseThePointerUntilATileIsSelected() {
         window.pointer = windowPoint(for: .leftBorder)
         press(.reveal)
         #expect(scene.replayEvents.isEmpty)

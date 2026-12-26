@@ -31,7 +31,7 @@ final class ReplayScene: GameScene {
         set {}
     }
 
-    override var usesQuestionMarks: Bool { game.usesQuestionMarks }
+    override var enableMarks: Bool { game.enableMarks }
 
     init(size: CGSize, scale: CGFloat, game: Replay.Game) {
         self.game = game

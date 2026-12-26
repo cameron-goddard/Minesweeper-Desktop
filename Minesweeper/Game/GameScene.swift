@@ -64,7 +64,8 @@ class GameScene: SKScene {
     var replayEvents: [Replay.Event] = []
     var usedKeyboard = false
 
-    var usesQuestionMarks: Bool { Defaults[.Gameplay.questions] }
+    var enableMarks: Bool { Defaults[.Gameplay.flags] && Defaults[.Gameplay.questions] }
+    var enableChords: Bool { Defaults[.Gameplay.flags] && Defaults[.Gameplay.chording] }
 
     /// The tile drawn as pressed, or nil if nothing is pressed or the press started off the board
     var pressedTile: Tile?
@@ -249,6 +250,12 @@ class GameScene: SKScene {
         }
     }
 
+    /// Whether the player can flag this tile. If flags were turned off during a game, the ones on the board can
+    /// still be removed
+    func canFlag(_ tile: Tile?) -> Bool {
+        Defaults[.Gameplay.flags] || tile?.state == .Flagged
+    }
+
     /// Moves a covered tile to flagged, then to a question mark if those are on, then back to covered
     /// - Parameters:
     ///   - r: The row of the target tile
@@ -261,7 +268,7 @@ class GameScene: SKScene {
             board.setAt(r: r, c: c, state: .Flagged)
             mineCounter.decrement()
         case .Flagged:
-            board.setAt(r: r, c: c, state: usesQuestionMarks ? .Question : .Covered)
+            board.setAt(r: r, c: c, state: enableMarks ? .Question : .Covered)
             mineCounter.increment()
         case .Question:
             board.setAt(r: r, c: c, state: .Covered)

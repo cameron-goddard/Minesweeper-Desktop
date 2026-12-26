@@ -12,6 +12,7 @@ struct GameplaySettingsView: View {
 
     @Default(.Gameplay.safeFirstClick) private var safeFirstClick
     @Default(.Gameplay.noGuess) private var noGuess
+    @Default(.Gameplay.flags) private var flags
     @Default(.Gameplay.questions) private var questions
     @Default(.Gameplay.chording) private var chording
     @Default(.Gameplay.saveReplays) private var saveReplays
@@ -31,15 +32,22 @@ struct GameplaySettingsView: View {
             }
 
             Section {
+                Toggle(isOn: $flags) {
+                    Text("Use flags")
+                    Text("Right-click a tile to mark it as a mine")
+                }
+
                 Toggle(isOn: $questions) {
                     Text("Use question marks")
                     Text("Right-click a flag to change it to a “?”")
                 }
+                .disabled(!flags)
 
                 Toggle(isOn: $chording) {
                     Text("Chording")
-                    Text("Middle-click (or ⌘-click) a number to reveal all its neighbors")
+                    Text("Middle-click (or ⌘-click) a number to reveal its neighbors")
                 }
+                .disabled(!flags)
             }
 
             Section {

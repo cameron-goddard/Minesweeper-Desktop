@@ -11,6 +11,7 @@ import SwiftUI
 struct KeyBindingsSettingsView: View {
 
     @Default(.Keyboard.bindings) private var bindings
+    @Default(.Gameplay.flags) private var flags
     @Default(.Gameplay.chording) private var chording
 
     /// The action whose shortcut is being recorded, if any
@@ -57,7 +58,7 @@ struct KeyBindingsSettingsView: View {
         } label: {
             Text(action.title)
         }
-        .disabled(action == .chord && !chording)
+        .disabled((action == .flag && !flags) || (action == .chord && !(flags && chording)))
     }
 
     @ViewBuilder private func conflictWarning(for action: KeyAction) -> some View {

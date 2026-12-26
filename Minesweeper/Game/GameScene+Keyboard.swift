@@ -29,15 +29,13 @@ extension GameScene {
                 revealTile(r: tile.r, c: tile.c, isChord: false, at: event.timestamp)
             }
         case .flag:
-            if let (tile, location) = targetTile(for: event) {
+            if let (tile, location) = targetTile(for: event), canFlag(tile) {
                 record(.rightDown, .rightUp, at: location, time: event.timestamp)
                 toggleFlag(r: tile.r, c: tile.c)
             }
         case .chord:
             // Only a revealed number can be chorded
-            if let (tile, location) = targetTile(for: event), Defaults[.Gameplay.chording],
-                tile.state == .Uncovered
-            {
+            if let (tile, location) = targetTile(for: event), enableChords, tile.state == .Uncovered {
                 record(.middleDown, .middleUp, at: location, time: event.timestamp)
                 revealTile(r: tile.r, c: tile.c, isChord: true, at: event.timestamp)
             }

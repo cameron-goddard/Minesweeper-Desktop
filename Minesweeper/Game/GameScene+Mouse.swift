@@ -17,9 +17,8 @@ extension GameScene {
         if isMainButton(event) { mainButton.set(state: .HappyPressed) }
         if gameState.isFinished { return }
 
-        let canChord = Defaults[.Gameplay.chording]
         switch mousePress {
-        case .right(let wasted) where canChord:
+        case .right(let wasted) where enableChords:
             if wasted {
                 // The right click only started this chord, so don't count it too
                 NotificationCenter.default.post(name: .updateStat, object: nil, userInfo: ["Right": -1])
@@ -35,7 +34,7 @@ extension GameScene {
             return
         default:
             let isCommandClick = event.modifierFlags.contains(.command)
-            mousePress = canChord && isCommandClick ? .chord(bothButtons: false) : .left
+            mousePress = enableChords && isCommandClick ? .chord(bothButtons: false) : .left
         }
         record(mousePress == .chord(bothButtons: false) ? .commandClickDown : .leftDown, with: event)
         press(tile(under: event))
@@ -66,8 +65,10 @@ extension GameScene {
         if gameState.isFinished { return }
 
         let tile = tile(under: event)
+        guard canFlag(tile) else { return }
+
         switch mousePress {
-        case .left where Defaults[.Gameplay.chording], .chordReleased:
+        case .left where enableChords, .chordReleased:
             record(.rightDown, with: event)
             mousePress = .chord(bothButtons: true)
             press(tile ?? pressedTile)
@@ -105,7 +106,7 @@ extension GameScene {
 
     override func otherMouseDown(with event: NSEvent) {
         selection = .none
-        guard event.buttonNumber == 2, Defaults[.Gameplay.chording], !gameState.isFinished,
+        guard event.buttonNumber == 2, enableChords, !gameState.isFinished,
             let tile = tile(under: event)
         else { return }
 

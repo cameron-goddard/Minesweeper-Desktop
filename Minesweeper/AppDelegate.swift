@@ -21,6 +21,10 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 
     private lazy var settingsWindowController = SettingsWindowController()
 
+    private var gameWindow: NSWindow? {
+        NSApp.windows.first { $0.identifier?.rawValue == "Main" }
+    }
+
     func applicationWillFinishLaunching(_ aNotification: Notification) {
         // Apply the Appearance setting before any window shows
         NSApp.appearance = Defaults[.General.appearance].appKitAppearance
@@ -67,11 +71,8 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         } else {
             controller.difficulty = Defaults[.Game.difficulty]
         }
-        if let window = NSApplication.shared.mainWindow {
-            if let windowController = window.windowController as? WindowController {
-                windowController.contentViewController = controller
-            }
-        }
+        (gameWindow?.windowController as? WindowController)?.contentViewController = controller
+        gameWindow?.makeKeyAndOrderFront(sender)
     }
 
     @IBAction func restartGame(_ sender: NSMenuItem) {
@@ -79,24 +80,18 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     @IBAction func customGame(_ sender: NSMenuItem) {
-        if let window = NSApplication.shared.mainWindow, let hc = hostingController {
-            if window.identifier?.rawValue == "Main" {
-                window.contentViewController?.presentAsSheet(hc)
-            }
+        if let hostingController {
+            gameWindow?.contentViewController?.presentAsSheet(hostingController)
         }
     }
 
     @IBAction func showBestTimes(_ sender: NSMenuItem) {
-        if let window = NSApplication.shared.mainWindow {
-            if window.identifier?.rawValue == "Main" {
-                let bestTimes = NSStoryboard.main.instantiateController(withIdentifier: "BestTimes")
-                window.contentViewController?.presentAsSheet(bestTimes as! BestTimesViewController)
-            }
-        }
+        let bestTimes = NSStoryboard.main.instantiateController(withIdentifier: "BestTimes")
+        gameWindow?.contentViewController?.presentAsSheet(bestTimes as! BestTimesViewController)
     }
 
     @objc func newCustomGame(notification: Notification) {
-        guard let window = NSApplication.shared.mainWindow,
+        guard let window = gameWindow,
             let oldController = window.contentViewController as? ViewController,
             let oldScene = oldController.getScene()
         else { return }
@@ -116,7 +111,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     @IBAction func saveBoard(_ sender: NSMenuItem) {
-        guard let window = NSApplication.shared.mainWindow,
+        guard let window = gameWindow,
             let vc = window.contentViewController as? ViewController,
             let board = vc.getBoard()
         else { return }
@@ -142,7 +137,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     @IBAction func openBoard(_ sender: NSMenuItem) {
-        guard let window = NSApplication.shared.mainWindow else { return }
+        guard let window = gameWindow else { return }
 
         let openPanel = NSOpenPanel()
         openPanel.allowedContentTypes = [.mbf]
@@ -161,7 +156,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     private func openFromURL(_ url: URL) {
-        guard let window = NSApp.windows.first(where: { $0.identifier?.rawValue == "Main" }),
+        guard let window = gameWindow,
             let oldController = window.contentViewController as? ViewController,
             let oldScene = oldController.getScene()
         else { return }
@@ -192,11 +187,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     @IBAction func showStats(_ sender: NSMenuItem) {
-        guard let window = NSApplication.shared.mainWindow,
-            let windowController = window.windowController as? WindowController
-        else { return }
-
-        windowController.toggleStatsWindow()
+        (gameWindow?.windowController as? WindowController)?.toggleStatsWindow()
     }
 
     @IBAction func showReleaseNotes(_ sender: NSMenuItem) {

@@ -267,9 +267,7 @@ class Board {
     ///   - c: The column of the target tile
     func adjacentPressAt(r: Int, c: Int) {
         for tile in getAdjacentTiles(r: r, c: c) {
-            if tile.state == .Covered || tile.state == .Question {
-                tile.pressed()
-            }
+            tile.pressed()
         }
     }
 
@@ -300,12 +298,10 @@ class Board {
         if flaggedCount != numberOfAdjacentMines(r: r, c: c) { return false }
 
         var didHitMine = false
-        for tile in adjacentTiles {
-            if tile.state == .Covered {
-                if revealAt(r: tile.r, c: tile.c, isChord: false) {
-                    // Reveal everything from the chord before losing the game
-                    didHitMine = true
-                }
+        for tile in adjacentTiles where tile.state != .Flagged {
+            if revealAt(r: tile.r, c: tile.c, isChord: false) {
+                // Reveal everything from the chord before losing the game
+                didHitMine = true
             }
         }
         return didHitMine
@@ -360,7 +356,7 @@ class Board {
         return false
     }
 
-    /// Reveals a blank section of tiles
+    /// Reveals a blank section of tiles, except for any that are flagged
     /// - Parameters:
     ///   - r: The row of the current file to reveal at
     ///   - c: The column of the current tile to reveal at
@@ -369,13 +365,10 @@ class Board {
 
         var blanks = [tiles[r][c]]
         while let blank = blanks.popLast() {
-            for tile in getAdjacentTiles(r: blank.r, c: blank.c) {
-                if tile.isNumber() && tile.state != .Uncovered {
-                    setAt(r: tile.r, c: tile.c, state: .Uncovered)
-                } else if tile.value == .Empty && tile.state == .Covered {
-                    setAt(r: tile.r, c: tile.c, state: .Uncovered)
-                    blanks.append(tile)
-                }
+            for tile in getAdjacentTiles(r: blank.r, c: blank.c)
+            where tile.state == .Covered || tile.state == .Question {
+                setAt(r: tile.r, c: tile.c, state: .Uncovered)
+                if tile.value == .Empty { blanks.append(tile) }
             }
         }
     }

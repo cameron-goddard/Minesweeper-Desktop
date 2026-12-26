@@ -21,7 +21,7 @@ enum KeyAction: String, CaseIterable, Identifiable {
 
     var id: Self { self }
 
-    /// The actions performed on the selected tile.
+    /// The actions performed on the selected tile, or the tile under the pointer.
     static let tileActions: [KeyAction] = [.reveal, .flag, .chord]
 
     /// The actions that move the selection.

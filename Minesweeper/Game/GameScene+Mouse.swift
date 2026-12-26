@@ -125,6 +125,7 @@ extension GameScene {
     // MARK: - Movement
 
     override func mouseMoved(with event: NSEvent) {
+        selection = .none
         if gameState == .InProgress { record(.move, with: event) }
     }
 
@@ -185,8 +186,12 @@ extension GameScene {
     }
 
     /// The tile under the pointer
-    func tile(under event: NSEvent) -> Tile? {
-        let name = nodes(at: event.location(in: self)).first?.name ?? ""
+    private func tile(under event: NSEvent) -> Tile? {
+        tile(at: event.location(in: self))
+    }
+
+    func tile(at location: CGPoint) -> Tile? {
+        let name = nodes(at: location).first?.name ?? ""
         let position = name.split(separator: ",").compactMap { Int($0) }
         guard position.count == 2 else { return nil }
         return board.tileAt(r: position[0], c: position[1])

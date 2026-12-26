@@ -119,7 +119,16 @@ extension GameScene {
     /// Records a mouse event
     /// - Parameter isIgnored: Whether to put the event off the board, because the game ignored it
     func record(_ action: Replay.Action, with event: NSEvent, isIgnored: Bool = false) {
-        let location = event.location(in: board.node)
+        record(action, at: event.location(in: self), time: event.timestamp, isIgnored: isIgnored)
+    }
+
+    /// Records a key press as a click
+    func record(_ actions: Replay.Action..., at location: CGPoint, time: TimeInterval) {
+        usedKeyboard = true
+        for action in actions { record(action, at: location, time: time, isIgnored: false) }
+    }
+
+    private func record(_ action: Replay.Action, at location: CGPoint, time: TimeInterval, isIgnored: Bool) {
         let corner = board.tileAt(r: 0, c: 0)!.node.position
 
         // A tile includes its left and bottom edges, so the two round differently
@@ -128,7 +137,7 @@ extension GameScene {
 
         if isIgnored {
             x = -16
-        } else if action != .move, let tile = tile(under: event) {
+        } else if action != .move, let tile = tile(at: location) {
             // Handle clicks on the line between two tiles
             x = min(max(x, tile.c * 16), tile.c * 16 + 15)
             y = min(max(y, tile.r * 16), tile.r * 16 + 15)
@@ -138,15 +147,7 @@ extension GameScene {
         if x < 0 { x = min(x, -16) }
         if y < 0 { y = min(y, -16) }
 
-        replayEvents.append(.init(action: action, x: x, y: y, time: event.timestamp))
-    }
-
-    /// Records a key press as clicking the middle of a tile
-    func record(_ actions: Replay.Action..., r: Int, c: Int, at time: TimeInterval) {
-        usedKeyboard = true
-        for action in actions {
-            replayEvents.append(.init(action: action, x: c * 16 + 8, y: r * 16 + 8, time: time))
-        }
+        replayEvents.append(.init(action: action, x: x, y: y, time: time))
     }
 
     /// Turns the finished game into a replay

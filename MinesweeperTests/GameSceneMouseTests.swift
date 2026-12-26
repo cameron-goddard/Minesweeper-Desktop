@@ -28,7 +28,13 @@ extension Trait where Self == ConditionTrait {
         case leftBorder
     }
 
-    private let window: NSWindow
+    /// A window that can fake where the pointer is
+    private final class PointerWindow: NSWindow {
+        var pointer = CGPoint.zero
+        override var mouseLocationOutsideOfEventStream: CGPoint { pointer }
+    }
+
+    private let window: PointerWindow
     private let view: SKView
     private let scene: GameScene
 
@@ -38,7 +44,7 @@ extension Trait where Self == ConditionTrait {
         let size = CGSize(width: 24 + 8 * 16, height: 67 + 8 * 16)
         let frame = CGRect(origin: .zero, size: size)
 
-        window = NSWindow(contentRect: frame, styleMask: .borderless, backing: .buffered, defer: false)
+        window = PointerWindow(contentRect: frame, styleMask: .borderless, backing: .buffered, defer: false)
         window.isReleasedWhenClosed = false
         view = SKView(frame: frame)
         window.contentView = view
@@ -54,6 +60,32 @@ extension Trait where Self == ConditionTrait {
         _ type: NSEvent.EventType, _ location: Location, modifiers: NSEvent.ModifierFlags = [],
         button: Int64 = 2, at time: TimeInterval = 0
     ) {
+        var event = NSEvent.mouseEvent(
+            with: type, location: windowPoint(for: location), modifierFlags: modifiers, timestamp: time,
+            windowNumber: window.windowNumber, context: nil, eventNumber: 0, clickCount: 1, pressure: 1)!
+
+        if [.otherMouseDown, .otherMouseUp].contains(type) {
+            // Only a CGEvent can say which button it was
+            let cgEvent = event.cgEvent!
+            cgEvent.setIntegerValueField(.mouseEventButtonNumber, value: button)
+            event = NSEvent(cgEvent: cgEvent)!
+        }
+
+        switch type {
+        case .mouseMoved: scene.mouseMoved(with: event)
+        case .leftMouseDown: scene.mouseDown(with: event)
+        case .leftMouseDragged: scene.mouseDragged(with: event)
+        case .leftMouseUp: scene.mouseUp(with: event)
+        case .rightMouseDown: scene.rightMouseDown(with: event)
+        case .rightMouseUp: scene.rightMouseUp(with: event)
+        case .rightMouseDragged: scene.rightMouseDragged(with: event)
+        case .otherMouseDown: scene.otherMouseDown(with: event)
+        case .otherMouseUp: scene.otherMouseUp(with: event)
+        default: Issue.record("Unsupported event type")
+        }
+    }
+
+    private func windowPoint(for location: Location) -> CGPoint {
         let point: CGPoint
         switch location {
         case .tile(let r, let c):
@@ -65,29 +97,17 @@ extension Trait where Self == ConditionTrait {
             point = CGPoint(x: -scene.size.width / 2 + 3, y: 0)
         }
 
-        var event = NSEvent.mouseEvent(
-            with: type, location: view.convert(scene.convertPoint(toView: point), to: nil),
-            modifierFlags: modifiers, timestamp: time, windowNumber: window.windowNumber, context: nil,
-            eventNumber: 0, clickCount: 1, pressure: 1)!
+        return view.convert(scene.convertPoint(toView: point), to: nil)
+    }
 
-        if [.otherMouseDown, .otherMouseUp].contains(type) {
-            // Only a CGEvent can say which button it was
-            let cgEvent = event.cgEvent!
-            cgEvent.setIntegerValueField(.mouseEventButtonNumber, value: button)
-            event = NSEvent(cgEvent: cgEvent)!
-        }
-
-        switch type {
-        case .leftMouseDown: scene.mouseDown(with: event)
-        case .leftMouseDragged: scene.mouseDragged(with: event)
-        case .leftMouseUp: scene.mouseUp(with: event)
-        case .rightMouseDown: scene.rightMouseDown(with: event)
-        case .rightMouseUp: scene.rightMouseUp(with: event)
-        case .rightMouseDragged: scene.rightMouseDragged(with: event)
-        case .otherMouseDown: scene.otherMouseDown(with: event)
-        case .otherMouseUp: scene.otherMouseUp(with: event)
-        default: Issue.record("Unsupported event type")
-        }
+    /// Presses the key for an action, which the owner may have changed
+    private func press(_ action: KeyAction) {
+        let shortcut = Defaults[.Keyboard.bindings][action]
+        scene.keyDown(
+            with: NSEvent.keyEvent(
+                with: .keyDown, location: .zero, modifierFlags: shortcut.modifierFlags, timestamp: 0,
+                windowNumber: window.windowNumber, context: nil, characters: "",
+                charactersIgnoringModifiers: "", isARepeat: false, keyCode: shortcut.keyCode)!)
     }
 
     private func click(_ location: Location) {
@@ -261,6 +281,33 @@ extension Trait where Self == ConditionTrait {
         #expect(playback.time == 1)
         playback.skip(forward: true)
         #expect(playback.time == 12.345)
+    }
+
+    @Test func keysUseThePointerUntilATileIsSelected() {
+        window.pointer = windowPoint(for: .leftBorder)
+        press(.reveal)
+        #expect(scene.replayEvents.isEmpty)
+
+        window.pointer = windowPoint(for: .tile(1, 1))
+        press(.reveal)
+        #expect(state(1, 1) == .Uncovered)
+
+        // The arrow keys select the middle tile first
+        press(.moveUp)
+        press(.flag)
+        #expect(state(4, 4) == .Flagged)
+
+        // Moving the pointer hides the selection, which doesn't get in the way of the tile below it
+        press(.moveUp)
+        window.pointer = windowPoint(for: .tile(3, 4))
+        send(.mouseMoved, .tile(3, 4))
+        press(.flag)
+        #expect(state(3, 4) == .Flagged)
+
+        let positions = scene.replayEvents.map { [$0.y / 16, $0.x / 16] }
+        #expect(positions == [[1, 1], [1, 1], [4, 4], [4, 4], [3, 4], [3, 4], [3, 4]])
+        #expect(scene.usedKeyboard)
+        scene.gameTimer.stop()
     }
 
     @Test(arguments: [(0.29, "0.29"), (9.996, "9.99")])

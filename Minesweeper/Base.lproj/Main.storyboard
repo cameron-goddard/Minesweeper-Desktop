@@ -553,15 +553,15 @@ DQ
         <scene sceneID="HeU-gg-9Z5">
             <objects>
                 <windowController storyboardIdentifier="Stats" showSeguePresentationStyle="single" id="lvH-yg-yl7" sceneMemberID="viewController">
-                    <window key="window" title="Game Stats" allowsToolTipsWhenApplicationIsInactive="NO" autorecalculatesKeyViewLoop="NO" releasedWhenClosed="NO" visibleAtLaunch="NO" frameAutosaveName="" animationBehavior="default" toolbarStyle="compact" id="Xse-Kk-Qm9" customClass="NSPanel">
-                        <windowStyleMask key="styleMask" titled="YES" closable="YES" miniaturizable="YES" resizable="YES" utility="YES" HUD="YES"/>
+                    <window key="window" title="Game Stats" allowsToolTipsWhenApplicationIsInactive="NO" autorecalculatesKeyViewLoop="NO" releasedWhenClosed="NO" visibleAtLaunch="NO" frameAutosaveName="" animationBehavior="default" titlebarAppearsTransparent="YES" toolbarStyle="compact" id="Xse-Kk-Qm9" customClass="NSPanel">
+                        <windowStyleMask key="styleMask" titled="YES" closable="YES" miniaturizable="YES" resizable="YES" utility="YES" HUD="YES" fullSizeContentView="YES"/>
                         <windowPositionMask key="initialPositionMask" leftStrut="YES" rightStrut="YES" topStrut="YES" bottomStrut="YES"/>
-                        <rect key="contentRect" x="783" y="373" width="200" height="200"/>
+                        <rect key="contentRect" x="783" y="373" width="200" height="219"/>
                         <rect key="screenRect" x="0.0" y="0.0" width="1512" height="944"/>
-                        <value key="minSize" type="size" width="200" height="200"/>
-                        <value key="maxSize" type="size" width="200" height="200"/>
+                        <value key="minSize" type="size" width="200" height="219"/>
+                        <value key="maxSize" type="size" width="200" height="219"/>
                         <view key="contentView" id="Uxw-aI-bNj">
-                            <rect key="frame" x="0.0" y="0.0" width="200" height="200"/>
+                            <rect key="frame" x="0.0" y="0.0" width="200" height="219"/>
                             <autoresizingMask key="autoresizingMask"/>
                         </view>
                         <connections>
@@ -581,7 +581,7 @@ DQ
             <objects>
                 <viewController id="D4j-9O-HrE" customClass="StatsViewController" customModule="Minesweeper" customModuleProvider="target" sceneMemberID="viewController">
                     <view key="view" id="x0w-Ik-KVp">
-                        <rect key="frame" x="0.0" y="0.0" width="200" height="300"/>
+                        <rect key="frame" x="0.0" y="0.0" width="200" height="319"/>
                         <autoresizingMask key="autoresizingMask"/>
                         <subviews>
                             <textField identifier="stats.timer" focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="mKs-1N-BDf">
@@ -601,13 +601,13 @@ DQ
                                     <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                                     <subviews>
                                         <tableView identifier="stats.table" verticalHuggingPriority="750" allowsExpansionToolTips="YES" columnAutoresizingStyle="lastColumnOnly" columnReordering="NO" columnResizing="NO" multipleSelection="NO" autosaveColumns="NO" enabled="NO" rowHeight="24" rowSizeStyle="automatic" viewBased="YES" id="hOy-rW-Qtw">
-                                            <rect key="frame" x="0.0" y="0.0" width="205" height="269"/>
+                                            <rect key="frame" x="0.0" y="0.0" width="200" height="269"/>
                                             <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
-                                            <size key="intercellSpacing" width="17" height="0.0"/>
+                                            <size key="intercellSpacing" width="8" height="0.0"/>
                                             <color key="backgroundColor" name="controlBackgroundColor" catalog="System" colorSpace="catalog"/>
                                             <color key="gridColor" name="gridColor" catalog="System" colorSpace="catalog"/>
                                             <tableColumns>
-                                                <tableColumn identifier="AutomaticTableColumnIdentifier.0" width="116" minWidth="40" maxWidth="1000" id="L2o-e6-eAM">
+                                                <tableColumn identifier="AutomaticTableColumnIdentifier.0" width="68" minWidth="40" maxWidth="1000" id="L2o-e6-eAM">
                                                     <tableHeaderCell key="headerCell" lineBreakMode="truncatingTail" enabled="NO" borderStyle="border">
                                                         <color key="textColor" name="headerTextColor" catalog="System" colorSpace="catalog"/>
                                                         <color key="backgroundColor" name="headerColor" catalog="System" colorSpace="catalog"/>
@@ -620,11 +620,11 @@ DQ
                                                     <tableColumnResizingMask key="resizingMask" resizeWithTable="YES" userResizable="YES"/>
                                                     <prototypeCellViews>
                                                         <tableCellView identifier="statsLabelCell" id="DrZ-Vt-IvX">
-                                                            <rect key="frame" x="18" y="0.0" width="114" height="24"/>
+                                                            <rect key="frame" x="14" y="0.0" width="70" height="24"/>
                                                             <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                                                             <subviews>
                                                                 <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" horizontalCompressionResistancePriority="250" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="XVl-U3-VJS">
-                                                                    <rect key="frame" x="0.0" y="4" width="114" height="16"/>
+                                                                    <rect key="frame" x="0.0" y="4" width="70" height="16"/>
                                                                     <autoresizingMask key="autoresizingMask" widthSizable="YES" flexibleMinY="YES" flexibleMaxY="YES"/>
                                                                     <textFieldCell key="cell" lineBreakMode="truncatingTail" sendsActionOnEndEditing="YES" title="Stat Label" id="HMT-Y2-Fcf">
                                                                         <font key="font" usesAppearanceFont="YES"/>
@@ -639,7 +639,7 @@ DQ
                                                         </tableCellView>
                                                     </prototypeCellViews>
                                                 </tableColumn>
-                                                <tableColumn identifier="AutomaticTableColumnIdentifier.1" width="40" minWidth="40" maxWidth="1000" id="k8a-6x-WQw">
+                                                <tableColumn identifier="AutomaticTableColumnIdentifier.1" width="92" minWidth="40" maxWidth="1000" id="k8a-6x-WQw">
                                                     <tableHeaderCell key="headerCell" lineBreakMode="truncatingTail" enabled="NO" borderStyle="border">
                                                         <color key="textColor" name="headerTextColor" catalog="System" colorSpace="catalog"/>
                                                         <color key="backgroundColor" name="headerColor" catalog="System" colorSpace="catalog"/>
@@ -652,11 +652,11 @@ DQ
                                                     <tableColumnResizingMask key="resizingMask" resizeWithTable="YES" userResizable="YES"/>
                                                     <prototypeCellViews>
                                                         <tableCellView identifier="statsValueCell" id="cGa-js-LA7">
-                                                            <rect key="frame" x="149" y="0.0" width="37" height="24"/>
+                                                            <rect key="frame" x="92" y="0.0" width="94" height="24"/>
                                                             <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                                                             <subviews>
                                                                 <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" horizontalCompressionResistancePriority="250" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="EDi-45-Jk3">
-                                                                    <rect key="frame" x="0.0" y="4" width="37" height="16"/>
+                                                                    <rect key="frame" x="0.0" y="4" width="94" height="16"/>
                                                                     <autoresizingMask key="autoresizingMask" widthSizable="YES" flexibleMinY="YES" flexibleMaxY="YES"/>
                                                                     <textFieldCell key="cell" lineBreakMode="truncatingTail" sendsActionOnEndEditing="YES" alignment="right" title="Stat Value" id="ffw-BE-BOV">
                                                                         <font key="font" usesAppearanceFont="YES"/>

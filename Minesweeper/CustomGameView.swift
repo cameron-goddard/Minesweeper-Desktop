@@ -56,7 +56,7 @@ struct CustomGameView: View {
                         if rowsError {
                             Text("Rows must be from 1 to \(Board.sizes.upperBound)")
                                 .font(.caption)
-                                .foregroundColor(.red)
+                                .foregroundStyle(.red)
                         }
                     }
 
@@ -66,7 +66,7 @@ struct CustomGameView: View {
                         if colsError {
                             Text("Columns must be from 1 to \(Board.sizes.upperBound)")
                                 .font(.caption)
-                                .foregroundColor(.red)
+                                .foregroundStyle(.red)
                         }
                     }
 
@@ -79,7 +79,7 @@ struct CustomGameView: View {
                         Text("Custom Game")
                         Text("Difficulty: \(difficultyLabel)")
                             .font(.subheadline)
-                            .foregroundColor(.secondary)
+                            .foregroundStyle(.secondary)
                             .accessibilityIdentifier("customGame.difficultyLabel")
                     }
                 }

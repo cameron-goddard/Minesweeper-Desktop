@@ -6,7 +6,6 @@
 //
 
 import Defaults
-import GameplayKit
 import SpriteKit
 
 enum GameState {
@@ -280,11 +279,6 @@ class GameScene: SKScene {
     /// Called when the previous board should be replayed
     @objc func restartGame(_: Notification) {
         newGame(restart: true)
-    }
-
-    /// Required method
-    override func update(_ currentTime: TimeInterval) {
-        // Called before each frame is rendered
     }
 
     /// Required method

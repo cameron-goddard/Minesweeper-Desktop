@@ -7,7 +7,6 @@
 
 import Cocoa
 import Defaults
-import GameplayKit
 import SpriteKit
 
 class ViewController: NSViewController {

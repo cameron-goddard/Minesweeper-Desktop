@@ -11,6 +11,7 @@ import SwiftUI
 struct GeneralSettingsView: View {
 
     @Default(.General.playerName) private var playerName
+    @Default(.General.showPlayerName) private var showPlayerName
     @Default(.General.appearance) private var appearance
     @Default(.General.scale) private var scale
     @Default(.General.toolbarDifficulty) private var toolbarDifficulty
@@ -42,9 +43,15 @@ struct GeneralSettingsView: View {
             
             Section {
                 TextField("Name", text: $playerName, prompt: Text("Your name"))
-                
-                // TODO
-                Toggle("Show name under board", isOn: .constant(false))
+                    .onChange(of: playerName) {
+                        NotificationCenter.default.post(name: .updateInfoBar, object: nil)
+                    }
+
+                Toggle("Show name under board", isOn: $showPlayerName)
+                    .disabled(playerName.isEmpty)
+                    .onChange(of: showPlayerName) {
+                        NotificationCenter.default.post(name: .updateInfoBar, object: nil)
+                    }
             }
         }
         .formStyle(.grouped)

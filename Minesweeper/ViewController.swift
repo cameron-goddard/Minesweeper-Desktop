@@ -12,6 +12,8 @@ import SpriteKit
 class ViewController: NSViewController {
 
     @IBOutlet var skView: SKView!
+    @IBOutlet var infoBar: NSView!
+    @IBOutlet var nameField: NSTextField!
 
     var difficulty = Defaults[.Game.difficulty]
     let scale = Defaults[.General.scale]
@@ -34,6 +36,10 @@ class ViewController: NSViewController {
             self, selector: #selector(self.setSubtitle(_:)), name: .setSubtitle, object: nil)
         NotificationCenter.default.addObserver(
             self, selector: #selector(self.setScale(_:)), name: .setScale, object: nil)
+        NotificationCenter.default.addObserver(
+            self, selector: #selector(self.updateInfoBar), name: .updateInfoBar, object: nil)
+
+        updateInfoBar()
 
         if let view = self.skView {
             ThemeManager.shared.setCurrent(with: Defaults[.Themes.theme])
@@ -88,6 +94,11 @@ class ViewController: NSViewController {
         } else {
             view.window!.subtitle = ""
         }
+    }
+
+    @objc func updateInfoBar() {
+        nameField.stringValue = replayGame?.player ?? Defaults[.General.playerName]
+        infoBar.isHidden = !Defaults[.General.showPlayerName] || nameField.stringValue.isEmpty
     }
 
     @objc func setScale(_: Notification) {

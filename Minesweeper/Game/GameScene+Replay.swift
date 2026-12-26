@@ -36,6 +36,7 @@ struct Replay {
     /// The game in a replay to play back
     struct Game {
         let replay: Replay
+        let player: String
         let rows, cols: Int
         let minesLayout: [(Int, Int)]
         let usesQuestionMarks: Bool
@@ -83,7 +84,7 @@ struct Replay {
         else { throw NSError.invalidReplayError() }
 
         return Game(
-            replay: self, rows: rows, cols: cols, minesLayout: minesLayout,
+            replay: self, player: value(for: "Player") ?? "", rows: rows, cols: cols, minesLayout: minesLayout,
             usesQuestionMarks: value(for: "Marks")?.lowercased() == "on", events: events,
             times: start...max(end, start + 0.01))
     }

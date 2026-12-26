@@ -17,6 +17,7 @@ extension Defaults.Keys {
 
     enum General {
         static let playerName = Key<String>("playerName", default: "")
+        static let showPlayerName = Key<Bool>("showPlayerName", default: false)
         static let appearance = Key<Appearance>("appearance", default: .light)
         static let toolbarDifficulty = Key<Bool>("toolbarDifficulty", default: false)
         static let scale = Key<CGFloat>("scale", default: 1.5)

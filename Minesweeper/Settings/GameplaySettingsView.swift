@@ -47,13 +47,6 @@ struct GameplaySettingsView: View {
                     Text("Save replays")
                     Text("Keep a replay of every win that counts toward best times")
                 }
-
-                // TODO
-                Toggle(isOn: .constant(false)) {
-                    Text("Save game progress")
-                    Text("Resume an unfinished game where you left off")
-                }
-                .disabled(true)
             }
         }
         .formStyle(.grouped)

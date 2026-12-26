@@ -286,22 +286,71 @@
             <objects>
                 <viewController storyboardIdentifier="Main" id="XfG-lQ-9wD" customClass="ViewController" customModule="Minesweeper" customModuleProvider="target" sceneMemberID="viewController">
                     <view key="view" id="m2S-Jp-Qdl">
-                        <rect key="frame" x="0.0" y="0.0" width="304" height="390"/>
+                        <rect key="frame" x="0.0" y="0.0" width="304" height="412"/>
                         <autoresizingMask key="autoresizingMask"/>
                         <subviews>
-                            <containerView id="hgU-MH-CSB" customClass="SKView">
-                                <rect key="frame" x="0.0" y="0.0" width="304" height="352"/>
-                                <autoresizingMask key="autoresizingMask"/>
-                            </containerView>
+                            <stackView distribution="fill" orientation="vertical" alignment="leading" spacing="0.0" horizontalStackHuggingPriority="249.99998474121094" verticalStackHuggingPriority="249.99998474121094" detachesHiddenViews="YES" translatesAutoresizingMaskIntoConstraints="NO" id="nBr-St-cK1">
+                                <rect key="frame" x="0.0" y="0.0" width="304" height="374"/>
+                                <subviews>
+                                    <customView translatesAutoresizingMaskIntoConstraints="NO" id="bRd-Cn-tN1" userLabel="Board Container">
+                                        <rect key="frame" x="0.0" y="22" width="304" height="352"/>
+                                        <subviews>
+                                            <containerView id="hgU-MH-CSB" customClass="SKView">
+                                                <rect key="frame" x="0.0" y="0.0" width="304" height="352"/>
+                                                <autoresizingMask key="autoresizingMask"/>
+                                            </containerView>
+                                        </subviews>
+                                        <constraints>
+                                            <constraint firstAttribute="trailing" secondItem="hgU-MH-CSB" secondAttribute="trailing" id="9G7-I7-cXq"/>
+                                            <constraint firstItem="hgU-MH-CSB" firstAttribute="top" secondItem="bRd-Cn-tN1" secondAttribute="top" id="bRd-tp-001"/>
+                                        </constraints>
+                                    </customView>
+                                    <customView translatesAutoresizingMaskIntoConstraints="NO" id="nBr-Vw-bA1" userLabel="Info Bar">
+                                        <rect key="frame" x="0.0" y="0.0" width="304" height="22"/>
+                                        <subviews>
+                                            <textField identifier="playerName" focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" horizontalCompressionResistancePriority="250" translatesAutoresizingMaskIntoConstraints="NO" id="nBr-Tx-fD1">
+                                                <rect key="frame" x="14" y="5" width="276" height="13"/>
+                                                <textFieldCell key="cell" lineBreakMode="truncatingTail" alignment="left" title="Player Name" id="nBr-Tc-lL1">
+                                                    <font key="font" metaFont="label"/>
+                                                    <color key="textColor" name="secondaryLabelColor" catalog="System" colorSpace="catalog"/>
+                                                    <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog"/>
+                                                </textFieldCell>
+                                            </textField>
+                                        </subviews>
+                                        <constraints>
+                                            <constraint firstAttribute="height" constant="22" id="nBr-c1-hgt"/>
+                                            <constraint firstItem="nBr-Tx-fD1" firstAttribute="centerY" secondItem="nBr-Vw-bA1" secondAttribute="centerY" id="nBr-c5-cen"/>
+                                            <constraint firstItem="nBr-Tx-fD1" firstAttribute="leading" secondItem="nBr-Vw-bA1" secondAttribute="leading" constant="16" id="nBr-c6-led"/>
+                                            <constraint firstAttribute="trailing" secondItem="nBr-Tx-fD1" secondAttribute="trailing" constant="16" id="nBr-c7-trl"/>
+                                        </constraints>
+                                    </customView>
+                                </subviews>
+                                <constraints>
+                                    <constraint firstItem="bRd-Cn-tN1" firstAttribute="leading" secondItem="nBr-St-cK1" secondAttribute="leading" id="bRd-ld-003"/>
+                                    <constraint firstAttribute="trailing" secondItem="bRd-Cn-tN1" secondAttribute="trailing" id="bRd-tr-002"/>
+                                    <constraint firstAttribute="trailing" secondItem="nBr-Vw-bA1" secondAttribute="trailing" id="nBr-c8-trl"/>
+                                    <constraint firstItem="nBr-Vw-bA1" firstAttribute="leading" secondItem="nBr-St-cK1" secondAttribute="leading" id="nBr-d1-led"/>
+                                </constraints>
+                                <visibilityPriorities>
+                                    <integer value="1000"/>
+                                    <integer value="1000"/>
+                                </visibilityPriorities>
+                                <customSpacing>
+                                    <real value="3.4028234663852886e+38"/>
+                                    <real value="3.4028234663852886e+38"/>
+                                </customSpacing>
+                            </stackView>
                         </subviews>
                         <constraints>
-                            <constraint firstAttribute="trailing" secondItem="hgU-MH-CSB" secondAttribute="trailing" id="9G7-I7-cXq"/>
-                            <constraint firstItem="hgU-MH-CSB" firstAttribute="top" secondItem="m2S-Jp-Qdl" secondAttribute="top" constant="38" id="A6D-IZ-mkl"/>
-                            <constraint firstAttribute="bottom" secondItem="hgU-MH-CSB" secondAttribute="bottom" id="X4H-0v-QDm"/>
-                            <constraint firstItem="hgU-MH-CSB" firstAttribute="leading" secondItem="m2S-Jp-Qdl" secondAttribute="leading" id="ao1-pn-0Ar"/>
+                            <constraint firstItem="nBr-St-cK1" firstAttribute="top" secondItem="m2S-Jp-Qdl" secondAttribute="top" constant="38" id="A6D-IZ-mkl"/>
+                            <constraint firstAttribute="bottom" secondItem="nBr-St-cK1" secondAttribute="bottom" id="X4H-0v-QDm"/>
+                            <constraint firstItem="nBr-St-cK1" firstAttribute="leading" secondItem="m2S-Jp-Qdl" secondAttribute="leading" id="ao1-pn-0Ar"/>
+                            <constraint firstAttribute="trailing" secondItem="nBr-St-cK1" secondAttribute="trailing" id="nBr-c9-trl"/>
                         </constraints>
                     </view>
                     <connections>
+                        <outlet property="infoBar" destination="nBr-Vw-bA1" id="nBr-o1-bar"/>
+                        <outlet property="nameField" destination="nBr-Tx-fD1" id="nBr-o2-fld"/>
                         <outlet property="skView" destination="hgU-MH-CSB" id="cv1-rf-AsX"/>
                     </connections>
                 </viewController>

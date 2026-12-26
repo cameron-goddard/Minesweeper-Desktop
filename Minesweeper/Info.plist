@@ -22,6 +22,24 @@
 				<string>com.camerongoddard.Minesweeper.mbf</string>
 			</array>
 		</dict>
+		<dict>
+			<key>CFBundleTypeExtensions</key>
+			<array>
+				<string>rawvf</string>
+			</array>
+			<key>CFBundleTypeIconSystemGenerated</key>
+			<integer>1</integer>
+			<key>CFBundleTypeName</key>
+			<string>Minesweeper Replay File</string>
+			<key>CFBundleTypeRole</key>
+			<string>Viewer</string>
+			<key>LSHandlerRank</key>
+			<string>Owner</string>
+			<key>LSItemContentTypes</key>
+			<array>
+				<string>com.camerongoddard.Minesweeper.rawvf</string>
+			</array>
+		</dict>
 	</array>
 	<key>SUEnableInstallerLauncherService</key>
 	<string>YES</string>

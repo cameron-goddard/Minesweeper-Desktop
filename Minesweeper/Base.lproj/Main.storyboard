@@ -100,17 +100,36 @@
                                             </connections>
                                         </menuItem>
                                         <menuItem isSeparatorItem="YES" id="xY9-uv-FvY"/>
+                                        <menuItem title="Replays" id="Y4U-cL-YDf">
+                                            <modifierMask key="keyEquivalentModifierMask"/>
+                                            <menu key="submenu" title="Replays" id="ZnF-bi-57b">
+                                                <items>
+                                                    <menuItem title="Watch Replay" secondaryImage="play" catalog="system" id="rPl-Wt-4dd">
+                                                        <modifierMask key="keyEquivalentModifierMask"/>
+                                                        <connections>
+                                                            <action selector="watchReplay:" target="Voe-Tx-rLC" id="rPl-Wt-5ee"/>
+                                                        </connections>
+                                                    </menuItem>
+                                                    <menuItem title="Open Replay…" secondaryImage="arrow.up.forward" catalog="system" id="rPl-Op-6ff">
+                                                        <modifierMask key="keyEquivalentModifierMask"/>
+                                                        <connections>
+                                                            <action selector="openReplay:" target="Voe-Tx-rLC" id="rPl-Op-7gg"/>
+                                                        </connections>
+                                                    </menuItem>
+                                                    <menuItem title="Save Replay…" secondaryImage="square.and.arrow.down" catalog="system" id="rPl-Sv-2bb">
+                                                        <modifierMask key="keyEquivalentModifierMask"/>
+                                                        <connections>
+                                                            <action selector="saveReplay:" target="Voe-Tx-rLC" id="rPl-Sv-3cc"/>
+                                                        </connections>
+                                                    </menuItem>
+                                                </items>
+                                            </menu>
+                                        </menuItem>
+                                        <menuItem isSeparatorItem="YES" id="rPl-Sp-1aa"/>
                                         <menuItem title="Best Times…" secondaryImage="medal.fill" catalog="system" id="0fi-BC-OMd">
                                             <modifierMask key="keyEquivalentModifierMask"/>
                                             <connections>
                                                 <action selector="showBestTimes:" target="Voe-Tx-rLC" id="NMz-Tb-KhK"/>
-                                            </connections>
-                                        </menuItem>
-                                        <menuItem isSeparatorItem="YES" id="rPl-Sp-1aa"/>
-                                        <menuItem title="Save Replay…" secondaryImage="square.and.arrow.down" catalog="system" id="rPl-Sv-2bb">
-                                            <modifierMask key="keyEquivalentModifierMask"/>
-                                            <connections>
-                                                <action selector="saveReplay:" target="Voe-Tx-rLC" id="rPl-Sv-3cc"/>
                                             </connections>
                                         </menuItem>
                                     </items>
@@ -669,15 +688,6 @@ DQ
                                     <autoresizingMask key="autoresizingMask"/>
                                 </scroller>
                             </scrollView>
-                            <textField hidden="YES" focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="ubb-fO-l50">
-                                <rect key="frame" x="75" y="272" width="114" height="16"/>
-                                <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
-                                <textFieldCell key="cell" lineBreakMode="clipping" alignment="right" title="Username" id="M7g-L7-BpO">
-                                    <font key="font" metaFont="systemSemibold" size="13"/>
-                                    <color key="textColor" name="labelColor" catalog="System" colorSpace="catalog"/>
-                                    <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog"/>
-                                </textFieldCell>
-                            </textField>
                         </subviews>
                     </view>
                     <connections>
@@ -699,6 +709,7 @@ DQ
         <image name="cup.and.heat.waves" catalog="system" width="17" height="16"/>
         <image name="gear" catalog="system" width="17" height="17"/>
         <image name="medal.fill" catalog="system" width="16" height="17"/>
+        <image name="play" catalog="system" width="12" height="13"/>
         <image name="plus" catalog="system" width="14" height="13"/>
         <image name="square.and.arrow.down" catalog="system" width="15" height="17"/>
     </resources>

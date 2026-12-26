@@ -131,7 +131,7 @@ extension GameScene {
     // MARK: - Presses
 
     /// Draws a tile as pressed, along with its neighbors for a chord, and raises the ones that were before
-    private func press(_ tile: Tile?) {
+    func press(_ tile: Tile?) {
         if let pressedTile { board.adjacentRaiseAt(r: pressedTile.r, c: pressedTile.c) }
         pressedTile = tile
 
@@ -150,17 +150,22 @@ extension GameScene {
         press(tile)
     }
 
-    /// Ends a left click or chord
+    /// Records and ends a left click or chord
     private func release(_ action: Replay.Action, with event: NSEvent) {
+        record(action, with: event, isIgnored: pressedTile == nil)
+        release(on: tile(under: event), at: event.timestamp)
+    }
+
+    /// Ends a left click or chord
+    func release(on tile: Tile?, at time: TimeInterval) {
         let isChord = mousePress != .left
         let startedOnTile = pressedTile != nil
-        record(action, with: event, isIgnored: !startedOnTile)
         mousePress = mousePress == .chord(bothButtons: true) ? .chordReleased : .none
         press(nil)
         updateFace()
 
-        if startedOnTile, !gameState.isFinished, let tile = tile(under: event) {
-            revealTile(r: tile.r, c: tile.c, isChord: isChord, at: event.timestamp)
+        if startedOnTile, !gameState.isFinished, let tile {
+            revealTile(r: tile.r, c: tile.c, isChord: isChord, at: time)
         }
     }
 

@@ -16,6 +16,14 @@ extension NSError {
         )
     }
 
+    static func invalidReplayError() -> NSError {
+        return NSError(
+            domain: "Invalid Replay File",
+            code: 0,
+            userInfo: [NSLocalizedDescriptionKey: "The selected file is not a valid Minesweeper replay."]
+        )
+    }
+
     static func duplicateThemeError(named name: String) -> NSError {
         return NSError(
             domain: "Duplicate Theme",

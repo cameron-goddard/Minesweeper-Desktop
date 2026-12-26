@@ -5,6 +5,7 @@
 //  Created by Cameron Goddard on 12/26/26.
 //
 
+import CoreTransferable
 import Defaults
 import SpriteKit
 
@@ -32,6 +33,61 @@ struct Replay {
         case commandClickDown = "sc"
     }
 
+    /// The game in a replay to play back
+    struct Game {
+        let replay: Replay
+        let rows, cols: Int
+        let minesLayout: [(Int, Int)]
+        let usesQuestionMarks: Bool
+        let events: [Event]
+        /// When the first and last events happened
+        let times: ClosedRange<TimeInterval>
+    }
+
+    /// Parses the board and mouse events
+    @MainActor func read() throws -> Game {
+        let lines = content.split(whereSeparator: \.isNewline).map { $0.trimmingCharacters(in: .whitespaces) }
+        let header = lines.prefix { $0 != "Board:" }
+        let board = lines.dropFirst(header.count + 1).prefix { $0.allSatisfy { "0*".contains($0) } }
+
+        func value(for name: String) -> String? {
+            header.first { $0.hasPrefix(name + ":") }?.dropFirst(name.count + 1)
+                .trimmingCharacters(in: .whitespaces)
+        }
+        // Tiles are 16 pixels wide unless the file says otherwise
+        let tileSize = value(for: "SquareSize").flatMap(Double.init) ?? 16
+        guard tileSize >= 1 else { throw NSError.invalidReplayError() }
+
+        // Turn lines into Events. Skip lines that aren't mouse events
+        let events = lines.dropFirst(header.count + 1 + board.count).compactMap { line -> Event? in
+            let fields = line.split { " ()\t".contains($0) }
+            guard fields.count >= 4,
+                let time = Double(fields[0]), (-1e6...1e6).contains(time),
+                let action = Action(rawValue: String(fields[1])),
+                let x = Int32(fields[fields.count - 2]), let y = Int32(fields[fields.count - 1])
+            else { return nil }
+            return Event(
+                action: action, x: Int(floor(Double(x) * 16 / tileSize)),
+                y: Int(floor(Double(y) * 16 / tileSize)), time: time)
+        }
+
+        let rows = board.count
+        let cols = board.first?.count ?? 0
+        let minesLayout = zip(0..., board).flatMap { r, line in
+            zip(0..., line).filter { $1 == "*" }.map { c, _ in (r, c) }
+        }
+
+        guard Board.sizes.contains(rows), Board.sizes.contains(cols),
+            board.allSatisfy({ $0.count == cols }), minesLayout.count < rows * cols,
+            let start = events.map(\.time).min(), let end = events.map(\.time).max()
+        else { throw NSError.invalidReplayError() }
+
+        return Game(
+            replay: self, rows: rows, cols: cols, minesLayout: minesLayout,
+            usesQuestionMarks: value(for: "Marks")?.lowercased() == "on", events: events,
+            times: start...max(end, start + 0.01))
+    }
+
     /// Saves to the replays folder
     func save() throws {
         try FileManager.default.createDirectory(at: Self.folder, withIntermediateDirectories: true)
@@ -43,6 +99,18 @@ struct Replay {
             number += 1
         }
         try content.write(to: url, atomically: true, encoding: .utf8)
+    }
+}
+
+extension Replay: Transferable {
+
+    /// Shares a temporary file, because AirDrop doesn't accept the contents alone
+    static var transferRepresentation: some TransferRepresentation {
+        ProxyRepresentation { replay in
+            let url = URL.temporaryDirectory.appending(path: replay.fileName)
+            try replay.content.write(to: url, atomically: true, encoding: .utf8)
+            return url
+        }
     }
 }
 
@@ -61,12 +129,12 @@ extension GameScene {
         if isIgnored {
             x = -16
         } else if action != .move, let tile = tile(under: event) {
-            // SpriteKit can pick either tile for a click on the line between them, so stay inside the one it picked
+            // Handle clicks on the line between two tiles
             x = min(max(x, tile.c * 16), tile.c * 16 + 15)
             y = min(max(y, tile.r * 16), tile.r * 16 + 15)
         }
 
-        // Other programs round toward zero, which would put the 15 pixels before the board on it
+        // Other Minesweeper apps round -1 to -15 up to 0, which is on the board
         if x < 0 { x = min(x, -16) }
         if y < 0 { y = min(y, -16) }
 

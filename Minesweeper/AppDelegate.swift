@@ -106,7 +106,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         Defaults[.Game.customDifficulty][1] = (notification.object as! [Int])[1]
         Defaults[.Game.customDifficulty][2] = (notification.object as! [Int])[2]
 
-        window.contentViewController = controller
+        window.windowController?.contentViewController = controller
     }
 
     @IBAction func saveBoard(_ sender: NSMenuItem) {
@@ -135,7 +135,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             })
     }
 
-    @IBAction func saveReplay(_ sender: NSMenuItem) {
+    @IBAction func saveReplay(_ sender: Any?) {
         guard let window = gameWindow, let replay = gameScene?.replay else { return }
 
         let savePanel = NSSavePanel()
@@ -150,6 +150,41 @@ class AppDelegate: NSObject, NSApplicationDelegate {
                 NSAlert(error: error).runModal()
             }
         }
+    }
+
+    @IBAction func watchReplay(_ sender: NSMenuItem) {
+        if let replay = gameScene?.replay { watch(replay) }
+    }
+
+    @IBAction func openReplay(_ sender: NSMenuItem) {
+        guard let window = gameWindow else { return }
+
+        let openPanel = NSOpenPanel()
+        openPanel.allowedContentTypes = [.rawvf]
+        openPanel.directoryURL = Replay.folder
+
+        openPanel.beginSheetModal(for: window) { response in
+            if response == .OK, let url = openPanel.url { self.openFromURL(url) }
+        }
+    }
+
+    private func watch(_ replay: Replay) {
+        do {
+            let controller =
+                NSStoryboard.main.instantiateController(withIdentifier: "Main") as! ViewController
+            controller.replayGame = try replay.read()
+            gameWindow?.windowController?.contentViewController = controller
+        } catch {
+            let alert = NSAlert()
+            alert.messageText = "Invalid Replay File"
+            alert.informativeText = error.localizedDescription
+            alert.runModal()
+        }
+    }
+
+    @objc func closeReplay(_ sender: Any?) {
+        gameWindow?.windowController?.contentViewController =
+            NSStoryboard.main.instantiateController(withIdentifier: "Main") as! ViewController
     }
 
     @IBAction func openBoard(_ sender: NSMenuItem) {
@@ -172,6 +207,14 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     private func openFromURL(_ url: URL) {
+        // Handle replay files
+        if url.pathExtension.lowercased() == "rawvf" {
+            let content = (try? String(contentsOf: url, encoding: .utf8)) ?? ""
+            watch(Replay(fileName: url.lastPathComponent, content: content))
+            return
+        }
+
+        // Handle board files
         guard let window = gameWindow,
             let oldController = window.contentViewController as? ViewController,
             let oldScene = oldController.getScene()
@@ -189,7 +232,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             controller.difficulty = "Loaded Custom"
             controller.minesLayout = minesLayout
 
-            window.contentViewController = controller
+            window.windowController?.contentViewController = controller
         } catch {
             let alert = NSAlert()
             alert.messageText = "Invalid Board File"
@@ -260,7 +303,9 @@ extension AppDelegate: NSMenuItemValidation {
                 return false
             }
         }
-        if menuItem.action == #selector(saveReplay(_:)) { return gameScene?.replay != nil }
+        if [#selector(watchReplay(_:)), #selector(saveReplay(_:))].contains(menuItem.action) {
+            return gameScene?.replay != nil
+        }
         return true
     }
 }

@@ -39,7 +39,6 @@
 		3BE787E4CA71A6DFEC737420 /* GameplaySettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BEC8CB35FA162540510C93E /* GameplaySettingsView.swift */; };
 		3BE86C288487626F8D096340 /* GeneralSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BE240216A766DFBD3ECDB51 /* GeneralSettingsView.swift */; };
 		3BEB97973CACC615BDA6DEDD /* GameScene+Keyboard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BEC3A915DC0B759FC6F9BF3 /* GameScene+Keyboard.swift */; };
-		ACB8000000000000000000B2 /* GameScene+Replay.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACB8000000000000000000B1 /* GameScene+Replay.swift */; };
 		3BEBF06A7A699442FF52FDE2 /* ThemesSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BE9F0B8039E5264EF2285ED /* ThemesSettingsView.swift */; };
 		3BEC95965BE8A940E59FD075 /* KeyBindingsSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BE579E8F69C35927B8AE1A3 /* KeyBindingsSettingsView.swift */; };
 		3BECE35BC7397DABC75E45B3 /* ThemeSwatch.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BE0FE13171A6BC1141A7F04 /* ThemeSwatch.swift */; };
@@ -56,6 +55,9 @@
 		ACB5000000000000000000A2 /* GameSceneMouseTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACB5000000000000000000A1 /* GameSceneMouseTests.swift */; };
 		ACB6000000000000000000A2 /* BestTimesTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACB6000000000000000000A1 /* BestTimesTests.swift */; };
 		ACB7000000000000000000A2 /* NoGuessBoard.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACB7000000000000000000A1 /* NoGuessBoard.swift */; };
+		ACB8000000000000000000B2 /* GameScene+Replay.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACB8000000000000000000B1 /* GameScene+Replay.swift */; };
+		ACB8000000000000000000C2 /* ReplayScene.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACB8000000000000000000C1 /* ReplayScene.swift */; };
+		ACB8000000000000000000D2 /* ReplayControlsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACB8000000000000000000D1 /* ReplayControlsView.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -111,7 +113,6 @@
 		3BE9F0B8039E5264EF2285ED /* ThemesSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThemesSettingsView.swift; sourceTree = "<group>"; };
 		3BEB2D1A1224A12753B24FE9 /* KeyShortcut.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyShortcut.swift; sourceTree = "<group>"; };
 		3BEC3A915DC0B759FC6F9BF3 /* GameScene+Keyboard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "GameScene+Keyboard.swift"; sourceTree = "<group>"; };
-		ACB8000000000000000000B1 /* GameScene+Replay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "GameScene+Replay.swift"; sourceTree = "<group>"; };
 		3BEC8CB35FA162540510C93E /* GameplaySettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameplaySettingsView.swift; sourceTree = "<group>"; };
 		3BECB1F19F7423B0F931F962 /* AppearancePicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppearancePicker.swift; sourceTree = "<group>"; };
 		3BF1A7632856F7CB00566000 /* GameScene+Mouse.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "GameScene+Mouse.swift"; sourceTree = "<group>"; };
@@ -127,6 +128,9 @@
 		ACB5000000000000000000A1 /* GameSceneMouseTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameSceneMouseTests.swift; sourceTree = "<group>"; };
 		ACB6000000000000000000A1 /* BestTimesTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BestTimesTests.swift; sourceTree = "<group>"; };
 		ACB7000000000000000000A1 /* NoGuessBoard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NoGuessBoard.swift; sourceTree = "<group>"; };
+		ACB8000000000000000000B1 /* GameScene+Replay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "GameScene+Replay.swift"; sourceTree = "<group>"; };
+		ACB8000000000000000000C1 /* ReplayScene.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReplayScene.swift; sourceTree = "<group>"; };
+		ACB8000000000000000000D1 /* ReplayControlsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReplayControlsView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -151,14 +155,6 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
-		3B1BDB04286BBDD000A36569 /* Stats */ = {
-			isa = PBXGroup;
-			children = (
-				3B9DF117289DBF0C007CADA6 /* StatsViewController.swift */,
-			);
-			path = Stats;
-			sourceTree = "<group>";
-		};
 		3B5AB52F27F96F710059BB0A = {
 			isa = PBXGroup;
 			children = (
@@ -187,9 +183,11 @@
 				3BF1A7CD2866AAD600566000 /* WindowController.swift */,
 				3B5AB54327F96F710059BB0A /* ViewController.swift */,
 				3B402A122E15B1D600EB9ACE /* CustomGameView.swift */,
+				ACB8000000000000000000D1 /* ReplayControlsView.swift */,
 				3B4E3F102E221293006CD97C /* BestTimesViewController.swift */,
+				3B9DF117289DBF0C007CADA6 /* StatsViewController.swift */,
 				3B5B08242E0A352D0067FAE5 /* Game */,
-				3B1BDB04286BBDD000A36569 /* Stats */,
+				3BE0CC1930E0296300889D2E /* Board */,
 				3BF1A78B285ED79900566000 /* Settings */,
 				3B5B082B2E0B21E00067FAE5 /* Themes */,
 				3B5B08292E0B1F060067FAE5 /* Defaults.swift */,
@@ -211,12 +209,7 @@
 				3BF1A7632856F7CB00566000 /* GameScene+Mouse.swift */,
 				3BEC3A915DC0B759FC6F9BF3 /* GameScene+Keyboard.swift */,
 				ACB8000000000000000000B1 /* GameScene+Replay.swift */,
-				3B5AB55227F970D30059BB0A /* Board.swift */,
-				ACB7000000000000000000A1 /* NoGuessBoard.swift */,
-				3B5B1CB02E0729A600A84348 /* Borders.swift */,
-				3B5B08252E0A362F0067FAE5 /* MainButton.swift */,
-				3B5AB55427F974AE0059BB0A /* Tile.swift */,
-				3B9DF114289DBBE1007CADA6 /* Number Displays */,
+				ACB8000000000000000000C1 /* ReplayScene.swift */,
 			);
 			path = Game;
 			sourceTree = "<group>";
@@ -239,6 +232,19 @@
 				3B88CEA32800EEA8008C84E2 /* GameTimer.swift */,
 			);
 			path = "Number Displays";
+			sourceTree = "<group>";
+		};
+		3BE0CC1930E0296300889D2E /* Board */ = {
+			isa = PBXGroup;
+			children = (
+				3B5AB55227F970D30059BB0A /* Board.swift */,
+				ACB7000000000000000000A1 /* NoGuessBoard.swift */,
+				3B5B1CB02E0729A600A84348 /* Borders.swift */,
+				3B5B08252E0A362F0067FAE5 /* MainButton.swift */,
+				3B5AB55427F974AE0059BB0A /* Tile.swift */,
+				3B9DF114289DBBE1007CADA6 /* Number Displays */,
+			);
+			path = Board;
 			sourceTree = "<group>";
 		};
 		3BF1A78B285ED79900566000 /* Settings */ = {
@@ -424,6 +430,7 @@
 				3BF1A7642856F7CB00566000 /* GameScene+Mouse.swift in Sources */,
 				3BEB97973CACC615BDA6DEDD /* GameScene+Keyboard.swift in Sources */,
 				ACB8000000000000000000B2 /* GameScene+Replay.swift in Sources */,
+				ACB8000000000000000000C2 /* ReplayScene.swift in Sources */,
 				3B5AB55527F974AE0059BB0A /* Tile.swift in Sources */,
 				3B9DF118289DBF0C007CADA6 /* StatsViewController.swift in Sources */,
 				3B5B082D2E0B40EE0067FAE5 /* Notifications.swift in Sources */,
@@ -437,6 +444,7 @@
 				3BEC95965BE8A940E59FD075 /* KeyBindingsSettingsView.swift in Sources */,
 				3B5AB55327F970D30059BB0A /* Board.swift in Sources */,
 				3B402A132E15B1D600EB9ACE /* CustomGameView.swift in Sources */,
+				ACB8000000000000000000D2 /* ReplayControlsView.swift in Sources */,
 				3B4E3F0F2E218FB7006CD97C /* Errors.swift in Sources */,
 				3B5B08282E0B18010067FAE5 /* ThemeManager.swift in Sources */,
 				3B5AB53C27F96F710059BB0A /* AppDelegate.swift in Sources */,

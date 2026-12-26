@@ -58,11 +58,13 @@ class GameScene: SKScene {
     var mousePress: MousePress = .none
 
     /// The replay of this game, once it's finished
-    private(set) var replay: Replay?
+    var replay: Replay?
     
     /// The clicks and pointer movements in this game
     var replayEvents: [Replay.Event] = []
     var usedKeyboard = false
+
+    var usesQuestionMarks: Bool { Defaults[.Gameplay.questions] }
 
     /// The tile drawn as pressed, or nil if nothing is pressed or the press started off the board
     var pressedTile: Tile?
@@ -170,9 +172,7 @@ class GameScene: SKScene {
     ///   - time: When the action that ended the game happened
     func finishGame(won: Bool, at time: TimeInterval) {
         gameTimer.stop(at: time)
-        NotificationCenter.default.post(
-            name: .revealStats, object: nil,
-            userInfo: ["Solved3BV": board.calculate3BV(solvedOnly: true), "Total3BV": board.calculate3BV()])
+        revealStats()
         selection = .none
 
         if won {
@@ -193,13 +193,20 @@ class GameScene: SKScene {
         replay = makeReplay()
         
         // Automatically save the replay if appropriate
-        if won, bestTimeEligible, difficulty != "Custom", Defaults[.Gameplay.saveReplays] {
+        if won, bestTimeEligible, !difficulty.hasSuffix("Custom"), Defaults[.Gameplay.saveReplays] {
             do {
                 try replay?.save()
             } catch {
                 NSAlert(error: error).runModal()
             }
         }
+    }
+
+    /// Shows the stats that a normal game hides until it's finished
+    func revealStats() {
+        NotificationCenter.default.post(
+            name: .revealStats, object: nil,
+            userInfo: ["Solved3BV": board.calculate3BV(solvedOnly: true), "Total3BV": board.calculate3BV()])
     }
 
     /// Reveals a tile unless it's flagged, or chords on it. Starts the game if it hasn't started, and ends it if this
@@ -254,7 +261,7 @@ class GameScene: SKScene {
             board.setAt(r: r, c: c, state: .Flagged)
             mineCounter.decrement()
         case .Flagged:
-            board.setAt(r: r, c: c, state: Defaults[.Gameplay.questions] ? .Question : .Covered)
+            board.setAt(r: r, c: c, state: usesQuestionMarks ? .Question : .Covered)
             mineCounter.increment()
         case .Question:
             board.setAt(r: r, c: c, state: .Covered)

@@ -17,6 +17,7 @@ class ViewController: NSViewController {
     let scale = Defaults[.General.scale]
 
     var minesLayout: [(Int, Int)]?
+    var replayGame: Replay.Game?
     var rows, cols, mines: Int!
 
     var difficulties = [
@@ -37,7 +38,10 @@ class ViewController: NSViewController {
         if let view = self.skView {
             ThemeManager.shared.setCurrent(with: Defaults[.Themes.theme])
 
-            if difficulty == "Custom" || difficulty == "Loaded Custom" {
+            if let replayGame {
+                difficulty = "Replay"
+                (rows, cols, mines) = (replayGame.rows, replayGame.cols, replayGame.minesLayout.count)
+            } else if difficulty == "Custom" || difficulty == "Loaded Custom" {
                 rows = Defaults[.Game.customDifficulty][0]
                 cols = Defaults[.Game.customDifficulty][1]
                 mines = Defaults[.Game.customDifficulty][2]
@@ -51,9 +55,12 @@ class ViewController: NSViewController {
             view.setFrameSize(
                 NSSize(width: scale * CGFloat(24 + cols * 16), height: scale * CGFloat(67 + rows * 16)))
 
-            let scene = GameScene(
-                size: self.skView.frame.size, scale: scale, rows: rows, cols: cols, mines: mines,
-                minesLayout: minesLayout, difficulty: difficulty)
+            let size = skView.frame.size
+            let scene =
+                replayGame.map { ReplayScene(size: size, scale: scale, game: $0) }
+                ?? GameScene(
+                    size: size, scale: scale, rows: rows, cols: cols, mines: mines,
+                    minesLayout: minesLayout, difficulty: difficulty)
             view.presentScene(scene)
 
             // view.showsFPS = true
@@ -70,7 +77,7 @@ class ViewController: NSViewController {
         }
     }
 
-    // SKView passes the left and right buttons on to its scene, but not middle
+    // SKView passes the left and right buttons onto its scene, but not middle
     override func otherMouseDown(with event: NSEvent) { getScene()?.otherMouseDown(with: event) }
     override func otherMouseDragged(with event: NSEvent) { getScene()?.otherMouseDragged(with: event) }
     override func otherMouseUp(with event: NSEvent) { getScene()?.otherMouseUp(with: event) }

@@ -7,6 +7,7 @@
 
 import Cocoa
 import Defaults
+import SwiftUI
 
 class WindowController: NSWindowController {
 
@@ -24,6 +25,9 @@ class WindowController: NSWindowController {
         panel.becomesKeyOnlyIfNeeded = true
         return controller
     }()
+
+    /// The controls for the replay being watched, if any
+    private var replayPanel: NSPanel?
 
     private var appearanceObservation: NSKeyValueObservation?
 
@@ -47,6 +51,7 @@ class WindowController: NSWindowController {
                     NotificationCenter.default.post(name: .resetStats, object: nil)
                 }
             }
+            updateReplayPanel()
         }
     }
 
@@ -107,6 +112,37 @@ class WindowController: NSWindowController {
             let y = self.window!.frame.origin.y + self.window!.frame.height
             statsWC.window!.setFrameTopLeftPoint(.init(x: x, y: y))
         }
+    }
+
+    /// Shows the controls under the window while watching a replay
+    private func updateReplayPanel() {
+        replayPanel?.close()
+        replayPanel = nil
+        guard let scene = viewController.getScene() as? ReplayScene, let window else { return }
+
+        let controls = NSHostingController(rootView: ReplayControlsView(scene: scene))
+        controls.safeAreaRegions = []
+        let panel = NSPanel(contentViewController: controls)
+        // The title bar is invisible, but the panel can still be dragged by it
+        panel.styleMask = [.titled, .utilityWindow, .fullSizeContentView]
+        panel.title = scene.game.replay.fileName
+        panel.titleVisibility = .hidden
+        panel.titlebarAppearsTransparent = true
+        panel.isFloatingPanel = true
+        panel.hidesOnDeactivate = false
+        panel.becomesKeyOnlyIfNeeded = true
+        panel.isReleasedWhenClosed = false
+
+        // Both windows get their sizes from their contents, so lay those out first
+        window.layoutIfNeeded()
+        panel.setContentSize(panel.contentView!.fittingSize)
+        let lowestTop = (window.screen?.visibleFrame.minY ?? 0) + panel.frame.height
+        panel.setFrameTopLeftPoint(
+            NSPoint(x: window.frame.minX, y: max(window.frame.minY - 10, lowestTop)))
+
+        panel.orderFront(self)
+        replayPanel = panel
+        scene.togglePlaying()
     }
 
     @objc func setTheme(sender: NSMenuItem) {

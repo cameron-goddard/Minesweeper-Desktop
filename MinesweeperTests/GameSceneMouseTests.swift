@@ -238,6 +238,29 @@ extension Trait where Self == ConditionTrait {
                 12.345 lr 1 1 (7 7)
 
                 """))
+
+        // Watching it ends the same way, and going back undoes that
+        let playback = ReplayScene(size: scene.size, scale: 1, game: try replay.read())
+        playback.seek(to: 12.345)
+        #expect(playback.gameState == .Lost)
+        #expect(playback.gameTimer.elapsedTime == 12.345)
+        let stats = openStats()
+        playback.gameTimer.delegate = stats
+        playback.seek(to: 5)
+        #expect(stats.revealStats)
+        #expect(stats.total3BV == 2)
+        #expect(playback.gameState == .InProgress)
+        #expect(playback.board.revealedTiles == 1)
+        #expect(playback.board.tileAt(r: 0, c: 1)?.state == .Flagged)
+
+        // The clicks ended at -1.5, 0, 1 and 12.345
+        playback.skip(forward: false)
+        playback.skip(forward: false)
+        #expect(playback.time == 0)
+        playback.skip(forward: true)
+        #expect(playback.time == 1)
+        playback.skip(forward: true)
+        #expect(playback.time == 12.345)
     }
 
     @Test(arguments: [(0.29, "0.29"), (9.996, "9.99")])

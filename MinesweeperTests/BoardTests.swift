@@ -190,4 +190,37 @@ import Testing
         for r in 0..<2 { #expect(!board.revealAt(r: r, c: 2, isChord: false)) }
         #expect(board.calculate3BV(solvedOnly: true) == 1)
     }
+
+    // MARK: - Replay files
+
+    /// Some programs leave out the column and row, use other tile sizes, or say what each click did
+    @Test func replaysFromOtherProgramsCanBeRead() throws {
+        let content = """
+            Marks: on
+            SquareSize: 21
+
+            Board:
+            000
+            0*0
+            0.000 start
+            0.000 lc (22 5)
+            0.50 lr 2 1 (41 5)
+            number1 2 1
+            """
+        let game = try Replay(fileName: "", content: content).read()
+        #expect(game.rows == 2)
+        #expect(game.cols == 3)
+        #expect(game.minesLayout.map { [$0, $1] } == [[1, 1]])
+        #expect(game.events.map { $0.x / 16 } == [1, 1])
+        #expect(game.times == 0...0.5)
+        #expect(game.usesQuestionMarks == true)
+    }
+
+    @Test(arguments: [
+        "", "Board:\n0*\n", "Board:\n**\n0 lc (0 0)", "Board:\n0*\n0\n0 lc (0 0)",
+        "SquareSize: 0\nBoard:\n0*\n0 lc (0 0)", "Board:\n0*\nnan lc (0 0)",
+    ])
+    func replaysThatCannotBePlayedAreRejected(content: String) {
+        #expect(throws: NSError.self) { try Replay(fileName: "", content: content).read() }
+    }
 }

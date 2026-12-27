@@ -64,6 +64,14 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         #else
             checkForUpdatesItem.target = updaterController
             checkForUpdatesItem.action = #selector(SPUStandardUpdaterController.checkForUpdates(_:))
+
+            if #available(macOS 26.0, *) {
+                checkForUpdatesItem.image = NSImage(
+                    systemSymbolName: "arrow.trianglehead.2.clockwise.rotate.90",
+                    accessibilityDescription: nil)
+                buyMeACoffeeItem.image = NSImage(
+                    systemSymbolName: "cup.and.heat.waves", accessibilityDescription: nil)
+            }
         #endif
 
         NotificationCenter.default.addObserver(

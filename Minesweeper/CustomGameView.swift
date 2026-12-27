@@ -9,30 +9,33 @@ import SwiftUI
 
 struct CustomGameView: View {
 
-    var onDismiss: (@Sendable @MainActor () -> Void)?
+    let onGenerate: (_ rows: Int, _ cols: Int, _ mines: Int) -> Void
+    let onDismiss: () -> Void
 
-    @State private var rows: String = ""
-    @State private var columns: String = ""
-    @State private var mines: Double = 0
+    @State private var rows = ""
+    @State private var columns = ""
+    @State private var mines = 0.0
 
-    @State private var rowsError: Bool = false
-    @State private var colsError: Bool = false
+    @State private var rowsError = false
+    @State private var colsError = false
 
-    /// The number of tiles on the board, or nil if its size isn't valid
-    var tileCount: Int? {
-        guard let r = Int(rows), let c = Int(columns), Board.sizes.contains(r), Board.sizes.contains(c) else {
-            return nil
-        }
-        return r * c
+    /// The size of the board, or nil if it isn't valid
+    private var boardSize: (rows: Int, cols: Int)? {
+        guard let rows = Int(rows), let cols = Int(columns), Board.sizes.contains(rows),
+            Board.sizes.contains(cols)
+        else { return nil }
+        return (rows, cols)
     }
 
+    private var tileCount: Int? { boardSize.map { $0.rows * $0.cols } }
+
     /// Leaves at least one tile without a mine
-    var maxMines: Int { (tileCount ?? 1) - 1 }
+    private var maxMines: Int { (tileCount ?? 1) - 1 }
 
     /// The slider keeps its old value when the board gets smaller
-    var mineCount: Int { min(Int(mines), maxMines) }
+    private var mineCount: Int { min(Int(mines), maxMines) }
 
-    var difficultyLabel: String {
+    private var difficultyLabel: String {
         guard let tileCount else { return "Unknown" }
 
         let ratio = Double(tileCount) / Double(mineCount)
@@ -92,26 +95,19 @@ struct CustomGameView: View {
 
             HStack {
                 Button("Random") {
-                    rows = String(Int.random(in: 2..<40))
-                    columns = String(Int.random(in: 2..<40))
-                    mines = Double(Int.random(in: 1...maxMines))
+                    let (newRows, newCols) = (Int.random(in: 2..<40), Int.random(in: 2..<40))
+                    rows = String(newRows)
+                    columns = String(newCols)
+                    mines = Double(Int.random(in: 1..<newRows * newCols))
                 }
                 .accessibilityIdentifier("customGame.random")
                 Spacer()
-                Button("Cancel") {
-                    self.onDismiss?()
-                }
-                .accessibilityIdentifier("customGame.cancel")
+                Button("Cancel", action: onDismiss)
+                    .accessibilityIdentifier("customGame.cancel")
                 Button("Generate") {
-                    guard tileCount != nil else { return }
-
-                    NotificationCenter.default.post(
-                        name: .newCustomGame,
-                        object: [
-                            Int(rows), Int(columns), mineCount,
-                        ], userInfo: nil)
-
-                    self.onDismiss?()
+                    guard let boardSize else { return }
+                    onGenerate(boardSize.rows, boardSize.cols, mineCount)
+                    onDismiss()
                 }
                 .keyboardShortcut(.defaultAction)
                 .accessibilityIdentifier("customGame.generate")

@@ -5,224 +5,23 @@
 //  Created by Cameron Goddard on 6/21/25.
 //
 
-import Foundation
 import SpriteKit
 
-class Borders: SKNode {
+final class Borders: SKNode {
 
-    var sceneSize: CGSize
-    var scale: CGFloat
+    typealias Texture = KeyPath<Theme.Borders, SKTexture>
 
-    var topBorder,
-        topLeftCorner,
-        topRightCorner,
-        leftBorder,
-        rightBorder,
-        bottomBorder,
-        middleBorder,
-        middleLeftCorner,
-        middleRightCorner,
-        topLeftBorder,
-        topRightBorder,
-        bottomLeftCorner,
-        bottomRightCorner: SKSpriteNode!
-
-    var background: SKSpriteNode!
-    var filler: SKSpriteNode!
+    private var nodes: [(node: SKSpriteNode, texture: Texture)] = []
 
     init(sceneSize: CGSize, scale: CGFloat) {
-        self.sceneSize = sceneSize
-        self.scale = scale
         super.init()
-
-        addNodes()
-    }
-
-    private func addNodes() {
-        let minX = -sceneSize.width / 2
-        let maxX = sceneSize.width / 2
-        let minY = -sceneSize.height / 2
-        let maxY = sceneSize.height / 2
-
-        background = makeNode(
-            texture: ThemeManager.shared.current.borders.filler,
-            position: CGPoint(x: minX, y: maxY),
-            xScale: sceneSize.width,
-            yScale: 66 * scale
-        )
-
-        topLeftCorner = makeNode(
-            texture: ThemeManager.shared.current.borders.cornerTopLeft,
-            position: CGPoint(x: minX, y: maxY),
-            zPosition: 2
-        )
-
-        topRightCorner = makeNode(
-            texture: ThemeManager.shared.current.borders.cornerTopRight,
-            position: CGPoint(
-                x: maxX - ThemeManager.shared.current.borders.cornerTopRight.size().width * scale,
-                y: maxY
-            ),
-            zPosition: 2
-        )
-
-        topBorder = makeNode(
-            texture: ThemeManager.shared.current.borders.borderTop,
-            position: CGPoint(x: minX, y: maxY),
-            xScale: sceneSize.width
-        )
-
-        middleBorder = makeNode(
-            texture: ThemeManager.shared.current.borders.borderMiddle,
-            position: CGPoint(
-                x: minX,
-                y: topBorder.frame.minY - scale * 33
-            ),
-            xScale: sceneSize.width,
-            zPosition: 2
-        )
-
-        bottomBorder = makeNode(
-            texture: ThemeManager.shared.current.borders.borderBottom,
-            position: CGPoint(
-                x: minX,
-                y: minY + ThemeManager.shared.current.borders.borderBottom.size().height * scale
-            ),
-            xScale: sceneSize.width
-        )
-
-        middleLeftCorner = makeNode(
-            texture: ThemeManager.shared.current.borders.cornerMiddleLeft,
-            position: CGPoint(x: minX, y: middleBorder.position.y),
-            zPosition: 3
-        )
-
-        middleRightCorner = makeNode(
-            texture: ThemeManager.shared.current.borders.cornerMiddleRight,
-            position: CGPoint(
-                x: maxX - ThemeManager.shared.current.borders.cornerMiddleRight.size().width * scale,
-                y: middleBorder.position.y
-            ),
-            zPosition: 3
-        )
-
-        topLeftBorder = makeNode(
-            texture: ThemeManager.shared.current.borders.borderTopLeft,
-            position: CGPoint(x: minX, y: maxY),
-            yScale: maxY - middleLeftCorner.position.y
-        )
-
-        topRightBorder = makeNode(
-            texture: ThemeManager.shared.current.borders.borderTopRight,
-            position: CGPoint(
-                x: maxX - ThemeManager.shared.current.borders.borderTopRight.size().width * scale,
-                y: maxY
-            ),
-            yScale: maxY - middleRightCorner.position.y
-        )
-
-        leftBorder = makeNode(
-            texture: ThemeManager.shared.current.borders.borderLeft,
-            position: CGPoint(x: minX, y: maxY - topLeftBorder.size.height),
-            yScale: middleLeftCorner.position.y - minY
-        )
-
-        rightBorder = makeNode(
-            texture: ThemeManager.shared.current.borders.borderRight,
-            position: CGPoint(
-                x: maxX - ThemeManager.shared.current.borders.borderRight.size().width * scale,
-                y: maxY - topRightBorder.size.height
-            ),
-            yScale: middleRightCorner.position.y - minY
-        )
-
-        bottomLeftCorner = makeNode(
-            texture: ThemeManager.shared.current.borders.cornerBottomLeft,
-            position: CGPoint(x: minX, y: bottomBorder.position.y)
-        )
-
-        bottomRightCorner = makeNode(
-            texture: ThemeManager.shared.current.borders.cornerBottomRight,
-            position: CGPoint(
-                x: maxX - ThemeManager.shared.current.borders.cornerBottomRight.size().width * scale,
-                y: bottomBorder.position.y
-            )
-        )
-
-        filler = makeNode(
-            texture: ThemeManager.shared.current.borders.filler,
-            position: CGPoint(
-                x: middleRightCorner.position.x - scale,
-                y: middleBorder.position.y - middleBorder.size.height + scale
-            ),
-            zPosition: 4
-        )
-
-        self.addChild(background)
-        self.addChild(topLeftCorner)
-        self.addChild(topRightCorner)
-        self.addChild(topBorder)
-        self.addChild(middleBorder)
-        self.addChild(bottomBorder)
-        self.addChild(middleLeftCorner)
-        self.addChild(middleRightCorner)
-        self.addChild(topLeftBorder)
-        self.addChild(topRightBorder)
-        self.addChild(leftBorder)
-        self.addChild(rightBorder)
-        self.addChild(bottomLeftCorner)
-        self.addChild(bottomRightCorner)
-        self.addChild(filler)
-    }
-
-    /// Factory method for creating nodes for the game border
-    /// - Parameters:
-    ///   - texture: The current theme's texture for this node
-    ///   - position: A specified 2D position for this node
-    ///   - xScale: The node's optional x scaling
-    ///   - yScale: The node's optional y scaling
-    ///   - zPosition: The node's optional Z position
-    /// - Returns: A properly scaled SKSpriteNode with the given texture and position
-    private func makeNode(
-        texture: SKTexture, position: CGPoint, xScale: CGFloat = 1, yScale: CGFloat = 1,
-        zPosition: CGFloat = 0
-    ) -> SKSpriteNode {
-
-        let node = SKSpriteNode(texture: texture)
-        node.anchorPoint = CGPoint(x: 0, y: 1)
-        node.position = position
-        node.setScale(scale)
-        if xScale != 1 {
-            node.xScale = xScale
-        }
-        if yScale != 1 {
-            node.yScale = yScale
-        }
-        if zPosition != 0 {
-            node.zPosition = zPosition
-        }
-
-        return node
+        updateScale(sceneSize: sceneSize, scale: scale)
     }
 
     /// Force update border textures. Called when a theme is changed
     /// - Parameter theme: The theme to update to
     func updateTextures(to theme: Theme) {
-        background.texture = theme.borders.filler
-        topLeftCorner.texture = theme.borders.cornerTopLeft
-        topRightCorner.texture = theme.borders.cornerTopRight
-        topBorder.texture = theme.borders.borderTop
-        middleBorder.texture = theme.borders.borderMiddle
-        bottomBorder.texture = theme.borders.borderBottom
-        middleLeftCorner.texture = theme.borders.cornerMiddleLeft
-        middleRightCorner.texture = theme.borders.cornerMiddleRight
-        topLeftBorder.texture = theme.borders.borderTopLeft
-        topRightBorder.texture = theme.borders.borderTopRight
-        leftBorder.texture = theme.borders.borderLeft
-        rightBorder.texture = theme.borders.borderRight
-        bottomLeftCorner.texture = theme.borders.cornerBottomLeft
-        bottomRightCorner.texture = theme.borders.cornerBottomRight
-        filler.texture = theme.borders.filler
+        for (node, texture) in nodes { node.texture = theme.borders[keyPath: texture] }
     }
 
     /// Force update the size of all nodes. Called when the scale setting is changed, or the Zoom button is pressed
@@ -230,14 +29,57 @@ class Borders: SKNode {
     ///   - sceneSize: The size of the parent scene. Needed for positioning
     ///   - scale: The scale to update to
     func updateScale(sceneSize: CGSize, scale: CGFloat) {
-        self.sceneSize = sceneSize
-        self.scale = scale
+        removeAllChildren()
+        nodes = []
 
-        self.removeAllChildren()
-        addNodes()
+        let (width, height) = (sceneSize.width, sceneSize.height)
+        let (left, right) = (-width / 2, width / 2)
+        let (top, bottom) = (height / 2, -height / 2)
+
+        // The tops of the middle and bottom borders
+        let middle = top - 44 * scale
+        let base = bottom + 12 * scale
+
+        /// Adds a node with its top left corner at a point
+        func add(
+            _ texture: Texture, x: CGFloat, y: CGFloat, width: CGFloat? = nil, height: CGFloat? = nil,
+            zPosition: CGFloat = 0
+        ) {
+            let node = SKSpriteNode(texture: ThemeManager.shared.current.borders[keyPath: texture])
+            node.anchorPoint = CGPoint(x: 0, y: 1)
+            node.position = CGPoint(x: x, y: y)
+            node.size = CGSize(
+                width: width ?? node.size.width * scale, height: height ?? node.size.height * scale)
+            node.zPosition = zPosition
+            addChild(node)
+            nodes.append((node, texture))
+        }
+
+        // Behind the displays
+        add(\.filler, x: left, y: top, width: width, height: 66 * scale)
+
+        add(\.cornerTopLeft, x: left, y: top, zPosition: 2)
+        add(\.cornerTopRight, x: right - 12 * scale, y: top, zPosition: 2)
+
+        add(\.borderTop, x: left, y: top, width: width)
+        add(\.borderMiddle, x: left, y: middle, width: width, zPosition: 2)
+        add(\.borderBottom, x: left, y: base, width: width)
+
+        add(\.cornerMiddleLeft, x: left, y: middle, zPosition: 3)
+        add(\.cornerMiddleRight, x: right - 11 * scale, y: middle, zPosition: 3)
+
+        add(\.borderTopLeft, x: left, y: top, height: top - middle)
+        add(\.borderTopRight, x: right - 12 * scale, y: top, height: top - middle)
+        add(\.borderLeft, x: left, y: middle, height: middle - bottom)
+        add(\.borderRight, x: right - 12 * scale, y: middle, height: middle - bottom)
+
+        add(\.cornerBottomLeft, x: left, y: base)
+        add(\.cornerBottomRight, x: right - 12 * scale, y: base)
+
+        // The pixel where the middle right corner meets the right border
+        add(\.filler, x: right - 12 * scale, y: middle - 10 * scale, zPosition: 4)
     }
 
-    /// Required method
     required init?(coder aDecoder: NSCoder) {
         fatalError("init(coder:) has not been implemented")
     }

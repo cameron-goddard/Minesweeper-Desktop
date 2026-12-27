@@ -6,19 +6,18 @@
 //
 
 import Defaults
-import Foundation
 import NaturalLanguage
 import SpriteKit
 
 @MainActor @Observable
-class ThemeManager {
+final class ThemeManager {
 
     static let shared = ThemeManager()
 
-    var current: Theme
-    var themes: [Theme]
+    private(set) var current: Theme
+    private(set) var themes: [Theme]
 
-    let defaultThemes: [Theme] = [
+    private let defaultThemes: [Theme] = [
         Theme(
             name: "Classic",
             desc: "The original Minesweeper theme",
@@ -42,20 +41,15 @@ class ThemeManager {
         ),
     ]
 
-    let themesURL: URL = {
-        let appSupportURL = FileManager.default.urls(
-            for: .applicationSupportDirectory, in: .userDomainMask
-        ).first!
-        return appSupportURL.appendingPathComponent("Minesweeper Desktop/Themes")
-    }()
+    private let folder = URL.applicationSupportDirectory.appending(path: "Minesweeper Desktop/Themes")
 
     private init() {
-        current = defaultThemes.first!
+        current = defaultThemes[0]
         themes = defaultThemes
-        
+
         // Add all themes from the Themes folder
-        try? FileManager.default.createDirectory(at: themesURL, withIntermediateDirectories: true)
-        for fileName in (try? FileManager.default.contentsOfDirectory(atPath: themesURL.path)) ?? [] {
+        try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        for fileName in (try? FileManager.default.contentsOfDirectory(atPath: folder.path)) ?? [] {
             _ = try? addTheme(fileName: fileName)
         }
     }
@@ -64,13 +58,12 @@ class ThemeManager {
         current = theme(with: name)
     }
 
-    @discardableResult
-    func addTheme(fileName: String) throws -> Theme {
-        let url = themesURL.appendingPathComponent(fileName)
-        guard let image = NSImage(contentsOf: url) else { throw NSError.invalidThemeError() }
+    private func addTheme(fileName: String) throws -> Theme {
+        let url = folder.appending(path: fileName)
+        guard let image = NSImage(contentsOf: url) else { throw FileError.invalidTheme }
         image.size = NSSize(width: 144, height: 122)  // Account for different DPIs
 
-        let name = toTheme(name: url.deletingPathExtension().lastPathComponent)
+        let name = themeName(for: url)
         let theme = Theme(
             name: name,
             fileName: fileName,
@@ -84,18 +77,17 @@ class ThemeManager {
     /// Copies the sprite sheet at `url` into the themes folder and adds it as a custom theme.
     /// - Parameter url: The sprite sheet image to import
     /// - Returns: The new theme
-    @discardableResult
     func importTheme(from url: URL) throws -> Theme {
-        let destination = themesURL.appendingPathComponent(url.lastPathComponent)
-        let name = toTheme(name: url.deletingPathExtension().lastPathComponent)
+        let destination = folder.appending(path: url.lastPathComponent)
+        let name = themeName(for: url)
 
         let isDuplicate =
             FileManager.default.fileExists(atPath: destination.path) || themes.contains { $0.name == name }
         if isDuplicate {
-            throw NSError.duplicateThemeError(named: name)
+            throw FileError.duplicateTheme(name: name)
         }
         guard NSImage(contentsOf: url) != nil else {
-            throw NSError.invalidThemeError()
+            throw FileError.invalidTheme
         }
 
         try FileManager.default.copyItem(at: url, to: destination)
@@ -107,7 +99,7 @@ class ThemeManager {
     func removeTheme(_ theme: Theme) throws {
         precondition(!theme.isDefault, "Built-in themes can't be removed")
 
-        try FileManager.default.removeItem(at: themesURL.appendingPathComponent(theme.fileName))
+        try FileManager.default.removeItem(at: folder.appending(path: theme.fileName))
         themes.removeAll { $0 == theme }
         setFavorite(false, for: theme)
     }
@@ -126,30 +118,28 @@ class ThemeManager {
     }
 
     func theme(with name: String) -> Theme {
-        return themes.first(where: { $0.name == name }) ?? themes.first!
+        themes.first { $0.name == name } ?? defaultThemes[0]
     }
 
-    func toTheme(name: String) -> String {
-        let spaced = name.components(separatedBy: "_").joined(separator: " ")
+    /// Prettifies a file name for a theme
+    private func themeName(for url: URL) -> String {
+        let spaced = url.deletingPathExtension().lastPathComponent.replacing("_", with: " ")
 
         let tagger = NLTagger(tagSchemes: [.lexicalClass])
         tagger.string = spaced
         let options: NLTagger.Options = [.omitPunctuation, .omitWhitespace]
 
-        var ret = [String]()
+        var words: [String] = []
 
         tagger.enumerateTags(
             in: spaced.startIndex..<spaced.endIndex, unit: .word, scheme: .lexicalClass, options: options
         ) { tag, tokenRange in
             if let tag {
-                if tag == .preposition {
-                    ret.append("\(spaced[tokenRange])")
-                } else {
-                    ret.append("\(spaced[tokenRange])".capitalized)
-                }
+                let word = String(spaced[tokenRange])
+                words.append(tag == .preposition ? word : word.capitalized)
             }
             return true
         }
-        return ret.joined(separator: " ")
+        return words.joined(separator: " ")
     }
 }

@@ -7,38 +7,22 @@
 
 import Foundation
 
-extension NSError {
-    static func invalidBoardError() -> NSError {
-        return NSError(
-            domain: "Invalid Board File",
-            code: 0,
-            userInfo: [NSLocalizedDescriptionKey: "The selected file is not a valid Minesweeper board, or it's too large."]
-        )
-    }
+enum FileError: LocalizedError {
+    case invalidBoard
+    case invalidReplay
+    case invalidTheme
+    case duplicateTheme(name: String)
 
-    static func invalidReplayError() -> NSError {
-        return NSError(
-            domain: "Invalid Replay File",
-            code: 0,
-            userInfo: [NSLocalizedDescriptionKey: "The selected file is not a valid Minesweeper replay."]
-        )
-    }
-
-    static func duplicateThemeError(named name: String) -> NSError {
-        return NSError(
-            domain: "Duplicate Theme",
-            code: 0,
-            userInfo: [NSLocalizedDescriptionKey: "A theme named “\(name)” already exists."]
-        )
-    }
-
-    static func invalidThemeError() -> NSError {
-        return NSError(
-            domain: "Invalid Theme",
-            code: 0,
-            userInfo: [
-                NSLocalizedDescriptionKey: "The selected file is not a valid theme format."
-            ]
-        )
+    var errorDescription: String? {
+        switch self {
+        case .invalidBoard:
+            String(localized: "The selected file is not a valid Minesweeper board, or it’s too large.")
+        case .invalidReplay:
+            String(localized: "The selected file is not a valid Minesweeper replay.")
+        case .invalidTheme:
+            String(localized: "The selected file is not a valid theme format.")
+        case .duplicateTheme(let name):
+            String(localized: "A theme named “\(name)” already exists.")
+        }
     }
 }

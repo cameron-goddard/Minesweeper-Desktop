@@ -5,49 +5,29 @@
 //  Created by Cameron Goddard on 6/23/25.
 //
 
-import Foundation
 import SpriteKit
 
-class MainButton: SKSpriteNode {
+final class MainButton: SKSpriteNode {
 
     enum State {
-        case Happy
-        case HappyPressed
-        case Cautious
-        case Cool
-        case Dead
+        case happy
+        case happyPressed
+        case cautious
+        case cool
+        case dead
     }
 
-    var state: State
-    var sceneSize: CGSize
-    var scale: CGFloat
+    private(set) var state = State.happy
 
     init(sceneSize: CGSize, scale: CGFloat) {
-        self.sceneSize = sceneSize
-        self.scale = scale
-        self.state = .Happy
+        let texture = ThemeManager.shared.current.mainButton.happy
+        super.init(texture: texture, color: .clear, size: texture.size())
 
-        super.init(
-            texture: ThemeManager.shared.current.mainButton.happy, color: .clear,
-            size: ThemeManager.shared.current.mainButton.happy.size())
-
-        addNodes()
+        anchorPoint = CGPoint(x: 0, y: 1)
+        name = "Main Button"
+        updateScale(sceneSize: sceneSize, scale: scale)
     }
 
-    /// Creates the main button node
-    private func addNodes() {
-        self.position = CGPoint(
-            x: -ThemeManager.shared.current.mainButton.happy.size().width / 2 * scale,
-            y: sceneSize.height / 2 - (scale * 15)
-        )
-
-        self.anchorPoint = CGPoint(x: 0, y: 1)
-        self.setScale(scale)
-        self.name = "Main Button"
-    }
-
-    /// Sets the state of the main button
-    /// - Parameter state: The state to set
     func set(state: State) {
         self.state = state
         updateTextures(to: ThemeManager.shared.current)
@@ -56,18 +36,14 @@ class MainButton: SKSpriteNode {
     /// Force update the node's texture. Called when a theme is changed
     /// - Parameter theme: The theme to update to
     func updateTextures(to theme: Theme) {
-        switch state {
-        case .Happy:
-            self.texture = theme.mainButton.happy
-        case .HappyPressed:
-            self.texture = theme.mainButton.happyPressed
-        case .Cautious:
-            self.texture = theme.mainButton.cautious
-        case .Cool:
-            self.texture = theme.mainButton.cool
-        case .Dead:
-            self.texture = theme.mainButton.dead
-        }
+        texture =
+            switch state {
+            case .happy: theme.mainButton.happy
+            case .happyPressed: theme.mainButton.happyPressed
+            case .cautious: theme.mainButton.cautious
+            case .cool: theme.mainButton.cool
+            case .dead: theme.mainButton.dead
+            }
     }
 
     /// Force update the size of the node. Called when the scale setting is changed, or the Zoom button is pressed
@@ -75,10 +51,10 @@ class MainButton: SKSpriteNode {
     ///   - sceneSize: The size of the parent scene. Needed for positioning
     ///   - scale: The scale to update to
     func updateScale(sceneSize: CGSize, scale: CGFloat) {
-        self.sceneSize = sceneSize
-        self.scale = scale
+        setScale(scale)
 
-        addNodes()
+        // The button is 26 pixels wide
+        position = CGPoint(x: -13 * scale, y: sceneSize.height / 2 - 15 * scale)
     }
 
     /// Required method

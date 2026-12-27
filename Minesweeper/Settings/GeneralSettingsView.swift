@@ -40,7 +40,7 @@ struct GeneralSettingsView: View {
                         NotificationCenter.default.post(name: .setSubtitle, object: nil)
                     }
             }
-            
+
             Section {
                 TextField("Name", text: $playerName, prompt: Text("Your name"))
                     .onChange(of: playerName) {

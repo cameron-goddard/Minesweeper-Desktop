@@ -19,10 +19,10 @@ extension GameScene {
         guard !gameState.isFinished, mousePress == .none else { return }
 
         switch action {
-        case .moveUp: moveSelection(rows: -1, columns: 0)
-        case .moveDown: moveSelection(rows: 1, columns: 0)
-        case .moveLeft: moveSelection(rows: 0, columns: -1)
-        case .moveRight: moveSelection(rows: 0, columns: 1)
+        case .moveUp: moveHighlight(rows: -1, columns: 0)
+        case .moveDown: moveHighlight(rows: 1, columns: 0)
+        case .moveLeft: moveHighlight(rows: 0, columns: -1)
+        case .moveRight: moveHighlight(rows: 0, columns: 1)
         case .reveal:
             if let (tile, location) = targetTile(for: event) {
                 record(.leftDown, .leftUp, at: location, time: event.timestamp)
@@ -35,18 +35,18 @@ extension GameScene {
             }
         case .chord:
             // Only a revealed number can be chorded
-            if let (tile, location) = targetTile(for: event), enableChords, tile.state == .Uncovered {
+            if let (tile, location) = targetTile(for: event), enableChords, tile.state == .uncovered {
                 record(.middleDown, .middleUp, at: location, time: event.timestamp)
                 revealTile(r: tile.r, c: tile.c, isChord: true, at: event.timestamp)
             }
         }
     }
 
-    /// The keyboard-selected tile and its center, or the tile under the pointer and where it points.
+    /// The highlighted tile and its center, or the tile under the pointer and where it points.
     private func targetTile(for event: NSEvent) -> (tile: Tile, location: CGPoint)? {
         guard !event.isARepeat, let view, let window = view.window else { return nil }
 
-        if case .at(let r, let c) = selection, let tile = board.tileAt(r: r, c: c) {
+        if let (r, c) = highlight, let tile = board.tileAt(r: r, c: c) {
             return (tile, CGPoint(x: tile.node.frame.midX, y: tile.node.frame.midY))
         }
 
@@ -56,16 +56,12 @@ extension GameScene {
         return tile(at: location).map { ($0, location) }
     }
 
-    /// Moves the selection by the given number of tiles, stopping at the board's edges.
-    private func moveSelection(rows rowOffset: Int, columns columnOffset: Int) {
-        switch selection {
-        case .none:
-            let position = lastSelectedPosition ?? (r: rows / 2, c: cols / 2)
-            selection = .at(r: position.r, c: position.c)
-        case .at(let r, let c):
-            selection = .at(
-                r: min(max(r + rowOffset, 0), rows - 1),
-                c: min(max(c + columnOffset, 0), cols - 1))
+    /// Moves the highlight by the given number of tiles, stopping at the board's edges.
+    private func moveHighlight(rows rowOffset: Int, columns columnOffset: Int) {
+        guard let (r, c) = highlight else {
+            highlight = lastHighlightedPosition ?? (rows / 2, cols / 2)
+            return
         }
+        highlight = (min(max(r + rowOffset, 0), rows - 1), min(max(c + columnOffset, 0), cols - 1))
     }
 }

@@ -34,7 +34,8 @@ final class StatsAndToolbarTests: MinesweeperUITestCase {
         XCTAssertTrue(toolbar.waitForExistence(timeout: 5), "Toolbar missing")
 
         for title in ["Themes", "Stats"] {
-            XCTAssertTrue(toolbar.descendants(matching: .any)[title].exists, "Toolbar item '\(title)' missing")
+            let item = toolbar.descendants(matching: .any)[title]
+            XCTAssertTrue(item.exists, "Toolbar item '\(title)' missing")
         }
     }
 }

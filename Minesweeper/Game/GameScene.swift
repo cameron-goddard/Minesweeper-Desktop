@@ -9,17 +9,12 @@ import Defaults
 import SpriteKit
 
 enum GameState {
-    case Unstarted
-    case InProgress
-    case Won
-    case Lost
+    case unstarted
+    case inProgress
+    case won
+    case lost
 
-    var isFinished: Bool { self == .Won || self == .Lost }
-}
-
-enum TileSelection {
-    case none
-    case at(r: Int, c: Int)
+    var isFinished: Bool { self == .won || self == .lost }
 }
 
 /// What the mouse buttons being held down on the board are doing
@@ -38,16 +33,18 @@ enum MousePress: Equatable {
 
 class GameScene: SKScene {
 
-    var gameState: GameState = .Unstarted
+    static let defaultDifficulties = ["Beginner", "Intermediate", "Hard"]
 
-    var board: Board
-    var borders: Borders
-    var gameTimer: GameTimer
-    var mineCounter: MineCounter
-    var mainButton: MainButton
+    private(set) var gameState = GameState.unstarted
 
-    var rows, cols, mines: Int
-    var scale: CGFloat
+    let board: Board
+    let borders: Borders
+    let gameTimer: GameTimer
+    let mineCounter: MineCounter
+    let mainButton: MainButton
+
+    let rows, cols, mines: Int
+    private(set) var scale: CGFloat
 
     /// The name of the difficulty being played
     let difficulty: String
@@ -59,7 +56,7 @@ class GameScene: SKScene {
 
     /// The replay of this game, once it's finished
     var replay: Replay?
-    
+
     /// The clicks and pointer movements in this game
     var replayEvents: [Replay.Event] = []
     var usedKeyboard = false
@@ -70,23 +67,18 @@ class GameScene: SKScene {
     /// The tile drawn as pressed, or nil if nothing is pressed or the press started off the board
     var pressedTile: Tile?
 
-    /// The tile chosen with the keyboard
-    var selection: TileSelection = .none {
+    /// The tile highlighted by the keyboard
+    var highlight: (r: Int, c: Int)? {
         didSet {
-            switch selection {
-            case .none:
-                board.selectedPosition = nil
-            case .at(let r, let c):
-                board.selectedPosition = (r, c)
-                lastSelectedPosition = (r, c)
-            }
+            board.highlightedPosition = highlight
+            if let highlight { lastHighlightedPosition = highlight }
         }
     }
 
-    /// Where the selection last was, so it can come back there after the mouse hides it
-    private(set) var lastSelectedPosition: (r: Int, c: Int)?
-    
-    /// Whether this scene is being used for a theme preview.
+    /// Where the highlight last was, so it can come back there after the mouse hides it
+    private(set) var lastHighlightedPosition: (r: Int, c: Int)?
+
+    /// Whether this scene is being used for a theme preview
     let isThemePreview: Bool
 
     init(
@@ -109,36 +101,30 @@ class GameScene: SKScene {
         mineCounter = MineCounter(sceneSize: size, scale: scale, mines: mines)
 
         super.init(size: size)
-
-        if !isThemePreview {
-            NotificationCenter.default.addObserver(
-                self, selector: #selector(self.restartGame(_:)), name: .restartGame, object: nil)
-        }
     }
 
     /// Called when the scene is presented by a view
     /// - Parameter view: The view that is presenting this scene
     override func didMove(to view: SKView) {
-        self.anchorPoint = CGPoint(x: 0.5, y: 0.5)
+        anchorPoint = CGPoint(x: 0.5, y: 0.5)
         addNodes()
     }
 
     /// Creates the game board, number displays, and borders with the current theme. Adds all to this game scene
     func addNodes() {
-        self.addChild(borders)
-        self.addChild(mainButton)
-        self.addChild(mineCounter)
-        self.addChild(gameTimer)
-        self.addChild(board.node)
+        addChild(borders)
+        addChild(mainButton)
+        addChild(mineCounter)
+        addChild(gameTimer)
+        addChild(board.node)
 
         if isThemePreview {
             // Add a transparent blocker to prevent user interaction
-            let blocker = SKSpriteNode(color: .clear, size: self.size)
-            blocker.position = .zero
+            let blocker = SKSpriteNode(color: .clear, size: size)
             blocker.zPosition = 1000
-            self.addChild(blocker)
+            addChild(blocker)
 
-            mineCounter.mines = 7
+            mineCounter.reset(mines: 7)
             gameTimer.elapsedTime = 42
             gameTimer.set(value: 42)
         }
@@ -173,29 +159,27 @@ class GameScene: SKScene {
     ///   - won: Whether the player won the game
     ///   - time: When the action that ended the game happened
     func finishGame(won: Bool, at time: TimeInterval) {
-        gameState = won ? .Won : .Lost
+        gameState = won ? .won : .lost
         gameTimer.stop(at: time)
-        selection = .none
+        highlight = nil
 
+        updateMainButton()
         revealStats()
+
         replay = makeReplay()
 
-        if won {
-            board.flagMines()
-            mineCounter.reset(mines: 0)
-            mainButton.set(state: .Cool)
-
-            if bestTimeEligible {
-                Defaults[.BestTimes.bestTimes] = Self.addBestTime(
-                    gameTimer.elapsedTime, for: difficulty, to: Defaults[.BestTimes.bestTimes])
-            }
-        } else {
-            board.lostGame()
-            mainButton.set(state: .Dead)
+        if !won {
+            board.revealMines()
+            return
         }
+        board.flagMines()
+        mineCounter.reset(mines: 0)
 
-        // Automatically save the replay if appropriate
-        if won, bestTimeEligible, !difficulty.hasSuffix("Custom"), Defaults[.Gameplay.saveReplays] {
+        guard bestTimeEligible, Self.defaultDifficulties.contains(difficulty) else { return }
+        Defaults[.BestTimes.bestTimes] = Self.addBestTime(
+            gameTimer.elapsedTime, for: difficulty, to: Defaults[.BestTimes.bestTimes])
+
+        if Defaults[.Gameplay.saveReplays] {
             do {
                 try replay?.save()
             } catch {
@@ -223,7 +207,7 @@ class GameScene: SKScene {
 
         if !isChord {
             NotificationCenter.default.post(name: .updateStat, object: nil, userInfo: ["Left": 1])
-            if board.tileAt(r: r, c: c)?.state == .Flagged { return }
+            if board.tileAt(r: r, c: c)?.state == .flagged { return }
         }
 
         if Defaults[.Gameplay.noGuess], board.revealedTiles == 0, !isChord, !board.loadedBoard,
@@ -239,9 +223,9 @@ class GameScene: SKScene {
         }
 
         // A chord can't open anything until something is revealed
-        if gameState == .Unstarted, !isChord {
+        if gameState == .unstarted, !isChord {
             gameTimer.start(at: time)
-            gameState = .InProgress
+            gameState = .inProgress
         }
 
         if board.revealAt(r: r, c: c, isChord: isChord) {
@@ -254,7 +238,7 @@ class GameScene: SKScene {
     /// Whether the player can flag this tile. If flags were turned off during a game, the ones on the board can
     /// still be removed
     func canFlag(_ tile: Tile?) -> Bool {
-        Defaults[.Gameplay.flags] || tile?.state == .Flagged
+        Defaults[.Gameplay.flags] || tile?.state == .flagged
     }
 
     /// Moves a covered tile to flagged, then to a question mark if those are on, then back to covered
@@ -265,15 +249,15 @@ class GameScene: SKScene {
         guard let tile = board.tileAt(r: r, c: c) else { return }
 
         switch tile.state {
-        case .Covered:
-            board.setAt(r: r, c: c, state: .Flagged)
+        case .covered:
+            board.setAt(r: r, c: c, state: .flagged)
             mineCounter.decrement()
-        case .Flagged:
-            board.setAt(r: r, c: c, state: enableMarks ? .Question : .Covered)
+        case .flagged:
+            board.setAt(r: r, c: c, state: enableMarks ? .question : .covered)
             mineCounter.increment()
-        case .Question:
-            board.setAt(r: r, c: c, state: .Covered)
-        case .Uncovered:
+        case .question:
+            board.setAt(r: r, c: c, state: .covered)
+        case .uncovered:
             break
         }
 
@@ -287,9 +271,7 @@ class GameScene: SKScene {
     ///   - times: Three times each for Beginner, Intermediate and Hard, fastest first, with -1 for empty places
     /// - Returns: The updated list
     static func addBestTime(_ time: Double, for difficulty: String, to times: [Double]) -> [Double] {
-        guard let index = ["Beginner", "Intermediate", "Hard"].firstIndex(of: difficulty) else {
-            return times
-        }
+        guard let index = defaultDifficulties.firstIndex(of: difficulty) else { return times }
 
         var times = times
         let places = index * 3..<index * 3 + 3
@@ -301,13 +283,13 @@ class GameScene: SKScene {
     /// Handles game reset logic for the board, stats, and number displays
     /// - Parameter restart: Whether the previous board is being replayed
     func newGame(restart: Bool = false) {
-        gameState = .Unstarted
+        gameState = .unstarted
         mousePress = .none
         pressedTile = nil
         replayEvents = []
         usedKeyboard = false
         replay = nil
-        updateFace()
+        updateMainButton()
         NotificationCenter.default.post(name: .resetStats, object: nil)
 
         board.reset(restart: restart)
@@ -315,8 +297,8 @@ class GameScene: SKScene {
         mineCounter.reset(mines: mines)
     }
 
-    /// Called when the previous board should be replayed
-    @objc func restartGame(_: Notification) {
+    /// Starts over with the same board
+    func restart() {
         newGame(restart: true)
     }
 

@@ -8,7 +8,7 @@
 import Cocoa
 import Defaults
 
-class BestTimesViewController: NSViewController {
+final class BestTimesViewController: NSViewController {
 
     @IBOutlet weak var beginner1Field: NSTextField!
     @IBOutlet weak var beginner2Field: NSTextField!
@@ -22,39 +22,28 @@ class BestTimesViewController: NSViewController {
     @IBOutlet weak var hard2Field: NSTextField!
     @IBOutlet weak var hard3Field: NSTextField!
 
-    var textFields: [NSTextField] = []
-
     override func viewDidLoad() {
         super.viewDidLoad()
+        showBestTimes()
+    }
 
-        textFields = [
-            beginner1Field, beginner2Field, beginner3Field, intermediate1Field, intermediate2Field,
-            intermediate3Field, hard1Field, hard2Field, hard3Field,
+    private func showBestTimes() {
+        let fields = [
+            beginner1Field, beginner2Field, beginner3Field,
+            intermediate1Field, intermediate2Field, intermediate3Field,
+            hard1Field, hard2Field, hard3Field,
         ]
-
-        setUpTextFields()
-    }
-
-    override func viewDidAppear() {
-        setUpTextFields()
-    }
-
-    private func setUpTextFields() {
-        for i in 0..<textFields.count {
-            if Defaults[.BestTimes.bestTimes][i] == -1 {
-                textFields[i].stringValue = "-"
-            } else {
-                textFields[i].stringValue = GameTimer.format(Defaults[.BestTimes.bestTimes][i]) + " s"
-            }
+        for (field, time) in zip(fields, Defaults[.BestTimes.bestTimes]) {
+            field?.stringValue = time == -1 ? "-" : GameTimer.format(time) + " s"
         }
     }
 
     @IBAction func okButtonPressed(_ sender: NSButton) {
-        self.dismiss(self)
+        dismiss(self)
     }
 
     @IBAction func resetScoresButtonPressed(_ sender: NSButton) {
-        Defaults[.BestTimes.bestTimes] = [-1, -1, -1, -1, -1, -1, -1, -1, -1]
-        setUpTextFields()
+        Defaults.reset(.BestTimes.bestTimes)
+        showBestTimes()
     }
 }

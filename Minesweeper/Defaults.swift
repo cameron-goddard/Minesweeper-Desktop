@@ -35,13 +35,7 @@ extension Defaults.Keys {
 
     enum Themes {
         static let theme = Key<String>("theme", default: "Classic")
-        static let favorites = Key<[String]>(
-            "favorites",
-            default: [
-                "Classic",
-                "Classic Dark",
-                "Classic 95",
-            ])
+        static let favorites = Key<[String]>("favorites", default: ["Classic", "Classic Dark", "Classic 95"])
     }
 
     enum Keyboard {
@@ -49,6 +43,6 @@ extension Defaults.Keys {
     }
 
     enum BestTimes {
-        static let bestTimes = Key<[Double]>("bestTimes", default: [-1, -1, -1, -1, -1, -1, -1, -1, -1])
+        static let bestTimes = Key<[Double]>("bestTimes", default: Array(repeating: -1, count: 9))
     }
 }

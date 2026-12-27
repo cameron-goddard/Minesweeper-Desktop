@@ -18,8 +18,6 @@ final class SettingsWindowController: NSWindowController {
         window.identifier = NSUserInterfaceItemIdentifier("Settings")
         window.styleMask = [.titled, .closable, .miniaturizable]
         window.toolbarStyle = .preference
-        window.collectionBehavior = .fullScreenNone
-        window.isReleasedWhenClosed = false
         window.center()
         window.setFrameAutosaveName("Settings")
 
@@ -44,7 +42,6 @@ private final class SettingsTabViewController: NSTabViewController {
         controller.title = String(localized: title)
 
         let item = NSTabViewItem(viewController: controller)
-        item.label = String(localized: title)
         item.image = NSImage(systemSymbolName: symbol, accessibilityDescription: nil)
         addTabViewItem(item)
     }

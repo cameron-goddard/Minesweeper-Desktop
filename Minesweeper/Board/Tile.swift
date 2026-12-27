@@ -5,135 +5,101 @@
 //  Created by Cameron Goddard on 4/3/22.
 //
 
-import Foundation
 import SpriteKit
 
 @MainActor
-class Tile {
+final class Tile {
 
     enum State {
-        case Covered
-        case Uncovered
-        case Flagged
-        case Question
+        case covered
+        case uncovered
+        case flagged
+        case question
     }
 
-    enum Value {
-        case Mine
-        case MineRed
-        case MineWrong
-        case Empty
-        case One
-        case Two
-        case Three
-        case Four
-        case Five
-        case Six
-        case Seven
-        case Eight
+    enum Value: Int {
+        case empty
+        case one
+        case two
+        case three
+        case four
+        case five
+        case six
+        case seven
+        case eight
+        case mine
+        case mineRed
+        case mineWrong
     }
 
-    let node: SKSpriteNode
-
+    let node = SKSpriteNode()
     let r: Int
     let c: Int
-    var state: State
-    var value: Value
 
-    init(r: Int, c: Int, state: State, val: Value = .Empty) {
-        self.node = SKSpriteNode()
+    private(set) var state = State.covered
+    var value = Value.empty
+
+    var isNumber: Bool {
+        (Value.one.rawValue...Value.eight.rawValue).contains(value.rawValue)
+    }
+
+    init(r: Int, c: Int) {
         self.r = r
         self.c = c
-        self.state = state
-        self.value = val
-        self.node.texture = ThemeManager.shared.current.tiles.covered
-        self.node.anchorPoint = CGPoint(x: 0, y: 1)
-        self.node.name = String(r) + "," + String(c)
+        node.anchorPoint = CGPoint(x: 0, y: 1)
+        node.name = "\(r),\(c)"
+        updateTexture()
     }
 
-    init() {
-        self.node = SKSpriteNode()
-        self.r = 0
-        self.c = 0
-        self.state = .Question
-        self.value = .Empty
+    func setState(_ state: State) {
+        self.state = state
+        updateTexture()
     }
 
-    func setState(state: State, theme: Theme = ThemeManager.shared.current) {
-        self.state = state
-
+    /// Draws the tile as pressed, if applicable
+    func press() {
         switch state {
-        case .Uncovered:
-            self.node.texture = textureLookup(value: self.value, theme: theme)
-        case .Covered:
-            self.node.texture = theme.tiles.covered
-        case .Flagged:
-            self.node.texture = theme.tiles.flagged
-        case .Question:
-            self.node.texture = theme.tiles.question
+        case .covered: node.texture = ThemeManager.shared.current.tiles.pressed
+        case .question: node.texture = ThemeManager.shared.current.tiles.questionPressed
+        case .flagged, .uncovered: break
         }
     }
 
-    func setValue(val: Value) {
-        self.value = val
+    /// Draws the tile as it is when it isn't pressed
+    func updateTexture(theme: Theme = ThemeManager.shared.current) {
+        node.texture =
+            switch state {
+            case .uncovered: texture(for: value, in: theme.tiles)
+            case .covered: theme.tiles.covered
+            case .flagged: theme.tiles.flagged
+            case .question: theme.tiles.question
+            }
     }
 
-    func isNumber() -> Bool {
-        return
-            !(self.value == .Empty || self.value == .Mine || self.value == .MineRed
-            || self.value == .MineWrong)
-    }
-
-    func pressed() {
-        switch state {
-        case .Covered: node.texture = ThemeManager.shared.current.tiles.pressed
-        case .Question: node.texture = ThemeManager.shared.current.tiles.questionPressed
-        case .Flagged, .Uncovered: break
-        }
-    }
-
-    func raised() {
-        self.setState(state: self.state)
-    }
-
-    func textureLookup(value: Value, theme: Theme) -> SKTexture {
+    private func texture(for value: Value, in textures: Theme.Tiles) -> SKTexture {
         switch value {
-        case .Mine:
-            return theme.tiles.mine
-        case .MineRed:
-            return theme.tiles.mineRed
-        case .MineWrong:
-            return theme.tiles.mineWrong
-        case .One:
-            return theme.tiles.one
-        case .Two:
-            return theme.tiles.two
-        case .Three:
-            return theme.tiles.three
-        case .Four:
-            return theme.tiles.four
-        case .Five:
-            return theme.tiles.five
-        case .Six:
-            return theme.tiles.six
-        case .Seven:
-            return theme.tiles.seven
-        case .Eight:
-            return theme.tiles.eight
-        default:
-            return theme.tiles.empty
+        case .empty: textures.empty
+        case .one: textures.one
+        case .two: textures.two
+        case .three: textures.three
+        case .four: textures.four
+        case .five: textures.five
+        case .six: textures.six
+        case .seven: textures.seven
+        case .eight: textures.eight
+        case .mine: textures.mine
+        case .mineRed: textures.mineRed
+        case .mineWrong: textures.mineWrong
         }
     }
 }
 
 extension Tile: Equatable {
     nonisolated static func == (lhs: Tile, rhs: Tile) -> Bool {
-        return lhs.r == rhs.r && lhs.c == rhs.c
+        lhs.r == rhs.r && lhs.c == rhs.c
     }
 }
 
 extension Tile: CustomStringConvertible {
-    nonisolated var description: String {
-        return "[\(r), \(c)]"
-    }
+    nonisolated var description: String { "[\(r), \(c)]" }
 }

@@ -83,7 +83,7 @@ final class ReplayScene: GameScene {
         }
 
         // Don't let the timer run by itself
-        if gameState == .InProgress { gameTimer.stop(at: time) }
+        if gameState == .inProgress { gameTimer.stop(at: time) }
         if updatesDisplays, !gameState.isFinished { revealStats() }
         movePointer()
     }
@@ -115,7 +115,7 @@ final class ReplayScene: GameScene {
         seek(to: newTime)
     }
 
-    override func restartGame(_: Notification) {
+    override func restart() {
         seek(to: game.times.lowerBound)
         isPlaying = true
     }
@@ -148,7 +148,7 @@ final class ReplayScene: GameScene {
             mousePress = .middle
             press(tile)
         case (.rightDown, _):
-            mousePress = .right(wasted: tile?.state == .Uncovered)
+            mousePress = .right(wasted: tile?.state == .uncovered)
             if let tile { toggleFlag(r: tile.r, c: tile.c) }
 
         case (.leftUp, .left), (.leftUp, .chord), (.rightUp, .chord(bothButtons: true)), (.middleUp, .middle):
@@ -174,16 +174,17 @@ final class ReplayScene: GameScene {
 
     override func mouseDown(with event: NSEvent) {
         isMainButtonPressed = mainButton.contains(event.location(in: self))
-        if isMainButtonPressed { mainButton.set(state: .HappyPressed) }
+        if isMainButtonPressed { mainButton.set(state: .happyPressed) }
     }
 
     /// Clicking the main button starts a new game, as it does in a normal one
     override func mouseUp(with event: NSEvent) {
         guard isMainButtonPressed else { return }
+
         if mainButton.contains(event.location(in: self)) {
             NSApp.sendAction(#selector(AppDelegate.closeReplay(_:)), to: nil, from: self)
         } else {
-            updateFace()
+            updateMainButton()
         }
     }
 

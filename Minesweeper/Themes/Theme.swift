@@ -5,10 +5,10 @@
 //  Created by Cameron Goddard on 6/27/22.
 //
 
-import Foundation
 import SpriteKit
 
-@MainActor @objc class Theme: NSObject {
+@MainActor
+final class Theme: NSObject {
 
     let name: String
     let fileName: String
@@ -20,19 +20,18 @@ import SpriteKit
     let tiles: Tiles
     let borders: Borders
 
-    var isDefault: Bool
+    let isDefault: Bool
     var isFavorite: Bool
 
     init(
         name: String, fileName: String = "", desc: String = "User-generated theme",
-        isDefault: Bool = false, isFavorite: Bool = false, spriteSheet: NSImage
+        isDefault: Bool = false, isFavorite: Bool, spriteSheet: NSImage
     ) {
-        let spriteSheetTexture = SKTexture(image: spriteSheet)
-
-        mainButton = MainButton(tileSheet: SpriteSheet(atlas: spriteSheetTexture))
-        numbers = Numbers(tileSheet: SpriteSheet(atlas: spriteSheetTexture))
-        tiles = Tiles(tileSheet: SpriteSheet(atlas: spriteSheetTexture))
-        borders = Borders(tileSheet: SpriteSheet(atlas: spriteSheetTexture))
+        let tileSheet = SpriteSheet(atlas: SKTexture(image: spriteSheet))
+        mainButton = MainButton(tileSheet: tileSheet)
+        numbers = Numbers(tileSheet: tileSheet)
+        tiles = Tiles(tileSheet: tileSheet)
+        borders = Borders(tileSheet: tileSheet)
 
         self.name = name
         self.fileName = fileName
@@ -101,12 +100,10 @@ import SpriteKit
     }
 
     struct Numbers {
-        var digits = [SKTexture]()
+        let digits: [SKTexture]
 
         init(tileSheet: SpriteSheet) {
-            for i in 0..<12 {
-                digits.append(tileSheet.textureAt(x: i + (i * 11), y: 68, w: 11, h: 21))
-            }
+            digits = (0..<12).map { tileSheet.textureAt(x: $0 * 12, y: 68, w: 11, h: 21) }
         }
     }
 

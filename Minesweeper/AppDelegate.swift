@@ -23,19 +23,29 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     #if !APP_STORE
         private var updaterController: SPUStandardUpdaterController!
     #endif
-    private var hostingController: NSHostingController<CustomGameView>?
 
     private lazy var settingsWindowController = SettingsWindowController()
+    private lazy var customGameController: NSHostingController<CustomGameView> = NSHostingController(
+        rootView: CustomGameView(
+            onGenerate: { self.startCustomGame(rows: $0, cols: $1, mines: $2) },
+            onDismiss: {
+                self.customGameController.presentingViewController?.dismiss(self.customGameController)
+            }))
 
     private var gameWindow: NSWindow? {
         NSApp.windows.first { $0.identifier?.rawValue == "Main" }
+    }
+    private var gameWindowController: WindowController? {
+        gameWindow?.windowController as? WindowController
     }
     private var gameViewController: ViewController? {
         gameWindow?.contentViewController as? ViewController
     }
     private var gameScene: GameScene? {
-        gameViewController?.getScene()
+        gameViewController?.scene
     }
+
+    // MARK: - Launch
 
     func applicationWillFinishLaunching(_ aNotification: Notification) {
         // Remove all full screen references
@@ -53,11 +63,6 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             updaterController = SPUStandardUpdaterController(
                 startingUpdater: true, updaterDelegate: nil, userDriverDelegate: nil)
         #endif
-
-        hostingController = NSHostingController(rootView: CustomGameView(onDismiss: { [weak self] in
-            guard let self else { return }
-            self.hostingController?.presentingViewController?.dismiss(self.hostingController!)
-        }))
     }
 
     func applicationDidFinishLaunching(_ aNotification: Notification) {
@@ -77,106 +82,150 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             }
         #endif
 
-        NotificationCenter.default.addObserver(
-            self, selector: #selector(self.newCustomGame(notification:)), name: .newCustomGame,
-            object: nil)
-
         setupKeepOnTopMenuItem()
     }
 
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
-        return true
+        true
+    }
+
+    // MARK: - Games
+
+    private func makeGameController() -> ViewController {
+        NSStoryboard.main!.instantiateController(withIdentifier: "Main") as! ViewController
+    }
+
+    /// Replaces the game being played with the specified one
+    private func replaceGame(with controller: ViewController) {
+        gameWindowController?.contentViewController = controller
+        gameWindow?.makeKeyAndOrderFront(nil)
     }
 
     @IBAction func newGame(_ sender: NSMenuItem) {
-        let controller = NSStoryboard.main.instantiateController(withIdentifier: "Main") as! ViewController
-
         if sender.title != "New Game" {
-            controller.difficulty = sender.title
             Defaults[.Game.difficulty] = sender.title
-        } else {
-            controller.difficulty = Defaults[.Game.difficulty]
         }
-        (gameWindow?.windowController as? WindowController)?.contentViewController = controller
-        gameWindow?.makeKeyAndOrderFront(sender)
+        replaceGame(with: makeGameController())
     }
 
     @IBAction func restartGame(_ sender: NSMenuItem) {
-        NotificationCenter.default.post(name: .restartGame, object: nil)
+        gameScene?.restart()
     }
 
     @IBAction func customGame(_ sender: NSMenuItem) {
-        if let hostingController {
-            gameWindow?.contentViewController?.presentAsSheet(hostingController)
-        }
+        gameViewController?.presentAsSheet(customGameController)
+    }
+
+    private func startCustomGame(rows: Int, cols: Int, mines: Int) {
+        Defaults[.Game.difficulty] = "Custom"
+        Defaults[.Game.customDifficulty] = [rows, cols, mines]
+        replaceGame(with: makeGameController())
     }
 
     @IBAction func showBestTimes(_ sender: NSMenuItem) {
-        let bestTimes = NSStoryboard.main.instantiateController(withIdentifier: "BestTimes")
-        gameWindow?.contentViewController?.presentAsSheet(bestTimes as! BestTimesViewController)
+        let bestTimes = NSStoryboard.main!.instantiateController(withIdentifier: "BestTimes")
+        gameViewController?.presentAsSheet(bestTimes as! BestTimesViewController)
     }
 
-    @objc func newCustomGame(notification: Notification) {
-        guard let window = gameWindow,
-            let oldController = window.contentViewController as? ViewController,
-            let oldScene = oldController.getScene()
-        else { return }
-
-        let controller = NSStoryboard.main.instantiateController(withIdentifier: "Main") as! ViewController
-
-        oldScene.gameTimer.reset()
-
-        controller.difficulty = "Custom"
-        Defaults[.Game.difficulty] = "Custom"
-
-        Defaults[.Game.customDifficulty][0] = (notification.object as! [Int])[0]
-        Defaults[.Game.customDifficulty][1] = (notification.object as! [Int])[1]
-        Defaults[.Game.customDifficulty][2] = (notification.object as! [Int])[2]
-
-        window.windowController?.contentViewController = controller
-    }
+    // MARK: - Files
 
     @IBAction func saveBoard(_ sender: NSMenuItem) {
-        guard let window = gameWindow,
-            let vc = window.contentViewController as? ViewController,
-            let board = vc.getBoard()
-        else { return }
+        guard let board = gameScene?.board else { return }
+        showSavePanel(for: .mbf, named: "board.mbf") { try board.serialize().write(to: $0) }
+    }
 
-        let savePanel = NSSavePanel()
-        savePanel.allowedContentTypes = [.mbf]
-        savePanel.nameFieldStringValue = "board.mbf"
-
-        savePanel.beginSheetModal(
-            for: window,
-            completionHandler: { num in
-                if num == .OK, let url = savePanel.url {
-                    do {
-                        try board.serialize().write(to: url)
-                    } catch {
-                        let alert = NSAlert()
-                        alert.messageText = "Board Save Error"
-                        alert.informativeText = "Could not write the board to a file."
-                        alert.runModal()
-                    }
-                }
-            })
+    @IBAction func openBoard(_ sender: NSMenuItem) {
+        showOpenPanel(for: .mbf)
     }
 
     @IBAction func saveReplay(_ sender: Any?) {
-        guard let window = gameWindow, let replay = gameScene?.replay else { return }
+        guard let replay = gameScene?.replay else { return }
+        showSavePanel(for: .rawvf, named: replay.fileName) {
+            try replay.content.write(to: $0, atomically: true, encoding: .utf8)
+        }
+    }
+
+    @IBAction func openReplay(_ sender: NSMenuItem) {
+        showOpenPanel(for: .rawvf, startingIn: Replay.folder)
+    }
+
+    /// Opens files from outside the app
+    func application(_ application: NSApplication, open urls: [URL]) {
+        openFile(at: urls[0])
+    }
+
+    private func showSavePanel(for type: UTType, named name: String, write: @escaping (URL) throws -> Void) {
+        guard let window = gameWindow else { return }
 
         let savePanel = NSSavePanel()
-        savePanel.allowedContentTypes = [.rawvf]
-        savePanel.nameFieldStringValue = replay.fileName
+        savePanel.allowedContentTypes = [type]
+        savePanel.nameFieldStringValue = name
 
         savePanel.beginSheetModal(for: window) { response in
             guard response == .OK, let url = savePanel.url else { return }
             do {
-                try replay.content.write(to: url, atomically: true, encoding: .utf8)
+                try write(url)
             } catch {
                 NSAlert(error: error).runModal()
             }
         }
+    }
+
+    /// Asks which file to open, then opens it
+    private func showOpenPanel(for type: UTType, startingIn folder: URL? = nil) {
+        guard let window = gameWindow else { return }
+
+        let openPanel = NSOpenPanel()
+        openPanel.allowedContentTypes = [type]
+        openPanel.directoryURL = folder
+
+        openPanel.beginSheetModal(for: window) { response in
+            if response == .OK, let url = openPanel.url { self.openFile(at: url) }
+        }
+    }
+
+    private func openFile(at url: URL) {
+        if url.pathExtension.lowercased() == "rawvf" {
+            let content = (try? String(contentsOf: url, encoding: .utf8)) ?? ""
+            watch(Replay(fileName: url.lastPathComponent, content: content))
+            return
+        }
+
+        do {
+            let controller = makeGameController()
+            controller.loadedBoard = try Board.deserialize(Data(contentsOf: url))
+            replaceGame(with: controller)
+        } catch {
+            showAlert("Invalid Board File", for: error)
+        }
+    }
+
+    private func showAlert(_ title: String, for error: any Error) {
+        let alert = NSAlert()
+        alert.messageText = title
+        alert.informativeText = error.localizedDescription
+        alert.runModal()
+    }
+
+    // MARK: - Replays
+
+    private func watch(_ replay: Replay) {
+        do {
+            let controller = makeGameController()
+            controller.replayGame = try replay.read()
+            replaceGame(with: controller)
+        } catch {
+            showAlert("Invalid Replay File", for: error)
+        }
+    }
+
+    @IBAction func watchReplay(_ sender: NSMenuItem) {
+        if let replay = gameScene?.replay { watch(replay) }
+    }
+
+    /// Goes back to normal play
+    @objc func closeReplay(_ sender: Any?) {
+        replaceGame(with: makeGameController())
     }
 
     @objc func shareReplay(_ sender: Any?) {
@@ -190,102 +239,14 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         }
     }
 
-    @IBAction func watchReplay(_ sender: NSMenuItem) {
-        if let replay = gameScene?.replay { watch(replay) }
-    }
-
-    @IBAction func openReplay(_ sender: NSMenuItem) {
-        guard let window = gameWindow else { return }
-
-        let openPanel = NSOpenPanel()
-        openPanel.allowedContentTypes = [.rawvf]
-        openPanel.directoryURL = Replay.folder
-
-        openPanel.beginSheetModal(for: window) { response in
-            if response == .OK, let url = openPanel.url { self.openFromURL(url) }
-        }
-    }
-
-    private func watch(_ replay: Replay) {
-        do {
-            let controller =
-                NSStoryboard.main.instantiateController(withIdentifier: "Main") as! ViewController
-            controller.replayGame = try replay.read()
-            gameWindow?.windowController?.contentViewController = controller
-            gameWindow?.makeKeyAndOrderFront(nil)
-        } catch {
-            let alert = NSAlert()
-            alert.messageText = "Invalid Replay File"
-            alert.informativeText = error.localizedDescription
-            alert.runModal()
-        }
-    }
-
-    @objc func closeReplay(_ sender: Any?) {
-        gameWindow?.windowController?.contentViewController =
-            NSStoryboard.main.instantiateController(withIdentifier: "Main") as! ViewController
-    }
-
-    @IBAction func openBoard(_ sender: NSMenuItem) {
-        guard let window = gameWindow else { return }
-
-        let openPanel = NSOpenPanel()
-        openPanel.allowedContentTypes = [.mbf]
-
-        openPanel.beginSheetModal(
-            for: window,
-            completionHandler: { num in
-                if num == .OK, let url = openPanel.url {
-                    self.openFromURL(url)
-                }
-            })
-    }
-
-    func application(_ application: NSApplication, open urls: [URL]) {
-        openFromURL(urls[0])
-    }
-
-    private func openFromURL(_ url: URL) {
-        // Handle replay files
-        if url.pathExtension.lowercased() == "rawvf" {
-            let content = (try? String(contentsOf: url, encoding: .utf8)) ?? ""
-            watch(Replay(fileName: url.lastPathComponent, content: content))
-            return
-        }
-
-        // Handle board files
-        guard let window = gameWindow,
-            let oldController = window.contentViewController as? ViewController,
-            let oldScene = oldController.getScene()
-        else { return }
-
-        do {
-            let loadedBoard = try Board.deserialize(Data(contentsOf: url))
-
-            oldScene.gameTimer.reset()
-
-            let controller =
-                NSStoryboard.main.instantiateController(withIdentifier: "Main") as! ViewController
-
-            controller.difficulty = "Loaded Custom"
-            controller.loadedBoard = loadedBoard
-
-            window.windowController?.contentViewController = controller
-            window.makeKeyAndOrderFront(nil)
-        } catch {
-            let alert = NSAlert()
-            alert.messageText = "Invalid Board File"
-            alert.informativeText = error.localizedDescription
-            alert.runModal()
-        }
-    }
+    // MARK: - Windows and links
 
     @IBAction func showSettings(_ sender: NSMenuItem) {
         settingsWindowController.showWindow(sender)
     }
 
     @IBAction func showStats(_ sender: NSMenuItem) {
-        (gameWindow?.windowController as? WindowController)?.toggleStatsWindow()
+        gameWindowController?.toggleStatsWindow()
     }
 
     @IBAction func showReleaseNotes(_ sender: NSMenuItem) {
@@ -303,16 +264,10 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     #endif
 
     private func setupKeepOnTopMenuItem() {
-        guard let windowMenu = NSApplication.shared.windowsMenu else { return }
-
-        // Avoid duplicate insertion if called more than once
-        if windowMenu.items.contains(where: { $0.action == #selector(toggleKeepOnTop(_:)) }) {
-            return
-        }
+        guard let windowMenu = NSApp.windowsMenu else { return }
 
         let item = NSMenuItem(title: "Keep on Top", action: #selector(toggleKeepOnTop(_:)), keyEquivalent: "")
 
-        item.target = self
         item.image = NSImage(systemSymbolName: "rectangle.badge.plus", accessibilityDescription: nil)
 
         windowMenu.addItem(.separator())
@@ -320,7 +275,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     @objc func toggleKeepOnTop(_ sender: NSMenuItem) {
-        guard let window = NSApplication.shared.keyWindow else { return }
+        guard let window = NSApp.keyWindow else { return }
         let shouldFloat = window.level != .floating
         window.level = shouldFloat ? .floating : .normal
         // Persist preference when toggling the main game window
@@ -331,14 +286,8 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 }
 
 extension UTType {
-    public static let mbf = UTType(exportedAs: "com.camerongoddard.Minesweeper.mbf")
-    public static let rawvf = UTType(exportedAs: "com.camerongoddard.Minesweeper.rawvf")
-}
-
-extension NSStoryboard {
-    static var main: NSStoryboard {
-        return NSStoryboard(name: "Main", bundle: nil)
-    }
+    static let mbf = UTType(exportedAs: "com.camerongoddard.Minesweeper.mbf")
+    static let rawvf = UTType(exportedAs: "com.camerongoddard.Minesweeper.rawvf")
 }
 
 extension AppDelegate: NSMenuItemValidation {
@@ -351,30 +300,23 @@ extension AppDelegate: NSMenuItemValidation {
     ]
 
     func validateMenuItem(_ menuItem: NSMenuItem) -> Bool {
-        // Don't change the game behind a sheet, or open another sheet after it
-        if gameWindow?.attachedSheet != nil, let action = menuItem.action, Self.gameActions.contains(action) {
-            return false
-        }
-        if menuItem.action == #selector(toggleKeepOnTop(_:)) {
-            if let window = NSApplication.shared.keyWindow {
-                menuItem.state = (window.level == .floating) ? .on : .off
-                return true
-            } else {
-                menuItem.state = .off
-                return false
-            }
-        }
-        if [#selector(watchReplay(_:)), #selector(saveReplay(_:)), #selector(shareReplay(_:))]
-            .contains(menuItem.action)
-        {
-            return gameScene?.replay != nil
-        }
-        if menuItem.action == #selector(newGame(_:)) {
+        guard let action = menuItem.action else { return true }
+
+        switch action {
+        case #selector(newGame(_:)):
             menuItem.state = menuItem.title == gameViewController?.difficulty ? .on : .off
-        }
-        if menuItem.action == #selector(customGame(_:)) {
+        case #selector(customGame(_:)):
             menuItem.state = gameViewController?.difficulty == "Custom" ? .on : .off
+        case #selector(watchReplay(_:)), #selector(saveReplay(_:)), #selector(shareReplay(_:)):
+            if gameScene?.replay == nil { return false }
+        case #selector(toggleKeepOnTop(_:)):
+            menuItem.state = NSApp.keyWindow?.level == .floating ? .on : .off
+            return NSApp.keyWindow != nil
+        default:
+            break
         }
-        return true
+
+        // Don't change the game behind a sheet, or open another sheet after it
+        return gameWindow?.attachedSheet == nil || !Self.gameActions.contains(action)
     }
 }

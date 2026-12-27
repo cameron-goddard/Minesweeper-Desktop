@@ -21,10 +21,13 @@ final class CustomGameSheetTests: MinesweeperUITestCase {
         let slider = sheet.sliders.firstMatch
 
         slider.adjust(toNormalizedSliderPosition: 0)
-        XCTAssertTrue(sheet.staticTexts["Difficulty: Easy"].waitForExistence(timeout: 3), "Expected Easy with no mines")
+        XCTAssertTrue(
+            sheet.staticTexts["Difficulty: Easy"].waitForExistence(timeout: 3), "Expected Easy with no mines")
 
         slider.adjust(toNormalizedSliderPosition: 0.5)
-        XCTAssertTrue(sheet.staticTexts["Difficulty: Hard"].waitForExistence(timeout: 3), "Expected Hard with half the tiles mined")
+        XCTAssertTrue(
+            sheet.staticTexts["Difficulty: Hard"].waitForExistence(timeout: 3),
+            "Expected Hard with half the tiles mined")
     }
 
     func testRandomButtonPopulatesRowsAndColumns() {
@@ -57,6 +60,7 @@ final class CustomGameSheetTests: MinesweeperUITestCase {
         waitForDisappearance(of: sheet)
         let newSize = mainWindow.frame.size
         XCTAssertGreaterThan(newSize.width, originalSize.width, "Window should widen for a 30 column board")
-        XCTAssertGreaterThan(newSize.height, originalSize.height, "Window should grow taller for a 20 row board")
+        XCTAssertGreaterThan(
+            newSize.height, originalSize.height, "Window should grow taller for a 20 row board")
     }
 }

@@ -29,8 +29,8 @@ import Testing
     /// Every tile's value, with the digits 0 to 8 for numbers and `*` for mines
     private func values(of board: Board) -> [String] {
         let digits: [Tile.Value: Character] = [
-            .Empty: "0", .One: "1", .Two: "2", .Three: "3", .Four: "4", .Five: "5", .Six: "6", .Seven: "7",
-            .Eight: "8", .Mine: "*",
+            .empty: "0", .one: "1", .two: "2", .three: "3", .four: "4", .five: "5", .six: "6", .seven: "7",
+            .eight: "8", .mine: "*",
         ]
         return (0..<board.rows).map { r in
             String((0..<board.cols).map { c in digits[board.tileAt(r: r, c: c)!.value] ?? "?" })
@@ -84,9 +84,9 @@ import Testing
             let (r, c) = board.minesLayout[0]
 
             #expect(!board.revealAt(r: r, c: c, isChord: false))
-            #expect(board.tileAt(r: r, c: c)?.state == .Uncovered)
+            #expect(board.tileAt(r: r, c: c)?.state == .uncovered)
             #expect(board.minesLayout.count == mines)
-            #expect(board.minesLayout.allSatisfy { board.tileAt(r: $0, c: $1)?.state == .Covered })
+            #expect(board.minesLayout.allSatisfy { board.tileAt(r: $0, c: $1)?.state == .covered })
             #expect(values(of: board) == expectedValues(of: board))
         }
     }
@@ -125,7 +125,7 @@ import Testing
         [2, 1, 0, 2, 0, 0, 1, 0],  // Nothing but mines
     ])
     func invalidBoardFilesAreRejected(bytes: [Int]) {
-        #expect(throws: NSError.self) { try Board.deserialize(Data(bytes.map { UInt8($0) })) }
+        #expect(throws: FileError.self) { try Board.deserialize(Data(bytes.map { UInt8($0) })) }
     }
 
     @Test func restartingKeepsEveryMineInPlace() {
@@ -154,14 +154,14 @@ import Testing
         let (rows, cols, mines) = (16, 16, 40)
         for (r, c) in [(0, 0), (rows / 2, cols / 2), (rows - 1, cols - 1)] {
             let board = makeRandomBoard(rows: rows, cols: cols, mines: mines)
-            board.setAt(r: 0, c: 1, state: .Flagged)
+            board.setAt(r: 0, c: 1, state: .flagged)
 
             #expect(board.generateNoGuess(r: r, c: c))
             #expect(board.isNoGuess)
             #expect(board.minesLayout.count == mines)
             #expect(values(of: board) == expectedValues(of: board))
-            #expect(board.tileAt(r: r, c: c)?.value == .Empty)
-            #expect(board.tileAt(r: 0, c: 1)?.state == .Flagged)
+            #expect(board.tileAt(r: r, c: c)?.value == .empty)
+            #expect(board.tileAt(r: 0, c: 1)?.state == .flagged)
 
             var solver = NoGuessBoard(rows: rows, cols: cols)
             for (r, c) in board.minesLayout { solver.isMine[r * cols + c] = true }
@@ -182,7 +182,7 @@ import Testing
     @Test func aBlankAreaIsSolvedOnceAllOfItIsOpen() {
         // The two flags split the blank area
         let board = makeBoard(["......*", "......."])
-        for r in 0..<2 { board.setAt(r: r, c: 2, state: .Flagged) }
+        for r in 0..<2 { board.setAt(r: r, c: 2, state: .flagged) }
         #expect(board.calculate3BV(solvedOnly: true) == 0)
 
         #expect(!board.revealAt(r: 0, c: 0, isChord: false))
@@ -222,6 +222,6 @@ import Testing
         "SquareSize: 0\nBoard:\n0*\n0 lc (0 0)", "Board:\n0*\nnan lc (0 0)",
     ])
     func replaysThatCannotBePlayedAreRejected(content: String) {
-        #expect(throws: NSError.self) { try Replay(fileName: "", content: content).read() }
+        #expect(throws: FileError.self) { try Replay(fileName: "", content: content).read() }
     }
 }

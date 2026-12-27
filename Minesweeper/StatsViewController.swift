@@ -8,23 +8,24 @@
 import Cocoa
 import OrderedCollections
 
-class StatsViewController: NSViewController {
+final class StatsViewController: NSViewController {
 
-    @IBOutlet weak var tableView: NSTableView!
-    @IBOutlet weak var timerField: NSTextField!
+    @IBOutlet private weak var tableView: NSTableView!
+    @IBOutlet private weak var timerField: NSTextField!
 
-    var stats: OrderedDictionary = [
-        "3BV": 0,
+    private(set) var stats: OrderedDictionary = [
+        "3BV": 0.0,
         "3BV/s": 0.0,
-        "Left": 0,
-        "Right": 0,
-        "Middle": 0,
-        "Estimated": 0,
+        "Left": 0.0,
+        "Right": 0.0,
+        "Middle": 0.0,
+        "Estimated": 0.0,
     ]
 
-    var revealStats: Bool = false
-    var elapsedTime: TimeInterval = 0
-    var total3BV: Int = 0
+    /// Whether to show the stats that would give something away during a game
+    private(set) var revealStats = false
+    private(set) var total3BV = 0
+    private var elapsedTime: TimeInterval = 0
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -34,22 +35,22 @@ class StatsViewController: NSViewController {
         view.layer?.backgroundColor = NSColor(white: 30 / 255, alpha: 1).cgColor
 
         NotificationCenter.default.addObserver(
-            self, selector: #selector(self.updateStat(_:)), name: .updateStat, object: nil)
+            self, selector: #selector(updateStat(_:)), name: .updateStat, object: nil)
         NotificationCenter.default.addObserver(
-            self, selector: #selector(self.resetStats(_:)), name: .resetStats, object: nil)
+            self, selector: #selector(resetStats), name: .resetStats, object: nil)
         NotificationCenter.default.addObserver(
-            self, selector: #selector(self.revealStats(_:)), name: .revealStats, object: nil)
+            self, selector: #selector(revealStats(_:)), name: .revealStats, object: nil)
     }
 
     /// Adds to a click count
-    @objc func updateStat(_ notification: Notification) {
+    @objc private func updateStat(_ notification: Notification) {
         for (name, change) in notification.userInfo as! [String: Int] {
             stats[name]! += Double(change)
         }
         tableView.reloadData()
     }
 
-    @objc func revealStats(_ notification: Notification) {
+    @objc private func revealStats(_ notification: Notification) {
         let info = notification.userInfo as! [String: Int]
         let solved3BV = Double(info["Solved3BV"]!)
         total3BV = info["Total3BV"]!
@@ -62,13 +63,24 @@ class StatsViewController: NSViewController {
         tableView.reloadData()
     }
 
-    @objc func resetStats(_: Notification) {
-        for i in 0..<stats.values.count {
-            stats.values[i] = 0
-        }
-
+    @objc private func resetStats() {
+        for name in stats.keys { stats[name] = 0 }
         revealStats = false
         tableView.reloadData()
+    }
+
+    /// The text to show for a stat
+    private func text(for name: String, value: Double) -> String {
+        switch name {
+        case "3BV":
+            return revealStats ? "\(Int(value))/\(total3BV)" : "•/•"
+        case "3BV/s", "Estimated":
+            guard revealStats else { return "•••" }
+            guard value.isFinite else { return "–" }
+            return name == "Estimated" ? GameTimer.format(value) : String(format: "%.2f", value)
+        default:
+            return "\(Int(value))"
+        }
     }
 }
 
@@ -76,59 +88,23 @@ extension StatsViewController: GameTimerDelegate {
 
     func updateTime(_ time: TimeInterval) {
         elapsedTime = time
-        timerField.stringValue = GameTimer.format(elapsedTime)
+        timerField.stringValue = GameTimer.format(time)
     }
-
 }
 
-extension StatsViewController: NSTableViewDataSource {
+extension StatsViewController: NSTableViewDataSource, NSTableViewDelegate {
+
     func numberOfRows(in tableView: NSTableView) -> Int {
-        return stats.count
+        stats.count
     }
 
     func tableView(_ tableView: NSTableView, viewFor tableColumn: NSTableColumn?, row: Int) -> NSView? {
-        if tableColumn == tableView.tableColumns[0] {
-            guard
-                let statsLabelCell = tableView.makeView(
-                    withIdentifier: .init(rawValue: "statsLabelCell"),
-                    owner: self) as? NSTableCellView
-            else { return nil }
-            statsLabelCell.textField!.stringValue = stats.elements[row].key
-            return statsLabelCell
-        } else {
-            guard
-                let statsValueCell = tableView.makeView(
-                    withIdentifier: .init(rawValue: "statsValueCell"),
-                    owner: self) as? NSTableCellView
-            else { return nil }
+        let (name, value) = stats.elements[row]
+        let isLabel = tableColumn == tableView.tableColumns[0]
 
-            switch stats.elements[row].key {
-            case "3BV":
-                if revealStats {
-                    statsValueCell.textField!.stringValue =
-                        "\(Int(stats.elements[row].value))/\(total3BV)"
-                } else {
-                    statsValueCell.textField!.stringValue = "•/•"
-                }
-            case "3BV/s", "Estimated":
-                if revealStats {
-                    let (name, value) = stats.elements[row]
-                    let text = name == "Estimated" ? GameTimer.format(value) : String(format: "%.2f", value)
-                    // A game that took no time or solved nothing has no speed to show
-                    statsValueCell.textField!.stringValue = value.isFinite ? text : "–"
-                } else {
-                    statsValueCell.textField!.stringValue = "•••"
-                }
-            case "Left", "Middle", "Right":
-                statsValueCell.textField!.stringValue = "\(Int(stats.elements[row].value))"
-            default: break
-            }
-
-            return statsValueCell
-        }
+        let identifier = NSUserInterfaceItemIdentifier(isLabel ? "statsLabelCell" : "statsValueCell")
+        let cell = tableView.makeView(withIdentifier: identifier, owner: self) as? NSTableCellView
+        cell?.textField?.stringValue = isLabel ? name : text(for: name, value: value)
+        return cell
     }
-}
-
-extension StatsViewController: NSTableViewDelegate {
-
 }

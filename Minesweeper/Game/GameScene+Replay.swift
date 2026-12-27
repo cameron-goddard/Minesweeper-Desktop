@@ -57,7 +57,7 @@ struct Replay {
         }
         // Tiles are 16 pixels wide unless the file says otherwise
         let tileSize = value(for: "SquareSize").flatMap(Double.init) ?? 16
-        guard tileSize >= 1 else { throw NSError.invalidReplayError() }
+        guard tileSize >= 1 else { throw FileError.invalidReplay }
 
         // Turn lines into Events. Skip lines that aren't mouse events
         let events = lines.dropFirst(header.count + 1 + board.count).compactMap { line -> Event? in
@@ -81,11 +81,11 @@ struct Replay {
         guard Board.sizes.contains(rows), Board.sizes.contains(cols),
             board.allSatisfy({ $0.count == cols }), minesLayout.count < rows * cols,
             let start = events.map(\.time).min(), let end = events.map(\.time).max()
-        else { throw NSError.invalidReplayError() }
+        else { throw FileError.invalidReplay }
 
         return Game(
-            replay: self, player: value(for: "Player") ?? "", rows: rows, cols: cols, minesLayout: minesLayout,
-            enableMarks: value(for: "Marks")?.lowercased() == "on", events: events,
+            replay: self, player: value(for: "Player") ?? "", rows: rows, cols: cols,
+            minesLayout: minesLayout, enableMarks: value(for: "Marks")?.lowercased() == "on", events: events,
             times: start...max(end, start + 0.01))
     }
 
@@ -180,7 +180,7 @@ extension GameScene {
             Time: \(GameTimer.format(time, decimals: 3))
             BBBV: \(total3BV)
             Timestamp: \(Int(Date.now.timeIntervalSince1970 - time))
-            Status: \(gameState)
+            Status: \(gameState == .won ? "Won" : "Lost")
             Mode: \(board.loadedBoard ? "UPK" : "Classic")
             Keybind: \(usedKeyboard ? 1 : 0)
             Board:

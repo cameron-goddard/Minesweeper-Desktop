@@ -155,29 +155,29 @@ extension Trait where Self == ConditionTrait {
         #expect(pressedTiles.isEmpty)
 
         send(.leftMouseUp, .tile(3, 4))
-        #expect(scene.gameState == .Unstarted)
+        #expect(scene.gameState == .unstarted)
         #expect(scene.board.revealedTiles == 0)
-        #expect(scene.mainButton.state == .Happy)
+        #expect(scene.mainButton.state == .happy)
     }
 
     @Test func lettingGoOfTheMainButtonElsewhereDoesNotLeaveItPressed() {
         send(.leftMouseDown, .mainButton)
-        #expect(scene.mainButton.state == .HappyPressed)
+        #expect(scene.mainButton.state == .happyPressed)
         send(.leftMouseUp, .leftBorder)
-        #expect(scene.mainButton.state == .Happy)
+        #expect(scene.mainButton.state == .happy)
 
         // After a loss, the face goes back to showing the loss
         click(.tile(0, 0))
-        #expect(scene.gameState == .Lost)
+        #expect(scene.gameState == .lost)
         send(.leftMouseDown, .mainButton)
         send(.leftMouseUp, .tile(3, 3))
-        #expect(scene.mainButton.state == .Dead)
+        #expect(scene.mainButton.state == .dead)
     }
 
     @Test func clickingTheMainButtonStartsANewGame() {
         click(.tile(1, 1))
         click(.mainButton)
-        #expect(scene.gameState == .Unstarted)
+        #expect(scene.gameState == .unstarted)
     }
 
     @Test(arguments: [Location.tile(3, 3), .leftBorder])
@@ -187,9 +187,9 @@ extension Trait where Self == ConditionTrait {
         send(.leftMouseDown, start)
         send(.leftMouseDragged, .mainButton)
         send(.leftMouseUp, .mainButton)
-        #expect(scene.gameState == .InProgress)
+        #expect(scene.gameState == .inProgress)
         #expect(scene.board.revealedTiles == 1)
-        #expect(scene.mainButton.state == .Happy)
+        #expect(scene.mainButton.state == .happy)
         #expect(pressedTiles.isEmpty)
         scene.gameTimer.stop()
     }
@@ -200,11 +200,11 @@ extension Trait where Self == ConditionTrait {
         click(.tile(3, 3))
         send(.leftMouseDown, .tile(0, 0))
         send(.leftMouseUp, .tile(0, 0), at: 73)
-        #expect(scene.mainButton.state == .Dead)
+        #expect(scene.mainButton.state == .dead)
 
         scene.newGame(restart: true)
-        #expect(scene.gameState == .Unstarted)
-        #expect(scene.mainButton.state == .Happy)
+        #expect(scene.gameState == .unstarted)
+        #expect(scene.mainButton.state == .happy)
         #expect(scene.gameTimer.elapsedTime == 0)
         #expect(scene.mineCounter.mines == scene.mines)
         #expect(clicks(in: stats) == [0, 0, 0])
@@ -228,9 +228,9 @@ extension Trait where Self == ConditionTrait {
         send(.leftMouseDown, .tile(0, 0), at: 112)
         send(.leftMouseUp, .tile(0, 0), at: 112.345)
 
-        #expect(scene.gameState == .Lost)
+        #expect(scene.gameState == .lost)
         #expect(abs(scene.gameTimer.elapsedTime - 12.345) < 0.000_001)
-        #expect(scene.gameTimer.gameTimer.isValid == false)
+        #expect(scene.gameTimer.timer == nil)
     }
 
     @Test(.needsFlags) func aFinishedGameHasAReplay() throws {
@@ -274,16 +274,16 @@ extension Trait where Self == ConditionTrait {
         // Watching it ends the same way, and going back undoes that
         let playback = ReplayScene(size: scene.size, scale: 1, game: try replay.read())
         playback.seek(to: 12.345)
-        #expect(playback.gameState == .Lost)
+        #expect(playback.gameState == .lost)
         #expect(playback.gameTimer.elapsedTime == 12.345)
         let stats = openStats()
         playback.gameTimer.delegate = stats
         playback.seek(to: 5)
         #expect(stats.revealStats)
         #expect(stats.total3BV == 2)
-        #expect(playback.gameState == .InProgress)
+        #expect(playback.gameState == .inProgress)
         #expect(playback.board.revealedTiles == 1)
-        #expect(playback.board.tileAt(r: 0, c: 1)?.state == .Flagged)
+        #expect(playback.board.tileAt(r: 0, c: 1)?.state == .flagged)
 
         // The clicks ended at -1.5, 0, 1 and 12.345
         playback.skip(forward: false)
@@ -295,26 +295,26 @@ extension Trait where Self == ConditionTrait {
         #expect(playback.time == 12.345)
     }
 
-    @Test(.needsFlags) func keysUseThePointerUntilATileIsSelected() {
+    @Test(.needsFlags) func keysUseThePointerUntilATileIsHighlighted() {
         window.pointer = windowPoint(for: .leftBorder)
         press(.reveal)
         #expect(scene.replayEvents.isEmpty)
 
         window.pointer = windowPoint(for: .tile(1, 1))
         press(.reveal)
-        #expect(state(1, 1) == .Uncovered)
+        #expect(state(1, 1) == .uncovered)
 
         // The arrow keys select the middle tile first
         press(.moveUp)
         press(.flag)
-        #expect(state(4, 4) == .Flagged)
+        #expect(state(4, 4) == .flagged)
 
-        // Moving the pointer hides the selection, which doesn't get in the way of the tile below it
+        // Moving the pointer hides the highlight, which doesn't get in the way of the tile below it
         press(.moveUp)
         window.pointer = windowPoint(for: .tile(3, 4))
         send(.mouseMoved, .tile(3, 4))
         press(.flag)
-        #expect(state(3, 4) == .Flagged)
+        #expect(state(3, 4) == .flagged)
 
         let positions = scene.replayEvents.map { [$0.y / 16, $0.x / 16] }
         #expect(positions == [[1, 1], [1, 1], [4, 4], [4, 4], [3, 4], [3, 4], [3, 4]])
@@ -332,17 +332,17 @@ extension Trait where Self == ConditionTrait {
     @Test func draggingBetweenTilesRevealsOnlyTheLast() {
         send(.leftMouseDown, .tile(1, 1))
         #expect(pressedTiles == [[1, 1]])
-        #expect(scene.mainButton.state == .Cautious)
+        #expect(scene.mainButton.state == .cautious)
 
         send(.leftMouseDragged, .tile(1, 2))
         send(.leftMouseDragged, .tile(1, 2))
         #expect(pressedTiles == [[1, 2]])
 
         send(.leftMouseUp, .tile(1, 2))
-        #expect(state(1, 1) == .Covered)
-        #expect(state(1, 2) == .Uncovered)
+        #expect(state(1, 1) == .covered)
+        #expect(state(1, 2) == .uncovered)
         #expect(scene.board.revealedTiles == 1)
-        #expect(scene.gameState == .InProgress)
+        #expect(scene.gameState == .inProgress)
         scene.gameTimer.stop()
     }
 
@@ -357,8 +357,8 @@ extension Trait where Self == ConditionTrait {
 
         // The chord opens the blank area
         send(.leftMouseUp, .tile(1, 1), modifiers: .command)
-        #expect(state(3, 3) == .Uncovered)
-        #expect(scene.gameState == .InProgress)
+        #expect(state(3, 3) == .uncovered)
+        #expect(scene.gameState == .inProgress)
         #expect(pressedTiles.isEmpty)
         scene.gameTimer.stop()
     }
@@ -372,8 +372,8 @@ extension Trait where Self == ConditionTrait {
         send(.leftMouseDown, .tile(1, 1))
         #expect(pressedTiles.isEmpty)
         send(.leftMouseUp, .tile(1, 1))
-        #expect(state(1, 1) == .Flagged)
-        #expect(scene.gameState == .Unstarted)
+        #expect(state(1, 1) == .flagged)
+        #expect(scene.gameState == .unstarted)
         #expect(scene.mineCounter.mines == scene.mines - 1)
 
         // It's still a click, just a wasted one
@@ -384,9 +384,9 @@ extension Trait where Self == ConditionTrait {
         // A number and a blank, both safe
         let flags = [(1, 2), (3, 3)]
         for (r, c) in flags { scene.toggleFlag(r: r, c: c) }
-        scene.board.setAt(r: 5, c: 3, state: .Question)
+        scene.board.setAt(r: 5, c: 3, state: .question)
         click(.tile(4, 1))
-        for (r, c) in flags { #expect(state(r, c) == .Flagged) }
+        for (r, c) in flags { #expect(state(r, c) == .flagged) }
         #expect(scene.board.revealedTiles == 50)
         #expect(scene.mineCounter.mines == scene.mines - 2)
         scene.gameTimer.stop()
@@ -420,7 +420,7 @@ extension Trait where Self == ConditionTrait {
         send(first == .leftMouseDown ? .rightMouseDown : .leftMouseDown, .tile(1, 1))
         send(.leftMouseUp, .tile(1, 1))
         send(.rightMouseUp, .tile(1, 1))
-        #expect(state(3, 3) == .Uncovered)
+        #expect(state(3, 3) == .uncovered)
         scene.gameTimer.stop()
     }
 
@@ -448,8 +448,8 @@ extension Trait where Self == ConditionTrait {
         #expect(pressedTiles == [[1, 0], [1, 2], [2, 0], [2, 1], [2, 2]])
         click(.tile(7, 7))  // The other buttons do nothing until it's let go
         send(.otherMouseUp, .tile(1, 1))
-        #expect(state(7, 7) == .Covered)
-        #expect(state(3, 3) == .Uncovered)
+        #expect(state(7, 7) == .covered)
+        #expect(state(3, 3) == .uncovered)
         #expect(scene.mousePress == .none)
         scene.gameTimer.stop()
     }
@@ -460,7 +460,7 @@ extension Trait where Self == ConditionTrait {
         send(.rightMouseDown, .tile(3, 3))
         send(firstUp, .tile(3, 3))
         send(firstUp == .rightMouseUp ? .otherMouseUp : .rightMouseUp, .tile(3, 3))
-        #expect(state(3, 3) == .Covered)
+        #expect(state(3, 3) == .covered)
         #expect(scene.mousePress == .none)
         scene.gameTimer.stop()
     }
@@ -481,8 +481,8 @@ extension Trait where Self == ConditionTrait {
         send(.rightMouseDown, .tile(1, 1))
         send(firstUp, .tile(1, 1))
         send(firstUp == .leftMouseUp ? .rightMouseUp : .leftMouseUp, .tile(1, 1))
-        #expect(scene.gameState == .Lost)
-        #expect(scene.mainButton.state == .Dead)
+        #expect(scene.gameState == .lost)
+        #expect(scene.mainButton.state == .dead)
     }
 
     @Test(.needsChording) func chordingOnACoveredTileDoesNothing() {
@@ -491,7 +491,7 @@ extension Trait where Self == ConditionTrait {
             send(.leftMouseDown, location, modifiers: .command)
             send(.leftMouseUp, location, modifiers: .command)
         }
-        #expect(state(1, 1) == .Covered)
+        #expect(state(1, 1) == .covered)
         #expect(scene.board.revealedTiles == 0)
         #expect(scene.mineCounter.mines == scene.mines - 3)
         #expect(pressedTiles.isEmpty)
@@ -503,11 +503,11 @@ extension Trait where Self == ConditionTrait {
         for (r, c) in [(0, 0), (0, 1), (1, 0)] { scene.toggleFlag(r: r, c: c) }
 
         // This is the third mine, so opening it loses
-        scene.board.setAt(r: 0, c: 2, state: .Question)
+        scene.board.setAt(r: 0, c: 2, state: .question)
         send(.otherMouseDown, .tile(1, 1))
         send(.otherMouseUp, .tile(1, 1))
-        #expect(state(0, 2) == .Uncovered)
-        #expect(scene.gameState == .Lost)
+        #expect(state(0, 2) == .uncovered)
+        #expect(scene.gameState == .lost)
         scene.gameTimer.stop()
     }
 
@@ -515,7 +515,7 @@ extension Trait where Self == ConditionTrait {
         let stats = openStats()
         send(.otherMouseDown, .tile(1, 1))
         send(.otherMouseUp, .tile(1, 1))
-        #expect(scene.gameState == .Unstarted)
+        #expect(scene.gameState == .unstarted)
         #expect(clicks(in: stats) == [0, 0, 1])
         scene.gameTimer.stop()
     }
@@ -545,7 +545,7 @@ extension Trait where Self == ConditionTrait {
         send(first, .tile(1, 1))
         send(first == .leftMouseDown ? .rightMouseDown : .leftMouseDown, .tile(1, 1))
         send(firstUp, .tile(1, 1))
-        #expect(state(3, 3) == .Uncovered)
+        #expect(state(3, 3) == .uncovered)
         let revealed = scene.board.revealedTiles
 
         // Letting go of the other button does nothing, even over a covered tile
@@ -565,7 +565,7 @@ extension Trait where Self == ConditionTrait {
         send(.rightMouseDragged, .tile(1, 1))
         send(.leftMouseDown, .tile(1, 1))
         send(.leftMouseUp, .tile(1, 1))
-        #expect(state(3, 3) == .Uncovered)
+        #expect(state(3, 3) == .uncovered)
         #expect(clicks(in: stats) == [1, 3, 1])
         scene.gameTimer.stop()
     }
@@ -585,8 +585,8 @@ extension Trait where Self == ConditionTrait {
         scene.toggleFlag(r: 0, c: 0)
         click(.tile(7, 7))
 
-        #expect(scene.gameState == .Won)
-        #expect(scene.mainButton.state == .Cool)
+        #expect(scene.gameState == .won)
+        #expect(scene.mainButton.state == .cool)
         #expect(scene.mineCounter.mines == 0)
         #expect(clicks(in: stats) == [3, 1, 0])
         #expect(stats.stats["3BV"] == 2)
@@ -599,7 +599,7 @@ extension Trait where Self == ConditionTrait {
         send(.leftMouseDown, .tile(0, 0))
         send(.leftMouseUp, .tile(0, 0), at: 20)
 
-        #expect(scene.gameState == .Lost)
+        #expect(scene.gameState == .lost)
         #expect(stats.stats["3BV"] == 1)
         #expect(stats.total3BV == 2)
         #expect(stats.stats["3BV/s"] == 1 / 20.0)

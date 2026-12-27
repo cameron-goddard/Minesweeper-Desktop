@@ -5,7 +5,6 @@
 //  Created by Cameron Goddard on 6/13/22.
 //
 
-import Defaults
 import SpriteKit
 
 extension GameScene {
@@ -13,8 +12,8 @@ extension GameScene {
     // MARK: - Left button
 
     override func mouseDown(with event: NSEvent) {
-        selection = .none
-        if isMainButton(event) { mainButton.set(state: .HappyPressed) }
+        highlight = nil
+        if isMainButton(event) { mainButton.set(state: .happyPressed) }
         if gameState.isFinished { return }
 
         switch mousePress {
@@ -46,7 +45,7 @@ extension GameScene {
 
     override func mouseUp(with event: NSEvent) {
         // The main button only counts as clicked if the press started on it
-        let clickedMainButton = isMainButton(event) && mainButton.state == .HappyPressed
+        let clickedMainButton = isMainButton(event) && mainButton.state == .happyPressed
         if clickedMainButton { newGame() }
 
         switch mousePress {
@@ -54,14 +53,14 @@ extension GameScene {
         case .chordReleased:
             record(.leftUp, with: event)
             mousePress = .none
-        case .none, .right, .middle: updateFace()
+        case .none, .right, .middle: updateMainButton()
         }
     }
 
     // MARK: - Right button
 
     override func rightMouseDown(with event: NSEvent) {
-        selection = .none
+        highlight = nil
         if gameState.isFinished { return }
 
         let tile = tile(under: event)
@@ -83,7 +82,7 @@ extension GameScene {
             record(.leftDown, with: event)
         case .none, .right:
             record(.rightDown, with: event)
-            mousePress = .right(wasted: tile?.state == .Uncovered)
+            mousePress = .right(wasted: tile?.state == .uncovered)
         }
         if let tile { toggleFlag(r: tile.r, c: tile.c) }
     }
@@ -105,7 +104,7 @@ extension GameScene {
     // MARK: - Middle button
 
     override func otherMouseDown(with event: NSEvent) {
-        selection = .none
+        highlight = nil
         guard event.buttonNumber == 2, enableChords, !gameState.isFinished,
             let tile = tile(under: event)
         else { return }
@@ -126,21 +125,21 @@ extension GameScene {
     // MARK: - Movement
 
     override func mouseMoved(with event: NSEvent) {
-        selection = .none
-        if gameState == .InProgress { record(.move, with: event) }
+        highlight = nil
+        if gameState == .inProgress { record(.move, with: event) }
     }
 
     // MARK: - Presses
 
     /// Draws a tile as pressed, along with its neighbors for a chord, and raises the ones that were before
     func press(_ tile: Tile?) {
-        if let pressedTile { board.adjacentRaiseAt(r: pressedTile.r, c: pressedTile.c) }
+        if let pressedTile { board.raiseTiles(around: pressedTile) }
         pressedTile = tile
 
         guard let tile else { return }
-        mainButton.set(state: .Cautious)
-        tile.pressed()
-        if mousePress != .left { board.adjacentPressAt(r: tile.r, c: tile.c) }
+        mainButton.set(state: .cautious)
+        tile.press()
+        if mousePress != .left { board.pressTiles(around: tile) }
     }
 
     /// Moves a press to the tile now under the pointer
@@ -164,7 +163,7 @@ extension GameScene {
         let startedOnTile = pressedTile != nil
         mousePress = mousePress == .chord(bothButtons: true) ? .chordReleased : .none
         press(nil)
-        updateFace()
+        updateMainButton()
 
         if startedOnTile, !gameState.isFinished, let tile {
             revealTile(r: tile.r, c: tile.c, isChord: isChord, at: time)
@@ -172,11 +171,11 @@ extension GameScene {
     }
 
     /// Shows the face for the state of the game, once the mouse isn't pressing anything
-    func updateFace() {
+    func updateMainButton() {
         switch gameState {
-        case .Won: mainButton.set(state: .Cool)
-        case .Lost: mainButton.set(state: .Dead)
-        default: mainButton.set(state: .Happy)
+        case .won: mainButton.set(state: .cool)
+        case .lost: mainButton.set(state: .dead)
+        default: mainButton.set(state: .happy)
         }
     }
 

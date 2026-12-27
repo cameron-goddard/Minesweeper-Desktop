@@ -9,48 +9,46 @@ import Cocoa
 import Defaults
 import SwiftUI
 
-class WindowController: NSWindowController {
+final class WindowController: NSWindowController {
 
     // There is a bug in the way macOS handles adding to NSMenu, see updateThemesMenu
-    let themesItem: NSMenuToolbarItem = {
+    private let themesItem: NSMenuToolbarItem = {
         let item = NSMenuToolbarItem(.toolbarThemesMenuItem, label: "Themes", symbol: "paintbrush")
         item.showsIndicator = false
         return item
     }()
 
-    private var statsWC: NSWindowController = {
+    private let statsPanel: NSPanel = {
         let controller =
-            NSStoryboard.main.instantiateController(withIdentifier: "Stats") as! NSWindowController
+            NSStoryboard.main!.instantiateController(withIdentifier: "Stats") as! NSWindowController
         let panel = controller.window as! NSPanel
         panel.becomesKeyOnlyIfNeeded = true
-        return controller
+        return panel
     }()
+
+    private var statsViewController: StatsViewController? {
+        statsPanel.contentViewController as? StatsViewController
+    }
 
     /// The controls for the replay being watched, if any
     private var replayPanel: NSPanel?
 
     private var appearanceObservation: NSKeyValueObservation?
 
-    var viewController: ViewController {
-        self.contentViewController as! ViewController
+    private var gameScene: GameScene? {
+        (contentViewController as? ViewController)?.scene
     }
 
     override var contentViewController: NSViewController? {
         willSet {
             // Invalidate the game timer before the view controller is killed
-            if let gameScene = viewController.getScene() {
-                gameScene.gameTimer.stop()
-            }
+            gameScene?.gameTimer.stop()
         }
         didSet {
             // Reset the game timer and all stats when a new view controller is created
-            if let statsVC = statsWC.contentViewController as? StatsViewController {
-                if let gameScene = viewController.getScene() {
-                    gameScene.gameTimer.delegate = statsVC
-                    gameScene.gameTimer.reset()
-                    NotificationCenter.default.post(name: .resetStats, object: nil)
-                }
-            }
+            gameScene?.gameTimer.delegate = statsViewController
+            gameScene?.gameTimer.reset()
+            NotificationCenter.default.post(name: .resetStats, object: nil)
             updateReplayPanel()
         }
     }
@@ -58,13 +56,12 @@ class WindowController: NSWindowController {
     override func windowDidLoad() {
         super.windowDidLoad()
 
-        viewController.getScene()?.gameTimer.delegate = statsWC.contentViewController as? StatsViewController
+        gameScene?.gameTimer.delegate = statsViewController
 
         NotificationCenter.default.addObserver(
-            self, selector: #selector(self.updateFavorites(_:)), name: .updateFavorites,
-            object: nil)
+            self, selector: #selector(updateThemesMenu), name: .updateFavorites, object: nil)
         NotificationCenter.default.addObserver(
-            self, selector: #selector(self.setTheme(notification:)), name: .setTheme, object: nil)
+            self, selector: #selector(setTheme(notification:)), name: .setTheme, object: nil)
 
         appearanceObservation = NSApp.observe(\.effectiveAppearance, options: .initial) { [weak self] _, _ in
             MainActor.assumeIsolated { self?.appearanceChanged() }
@@ -75,20 +72,11 @@ class WindowController: NSWindowController {
             zoomButton.action = #selector(zoomButtonClicked(_:))
         }
 
-        // Apply persisted "Keep on Top" preference
-        if Defaults[.General.keepOnTop] {
-            window?.level = .floating
-        } else {
-            window?.level = .normal
-        }
+        window?.level = Defaults[.General.keepOnTop] ? .floating : .normal
     }
 
-    @objc func zoomButtonClicked(_ sender: Any?) {
-        if Defaults[.General.scale] != 2 {
-            Defaults[.General.scale] = 2
-        } else {
-            Defaults[.General.scale] = 1.5
-        }
+    @objc private func zoomButtonClicked(_ sender: Any?) {
+        Defaults[.General.scale] = Defaults[.General.scale] == 2 ? 1.5 : 2
         NotificationCenter.default.post(name: .setScale, object: nil)
     }
 
@@ -103,20 +91,20 @@ class WindowController: NSWindowController {
     }
 
     @objc func toggleStatsWindow() {
-        guard let window, let panel = statsWC.window else { return }
+        guard let window else { return }
 
-        if panel.isVisible {
-            panel.close()
+        if statsPanel.isVisible {
+            statsPanel.close()
         } else {
             // Open from the right, or to the left if there's no room
             if let screen = (window.screen ?? .main)?.visibleFrame {
-                let rightmost = screen.maxX - panel.frame.width
+                let rightmost = screen.maxX - statsPanel.frame.width
                 var x = window.frame.maxX + 25
-                if x > rightmost { x = window.frame.minX - 25 - panel.frame.width }
+                if x > rightmost { x = window.frame.minX - 25 - statsPanel.frame.width }
                 if x < screen.minX { x = rightmost }
-                panel.setFrameTopLeftPoint(NSPoint(x: x, y: window.frame.maxY))
+                statsPanel.setFrameTopLeftPoint(NSPoint(x: x, y: window.frame.maxY))
             }
-            panel.orderFront(self)
+            statsPanel.orderFront(self)
         }
     }
 
@@ -124,7 +112,7 @@ class WindowController: NSWindowController {
     private func updateReplayPanel() {
         replayPanel?.close()
         replayPanel = nil
-        guard let scene = viewController.getScene() as? ReplayScene, let window else { return }
+        guard let scene = gameScene as? ReplayScene, let window else { return }
 
         let controls = NSHostingController(rootView: ReplayControlsView(scene: scene))
         controls.safeAreaRegions = []
@@ -137,7 +125,6 @@ class WindowController: NSWindowController {
         panel.isFloatingPanel = true
         panel.hidesOnDeactivate = false
         panel.becomesKeyOnlyIfNeeded = true
-        panel.isReleasedWhenClosed = false
 
         // Both windows get their sizes from their contents, so lay those out first
         window.layoutIfNeeded()
@@ -151,54 +138,43 @@ class WindowController: NSWindowController {
         scene.togglePlaying()
     }
 
-    @objc func setTheme(sender: NSMenuItem) {
+    @objc private func setTheme(sender: NSMenuItem) {
         applyTheme(named: sender.title)
     }
 
-    @objc func setTheme(notification: Notification) {
+    @objc private func setTheme(notification: Notification) {
         applyTheme(named: notification.object as! String)
     }
 
     private func applyTheme(named name: String) {
         ThemeManager.shared.setCurrent(with: name)
         Defaults[.Themes.theme] = name
-        viewController.getScene()?.updateTextures()
+        gameScene?.updateTextures()
         updateThemesMenu()
     }
 
-    @objc func updateFavorites(_: Notification) {
-        updateThemesMenu()
-    }
-
-    func updateThemesMenu() {
+    /// Lists favorited themes, then the current one if it isn't a favorite
+    @objc private func updateThemesMenu() {
         // There is a bug in the way macOS handles menu updates. When it is fixed,
-        // this method should probably just modify the existing menu instead of copying it
-        let tempMenu = NSMenu()
-        tempMenu.autoenablesItems = false
+        // this method should probably just modify the existing menu instead of replacing it
+        let menu = NSMenu()
+        let current = ThemeManager.shared.current
 
-        let titleItem = tempMenu.addItem(withTitle: "Themes", action: nil, keyEquivalent: "")
-        titleItem.isEnabled = false
-        let font = NSFont.systemFont(ofSize: 11, weight: .semibold)
-        titleItem.attributedTitle = NSAttributedString(string: "Themes", attributes: [.font: font])
-
-        for theme in ThemeManager.shared.themes {
-            if Defaults[.Themes.favorites].contains(theme.name) {
-                let menuItem = tempMenu.addItem(
-                    withTitle: theme.name, action: #selector(setTheme(sender:)), keyEquivalent: "")
-                if ThemeManager.shared.current == ThemeManager.shared.theme(with: theme.name) {
-                    menuItem.state = .on
-                }
-            }
+        func add(_ theme: Theme) {
+            let item = menu.addItem(
+                withTitle: theme.name, action: #selector(setTheme(sender:)), keyEquivalent: "")
+            item.target = self
+            item.state = theme == current ? .on : .off
         }
-        if !ThemeManager.shared.current.isFavorite {
-            tempMenu.addItem(.separator())
-            let menuItem = tempMenu.addItem(
-                withTitle: ThemeManager.shared.current.name, action: #selector(setTheme(sender:)),
-                keyEquivalent: "")
-            menuItem.state = .on
+
+        menu.addItem(.sectionHeader(title: "Themes"))
+        for theme in ThemeManager.shared.themes where theme.isFavorite { add(theme) }
+        if !current.isFavorite {
+            menu.addItem(.separator())
+            add(current)
         }
         //themesMenu.addItem(.init(title: "Show All...", action: nil, keyEquivalent: ""))
-        themesItem.menu = tempMenu
+        themesItem.menu = menu
     }
 }
 
@@ -241,7 +217,7 @@ extension WindowController: NSToolbarDelegate {
         }
 
         menu.addItem(.sectionHeader(title: "Difficulty"))
-        for difficulty in ["Beginner", "Intermediate", "Hard"] {
+        for difficulty in GameScene.defaultDifficulties {
             add(difficulty, #selector(AppDelegate.newGame(_:)))
         }
         add("Custom…", #selector(AppDelegate.customGame(_:)))

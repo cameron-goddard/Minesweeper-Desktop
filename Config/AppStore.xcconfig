@@ -1,0 +1,6 @@
+#include "Shared.xcconfig"
+
+INFOPLIST_FILE = Minesweeper/Info-AppStore.plist
+INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO
+CODE_SIGN_ENTITLEMENTS = Minesweeper/Minesweeper-AppStore.entitlements
+SWIFT_ACTIVE_COMPILATION_CONDITIONS = $(inherited) APP_STORE

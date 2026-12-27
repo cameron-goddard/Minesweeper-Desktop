@@ -59,6 +59,49 @@
 		ACB8000000000000000000B2 /* GameScene+Replay.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACB8000000000000000000B1 /* GameScene+Replay.swift */; };
 		ACB8000000000000000000C2 /* ReplayScene.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACB8000000000000000000C1 /* ReplayScene.swift */; };
 		ACB8000000000000000000D2 /* ReplayControlsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACB8000000000000000000D1 /* ReplayControlsView.swift */; };
+		AD0000000000000000000001 /* SpriteSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B5AB55A27F9789C0059BB0A /* SpriteSheet.swift */; };
+		AD0000000000000000000002 /* Defaults.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B5B08292E0B1F060067FAE5 /* Defaults.swift */; };
+		AD0000000000000000000003 /* ViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B5AB54327F96F710059BB0A /* ViewController.swift */; };
+		AD0000000000000000000004 /* KeyBindings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BD4B22E2E2D971F00798237 /* KeyBindings.swift */; };
+		AD0000000000000000000005 /* KeyShortcut.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BEB2D1A1224A12753B24FE9 /* KeyShortcut.swift */; };
+		AD0000000000000000000006 /* KeyShortcutRecorder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BE19C6600E1D70B9F27ED5E /* KeyShortcutRecorder.swift */; };
+		AD0000000000000000000007 /* BestTimesViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B4E3F102E221293006CD97C /* BestTimesViewController.swift */; };
+		AD0000000000000000000008 /* GameScene.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B5AB54127F96F710059BB0A /* GameScene.swift */; };
+		AD0000000000000000000009 /* GameScene+Mouse.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BF1A7632856F7CB00566000 /* GameScene+Mouse.swift */; };
+		AD000000000000000000000A /* GameScene+Keyboard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BEC3A915DC0B759FC6F9BF3 /* GameScene+Keyboard.swift */; };
+		AD000000000000000000000B /* GameScene+Replay.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACB8000000000000000000B1 /* GameScene+Replay.swift */; };
+		AD000000000000000000000C /* ReplayScene.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACB8000000000000000000C1 /* ReplayScene.swift */; };
+		AD000000000000000000000D /* Tile.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B5AB55427F974AE0059BB0A /* Tile.swift */; };
+		AD000000000000000000000E /* StatsViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B9DF117289DBF0C007CADA6 /* StatsViewController.swift */; };
+		AD000000000000000000000F /* Notifications.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B5B082C2E0B40EE0067FAE5 /* Notifications.swift */; };
+		AD0000000000000000000010 /* WindowController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BF1A7CD2866AAD600566000 /* WindowController.swift */; };
+		AD0000000000000000000011 /* ThemeSwatch.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BE0FE13171A6BC1141A7F04 /* ThemeSwatch.swift */; };
+		AD0000000000000000000012 /* AppearancePicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BECB1F19F7423B0F931F962 /* AppearancePicker.swift */; };
+		AD0000000000000000000013 /* SettingsWindowController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BE9649AD28EDE9B3E226045 /* SettingsWindowController.swift */; };
+		AD0000000000000000000014 /* GeneralSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BE240216A766DFBD3ECDB51 /* GeneralSettingsView.swift */; };
+		AD0000000000000000000015 /* GameplaySettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BEC8CB35FA162540510C93E /* GameplaySettingsView.swift */; };
+		AD0000000000000000000016 /* ThemesSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BE9F0B8039E5264EF2285ED /* ThemesSettingsView.swift */; };
+		AD0000000000000000000017 /* KeyBindingsSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BE579E8F69C35927B8AE1A3 /* KeyBindingsSettingsView.swift */; };
+		AD0000000000000000000018 /* Board.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B5AB55227F970D30059BB0A /* Board.swift */; };
+		AD0000000000000000000019 /* CustomGameView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B402A122E15B1D600EB9ACE /* CustomGameView.swift */; };
+		AD000000000000000000001A /* ReplayControlsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACB8000000000000000000D1 /* ReplayControlsView.swift */; };
+		AD000000000000000000001B /* Errors.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B4E3F0E2E218FB7006CD97C /* Errors.swift */; };
+		AD000000000000000000001C /* ThemeManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B5B08272E0B18010067FAE5 /* ThemeManager.swift */; };
+		AD000000000000000000001D /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B5AB53B27F96F710059BB0A /* AppDelegate.swift */; };
+		AD000000000000000000001E /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B34CCBB2869FE3800B76AE6 /* Theme.swift */; };
+		AD000000000000000000001F /* Borders.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B5B1CB02E0729A600A84348 /* Borders.swift */; };
+		AD0000000000000000000020 /* NoGuessBoard.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACB7000000000000000000A1 /* NoGuessBoard.swift */; };
+		AD0000000000000000000021 /* GameTimer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B88CEA32800EEA8008C84E2 /* GameTimer.swift */; };
+		AD0000000000000000000022 /* NumberDisplay.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B4830592842C76F0060FCFD /* NumberDisplay.swift */; };
+		AD0000000000000000000023 /* MainButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B5B08252E0A362F0067FAE5 /* MainButton.swift */; };
+		AD0000000000000000000024 /* MineCounter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B88CEA528023695008C84E2 /* MineCounter.swift */; };
+		AD0000000000000000000025 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 3B5AB54527F96F720059BB0A /* Assets.xcassets */; };
+		AD0000000000000000000026 /* AppIcon.icon in Resources */ = {isa = PBXBuildFile; fileRef = 3BD67C9C2E83BC250024CFA5 /* AppIcon.icon */; };
+		AD0000000000000000000027 /* Credits.rtf in Resources */ = {isa = PBXBuildFile; fileRef = 3BD95C772B8D99AA00D9BC3B /* Credits.rtf */; };
+		AD0000000000000000000028 /* Minesweeper.help in Resources */ = {isa = PBXBuildFile; fileRef = ACB9000000000000000000A1 /* Minesweeper.help */; };
+		AD0000000000000000000029 /* Main.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 3B5AB54727F96F720059BB0A /* Main.storyboard */; };
+		AD000000000000000000010C /* Collections in Frameworks */ = {isa = PBXBuildFile; productRef = AD000000000000000000010A /* Collections */; };
+		AD000000000000000000010B /* Defaults in Frameworks */ = {isa = PBXBuildFile; productRef = AD0000000000000000000109 /* Defaults */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -133,6 +176,11 @@
 		ACB8000000000000000000B1 /* GameScene+Replay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "GameScene+Replay.swift"; sourceTree = "<group>"; };
 		ACB8000000000000000000C1 /* ReplayScene.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReplayScene.swift; sourceTree = "<group>"; };
 		ACB8000000000000000000D1 /* ReplayControlsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReplayControlsView.swift; sourceTree = "<group>"; };
+		AD0000000000000000000107 /* Minesweeper.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Minesweeper.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		AD0000000000000000000108 /* Minesweeper-AppStore.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = "Minesweeper-AppStore.entitlements"; sourceTree = "<group>"; };
+		AD000000000000000000010E /* Shared.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Shared.xcconfig; sourceTree = "<group>"; };
+		AD000000000000000000010F /* Direct.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Direct.xcconfig; sourceTree = "<group>"; };
+		AD0000000000000000000110 /* AppStore.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = AppStore.xcconfig; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -154,6 +202,13 @@
 			files = (
 			);
 		};
+		AD0000000000000000000102 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			files = (
+				AD000000000000000000010C /* Collections in Frameworks */,
+				AD000000000000000000010B /* Defaults in Frameworks */,
+			);
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -161,6 +216,7 @@
 			isa = PBXGroup;
 			children = (
 				3BB6CA15290DE6F2009F339D /* README.md */,
+				AD000000000000000000010D /* Config */,
 				3B5AB53A27F96F710059BB0A /* Minesweeper */,
 				AA11000000000000000000A1 /* MinesweeperUITests */,
 				AC11000000000000000000A1 /* MinesweeperTests */,
@@ -172,6 +228,7 @@
 			isa = PBXGroup;
 			children = (
 				3B5AB53827F96F710059BB0A /* Minesweeper.app */,
+				AD0000000000000000000107 /* Minesweeper.app */,
 				AA10000000000000000000A1 /* MinesweeperUITests.xctest */,
 				AC10000000000000000000A1 /* MinesweeperTests.xctest */,
 			);
@@ -201,6 +258,7 @@
 				3BD95C772B8D99AA00D9BC3B /* Credits.rtf */,
 				ACB9000000000000000000A1 /* Minesweeper.help */,
 				3B5AB54A27F96F720059BB0A /* Minesweeper.entitlements */,
+				AD0000000000000000000108 /* Minesweeper-AppStore.entitlements */,
 			);
 			path = Minesweeper;
 			sourceTree = "<group>";
@@ -289,6 +347,16 @@
 			path = MinesweeperTests;
 			sourceTree = "<group>";
 		};
+		AD000000000000000000010D /* Config */ = {
+			isa = PBXGroup;
+			children = (
+				AD000000000000000000010E /* Shared.xcconfig */,
+				AD000000000000000000010F /* Direct.xcconfig */,
+				AD0000000000000000000110 /* AppStore.xcconfig */,
+			);
+			path = Config;
+			sourceTree = "<group>";
+		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
@@ -348,6 +416,25 @@
 			productReference = AC10000000000000000000A1 /* MinesweeperTests.xctest */;
 			productType = "com.apple.product-type.bundle.unit-test";
 		};
+		AD0000000000000000000100 /* Minesweeper (App Store) */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = AD0000000000000000000104 /* Build configuration list for PBXNativeTarget "Minesweeper (App Store)" */;
+			buildPhases = (
+				AD0000000000000000000101 /* Sources */,
+				AD0000000000000000000102 /* Frameworks */,
+				AD0000000000000000000103 /* Resources */,
+			);
+			buildRules = (
+			);
+			name = "Minesweeper (App Store)";
+			packageProductDependencies = (
+				AD0000000000000000000109 /* Defaults */,
+				AD000000000000000000010A /* Collections */,
+			);
+			productName = "Minesweeper (App Store)";
+			productReference = AD0000000000000000000107 /* Minesweeper.app */;
+			productType = "com.apple.product-type.application";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -390,6 +477,7 @@
 			projectRoot = "";
 			targets = (
 				3B5AB53727F96F710059BB0A /* Minesweeper */,
+				AD0000000000000000000100 /* Minesweeper (App Store) */,
 				AA01000000000000000000A1 /* MinesweeperUITests */,
 				AC01000000000000000000A1 /* MinesweeperTests */,
 			);
@@ -415,6 +503,16 @@
 		AC07000000000000000000A1 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			files = (
+			);
+		};
+		AD0000000000000000000103 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			files = (
+				AD0000000000000000000025 /* Assets.xcassets in Resources */,
+				AD0000000000000000000026 /* AppIcon.icon in Resources */,
+				AD0000000000000000000027 /* Credits.rtf in Resources */,
+				AD0000000000000000000028 /* Minesweeper.help in Resources */,
+				AD0000000000000000000029 /* Main.storyboard in Resources */,
 			);
 		};
 /* End PBXResourcesBuildPhase section */
@@ -477,6 +575,47 @@
 				ACB4000000000000000000A2 /* BoardTests.swift in Sources */,
 				ACB6000000000000000000A2 /* BestTimesTests.swift in Sources */,
 				ACB5000000000000000000A2 /* GameSceneMouseTests.swift in Sources */,
+			);
+		};
+		AD0000000000000000000101 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			files = (
+				AD0000000000000000000001 /* SpriteSheet.swift in Sources */,
+				AD0000000000000000000002 /* Defaults.swift in Sources */,
+				AD0000000000000000000003 /* ViewController.swift in Sources */,
+				AD0000000000000000000004 /* KeyBindings.swift in Sources */,
+				AD0000000000000000000005 /* KeyShortcut.swift in Sources */,
+				AD0000000000000000000006 /* KeyShortcutRecorder.swift in Sources */,
+				AD0000000000000000000007 /* BestTimesViewController.swift in Sources */,
+				AD0000000000000000000008 /* GameScene.swift in Sources */,
+				AD0000000000000000000009 /* GameScene+Mouse.swift in Sources */,
+				AD000000000000000000000A /* GameScene+Keyboard.swift in Sources */,
+				AD000000000000000000000B /* GameScene+Replay.swift in Sources */,
+				AD000000000000000000000C /* ReplayScene.swift in Sources */,
+				AD000000000000000000000D /* Tile.swift in Sources */,
+				AD000000000000000000000E /* StatsViewController.swift in Sources */,
+				AD000000000000000000000F /* Notifications.swift in Sources */,
+				AD0000000000000000000010 /* WindowController.swift in Sources */,
+				AD0000000000000000000011 /* ThemeSwatch.swift in Sources */,
+				AD0000000000000000000012 /* AppearancePicker.swift in Sources */,
+				AD0000000000000000000013 /* SettingsWindowController.swift in Sources */,
+				AD0000000000000000000014 /* GeneralSettingsView.swift in Sources */,
+				AD0000000000000000000015 /* GameplaySettingsView.swift in Sources */,
+				AD0000000000000000000016 /* ThemesSettingsView.swift in Sources */,
+				AD0000000000000000000017 /* KeyBindingsSettingsView.swift in Sources */,
+				AD0000000000000000000018 /* Board.swift in Sources */,
+				AD0000000000000000000019 /* CustomGameView.swift in Sources */,
+				AD000000000000000000001A /* ReplayControlsView.swift in Sources */,
+				AD000000000000000000001B /* Errors.swift in Sources */,
+				AD000000000000000000001C /* ThemeManager.swift in Sources */,
+				AD000000000000000000001D /* AppDelegate.swift in Sources */,
+				AD000000000000000000001E /* Theme.swift in Sources */,
+				AD000000000000000000001F /* Borders.swift in Sources */,
+				AD0000000000000000000020 /* NoGuessBoard.swift in Sources */,
+				AD0000000000000000000021 /* GameTimer.swift in Sources */,
+				AD0000000000000000000022 /* NumberDisplay.swift in Sources */,
+				AD0000000000000000000023 /* MainButton.swift in Sources */,
+				AD0000000000000000000024 /* MineCounter.swift in Sources */,
 			);
 		};
 /* End PBXSourcesBuildPhase section */
@@ -631,66 +770,15 @@
 		};
 		3B5AB54E27F96F720059BB0A /* Debug configuration for PBXNativeTarget "Minesweeper" */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = AD000000000000000000010F /* Direct.xcconfig */;
 			buildSettings = {
-				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
-				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
-				ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = NO;
-				CODE_SIGN_ENTITLEMENTS = Minesweeper/Minesweeper.entitlements;
-				CODE_SIGN_IDENTITY = "Apple Development";
-				CODE_SIGN_STYLE = Automatic;
-				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 8;
-				DEAD_CODE_STRIPPING = YES;
-				ENABLE_HARDENED_RUNTIME = YES;
-				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_FILE = Minesweeper/Info.plist;
-				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.board-games";
-				INFOPLIST_KEY_NSHumanReadableCopyright = "© 2026 Cameron Goddard";
-				INFOPLIST_KEY_NSMainStoryboardFile = Main;
-				INFOPLIST_KEY_NSPrincipalClass = NSApplication;
-				LD_RUNPATH_SEARCH_PATHS = (
-					"$(inherited)",
-					"@executable_path/../Frameworks",
-				);
-				MACOSX_DEPLOYMENT_TARGET = 14.0;
-				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.camerongoddard.Minesweeper;
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				PROVISIONING_PROFILE_SPECIFIER = "";
-				SWIFT_EMIT_LOC_STRINGS = YES;
-				SWIFT_VERSION = 6.0;
 			};
 			name = Debug;
 		};
 		3B5AB54F27F96F720059BB0A /* Release configuration for PBXNativeTarget "Minesweeper" */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = AD000000000000000000010F /* Direct.xcconfig */;
 			buildSettings = {
-				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
-				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
-				ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = NO;
-				CODE_SIGN_ENTITLEMENTS = Minesweeper/Minesweeper.entitlements;
-				CODE_SIGN_IDENTITY = "Apple Development";
-				CODE_SIGN_STYLE = Automatic;
-				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 8;
-				DEAD_CODE_STRIPPING = YES;
-				ENABLE_HARDENED_RUNTIME = YES;
-				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_FILE = Minesweeper/Info.plist;
-				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.board-games";
-				INFOPLIST_KEY_NSHumanReadableCopyright = "© 2026 Cameron Goddard";
-				INFOPLIST_KEY_NSMainStoryboardFile = Main;
-				INFOPLIST_KEY_NSPrincipalClass = NSApplication;
-				LD_RUNPATH_SEARCH_PATHS = (
-					"$(inherited)",
-					"@executable_path/../Frameworks",
-				);
-				MACOSX_DEPLOYMENT_TARGET = 14.0;
-				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.camerongoddard.Minesweeper;
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				SWIFT_EMIT_LOC_STRINGS = YES;
-				SWIFT_VERSION = 6.0;
 			};
 			name = Release;
 		};
@@ -772,6 +860,20 @@
 			};
 			name = Release;
 		};
+		AD0000000000000000000105 /* Debug configuration for PBXNativeTarget "Minesweeper (App Store)" */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = AD0000000000000000000110 /* AppStore.xcconfig */;
+			buildSettings = {
+			};
+			name = Debug;
+		};
+		AD0000000000000000000106 /* Release configuration for PBXNativeTarget "Minesweeper (App Store)" */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = AD0000000000000000000110 /* AppStore.xcconfig */;
+			buildSettings = {
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -804,6 +906,14 @@
 			buildConfigurations = (
 				AC03000000000000000000A1 /* Debug configuration for PBXNativeTarget "MinesweeperTests" */,
 				AC04000000000000000000A1 /* Release configuration for PBXNativeTarget "MinesweeperTests" */,
+			);
+			defaultConfigurationName = Release;
+		};
+		AD0000000000000000000104 /* Build configuration list for PBXNativeTarget "Minesweeper (App Store)" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				AD0000000000000000000105 /* Debug configuration for PBXNativeTarget "Minesweeper (App Store)" */,
+				AD0000000000000000000106 /* Release configuration for PBXNativeTarget "Minesweeper (App Store)" */,
 			);
 			defaultConfigurationName = Release;
 		};
@@ -848,6 +958,16 @@
 			productName = Defaults;
 		};
 		3BF1D9AF2BC0E5A70005200A /* Collections */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 3BF1D9AE2BC0E5A70005200A /* XCRemoteSwiftPackageReference "swift-collections" */;
+			productName = Collections;
+		};
+		AD0000000000000000000109 /* Defaults */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 3BB04F022AA3F01A00893F21 /* XCRemoteSwiftPackageReference "Defaults" */;
+			productName = Defaults;
+		};
+		AD000000000000000000010A /* Collections */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = 3BF1D9AE2BC0E5A70005200A /* XCRemoteSwiftPackageReference "swift-collections" */;
 			productName = Collections;

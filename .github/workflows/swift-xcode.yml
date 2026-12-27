@@ -37,6 +37,36 @@ jobs:
             -configuration Release \
             CODE_SIGN_IDENTITY="" CODE_SIGNING_REQUIRED=NO
 
+      - name: Build (App Store)
+        run: |
+          xcodebuild build \
+            -project Minesweeper.xcodeproj \
+            -scheme "Minesweeper (App Store)" \
+            -configuration Release \
+            -derivedDataPath build/AppStore \
+            CODE_SIGN_IDENTITY="" CODE_SIGNING_REQUIRED=NO
+
+      # The App Store doesn't allow other ways to update, or donation links.
+      - name: Check the App Store build
+        run: |
+          APP=build/AppStore/Build/Products/Release/Minesweeper.app
+          if find "$APP" -iname "*sparkle*" | grep . \
+            || strings -a "$APP/Contents/MacOS/Minesweeper" | grep -iE "sparkle|ko-fi"; then
+            echo "::error::Sparkle or the donation link is in the App Store build"
+            exit 1
+          fi
+
+          # Apart from Sparkle's settings, both builds need the same Info.plist
+          cp Minesweeper/Info.plist expected.plist
+          for key in SUEnableInstallerLauncherService SUFeedURL SUPublicEDKey; do
+            plutil -remove "$key" expected.plist
+          done
+          if ! diff <(plutil -convert xml1 -o - expected.plist) \
+            <(plutil -convert xml1 -o - Minesweeper/Info-AppStore.plist); then
+            echo "::error::Info-AppStore.plist doesn't match Info.plist"
+            exit 1
+          fi
+
       - name: Unit Tests
         run: |
           xcodebuild test \

@@ -252,11 +252,11 @@
                 </application>
                 <customObject id="Voe-Tx-rLC" customClass="AppDelegate" customModule="Minesweeper" customModuleProvider="target">
                     <connections>
+                        <outlet property="buyMeACoffeeItem" destination="vgV-Pg-hGf" id="bMc-Ot-4dd"/>
                         <outlet property="checkForUpdatesItem" destination="C1Y-N6-n45" id="min-pP-chu"/>
                     </connections>
                 </customObject>
                 <customObject id="YLy-65-1bz" customClass="NSFontManager"/>
-                <customObject id="Oj6-B6-sMU" customClass="SPUStandardUpdaterController"/>
                 <customObject id="Ady-hI-5gd" userLabel="First Responder" customClass="NSResponder" sceneMemberID="firstResponder"/>
             </objects>
             <point key="canvasLocation" x="230" y="-124"/>

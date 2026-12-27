@@ -7,16 +7,22 @@
 
 import Cocoa
 import Defaults
-import Sparkle
 import SwiftUI
 import UniformTypeIdentifiers
+
+#if !APP_STORE
+    import Sparkle
+#endif
 
 @main
 @MainActor
 class AppDelegate: NSObject, NSApplicationDelegate {
 
     @IBOutlet weak var checkForUpdatesItem: NSMenuItem!
-    private var updaterController: SPUStandardUpdaterController!
+    @IBOutlet weak var buyMeACoffeeItem: NSMenuItem!
+    #if !APP_STORE
+        private var updaterController: SPUStandardUpdaterController!
+    #endif
     private var hostingController: NSHostingController<CustomGameView>?
 
     private lazy var settingsWindowController = SettingsWindowController()
@@ -40,8 +46,10 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             }
         }
 
-        updaterController = SPUStandardUpdaterController(
-            startingUpdater: true, updaterDelegate: nil, userDriverDelegate: nil)
+        #if !APP_STORE
+            updaterController = SPUStandardUpdaterController(
+                startingUpdater: true, updaterDelegate: nil, userDriverDelegate: nil)
+        #endif
 
         hostingController = NSHostingController(rootView: CustomGameView(onDismiss: { [weak self] in
             guard let self else { return }
@@ -50,8 +58,13 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationDidFinishLaunching(_ aNotification: Notification) {
-        checkForUpdatesItem.target = updaterController
-        checkForUpdatesItem.action = #selector(SPUStandardUpdaterController.checkForUpdates(_:))
+        #if APP_STORE
+            checkForUpdatesItem.menu?.removeItem(checkForUpdatesItem)
+            buyMeACoffeeItem.menu?.removeItem(buyMeACoffeeItem)
+        #else
+            checkForUpdatesItem.target = updaterController
+            checkForUpdatesItem.action = #selector(SPUStandardUpdaterController.checkForUpdates(_:))
+        #endif
 
         NotificationCenter.default.addObserver(
             self, selector: #selector(self.newCustomGame(notification:)), name: .newCustomGame,
@@ -271,9 +284,11 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         NSWorkspace.shared.open(URL(string: "https://github.com/cameron-goddard/Minesweeper-Desktop/issues")!)
     }
 
-    @IBAction func buyMeACoffee(_ sender: NSMenuItem) {
-        NSWorkspace.shared.open(URL(string: "https://ko-fi.com/camerongoddard")!)
-    }
+    #if !APP_STORE
+        @IBAction func buyMeACoffee(_ sender: NSMenuItem) {
+            NSWorkspace.shared.open(URL(string: "https://ko-fi.com/camerongoddard")!)
+        }
+    #endif
 
     private func setupKeepOnTopMenuItem() {
         guard let windowMenu = NSApplication.shared.windowsMenu else { return }

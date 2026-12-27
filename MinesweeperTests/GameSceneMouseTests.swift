@@ -39,6 +39,14 @@ extension Trait where Self == ConditionTrait {
         override var mouseLocationOutsideOfEventStream: CGPoint { pointer }
     }
 
+    /// A middle or side button event
+    private final class OtherMouseEvent: NSEvent {
+        var button = 2, location = CGPoint.zero, time: TimeInterval = 0
+        override var buttonNumber: Int { button }
+        override var locationInWindow: CGPoint { location }
+        override var timestamp: TimeInterval { time }
+    }
+
     private let window: PointerWindow
     private let view: SKView
     private let scene: GameScene
@@ -63,17 +71,16 @@ extension Trait where Self == ConditionTrait {
 
     private func send(
         _ type: NSEvent.EventType, _ location: Location, modifiers: NSEvent.ModifierFlags = [],
-        button: Int64 = 2, at time: TimeInterval = 0
+        button: Int = 2, at time: TimeInterval = 0
     ) {
         var event = NSEvent.mouseEvent(
             with: type, location: windowPoint(for: location), modifierFlags: modifiers, timestamp: time,
             windowNumber: window.windowNumber, context: nil, eventNumber: 0, clickCount: 1, pressure: 1)!
 
         if [.otherMouseDown, .otherMouseUp].contains(type) {
-            // Only a CGEvent can say which button it was
-            let cgEvent = event.cgEvent!
-            cgEvent.setIntegerValueField(.mouseEventButtonNumber, value: button)
-            event = NSEvent(cgEvent: cgEvent)!
+            let other = OtherMouseEvent()
+            (other.button, other.location, other.time) = (button, event.locationInWindow, time)
+            event = other
         }
 
         switch type {

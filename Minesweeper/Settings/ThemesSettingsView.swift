@@ -18,6 +18,7 @@ struct ThemesSettingsView: View {
 
     @State private var previewScene = GameScene.themePreview()
     @State private var isImporting = false
+    @State private var hoveredTheme: Theme?
     @State private var themePendingDeletion: Theme?
     @State private var failure: Failure?
 
@@ -65,7 +66,7 @@ struct ThemesSettingsView: View {
         }
     }
 
-    /// The preview of `theme` beside its details, the button for deleting it, and one for finding more.
+    /// The preview of `theme` beside its details and a button for finding more themes.
     private func header(for theme: Theme) -> some View {
         HStack(alignment: .top, spacing: 16) {
             SpriteView(scene: previewScene)
@@ -87,11 +88,6 @@ struct ThemesSettingsView: View {
                 }
                 .padding(10)
                 .background(.quinary, in: .rect(cornerRadius: 10))
-
-                Button("Delete Theme") {
-                    themePendingDeletion = theme
-                }
-                .disabled(theme.isDefault)
 
                 Spacer()
 
@@ -128,7 +124,7 @@ struct ThemesSettingsView: View {
         }
     }
 
-    /// A button showing `theme`'s swatch and name, which makes it the current theme.
+    /// A button showing `theme`'s swatch and name
     private func thumbnail(for theme: Theme, isSelected: Bool) -> some View {
         Button {
             NotificationCenter.default.post(name: .setTheme, object: theme.name)
@@ -151,6 +147,19 @@ struct ThemesSettingsView: View {
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
+        .overlay(alignment: .topLeading) {
+            if theme == hoveredTheme, !theme.isDefault {
+                deleteButton(for: theme)
+                    .offset(x: -5, y: -5)
+            }
+        }
+        .onHover { isHovering in
+            if isHovering {
+                hoveredTheme = theme
+            } else if hoveredTheme == theme {
+                hoveredTheme = nil
+            }
+        }
         .contextMenu {
             if !theme.isDefault {
                 Button("Delete Theme", role: .destructive) {
@@ -160,21 +169,42 @@ struct ThemesSettingsView: View {
         }
     }
 
+    private func deleteButton(for theme: Theme) -> some View {
+        Button {
+            themePendingDeletion = theme
+        } label: {
+            Image(systemName: "minus.circle.fill")
+                .font(.title2)
+                .symbolRenderingMode(.palette)
+                .foregroundStyle(.white, .gray)
+                .shadow(color: .black.opacity(0.3), radius: 1, y: 0.5)
+        }
+        .buttonStyle(.plain)
+        .help("Delete theme")
+        .accessibilityLabel("Delete \(theme.name)")
+    }
+
     private var addThemeCard: some View {
         Button {
             isImporting = true
         } label: {
-            RoundedRectangle(cornerRadius: 3)
-                .fill(.quaternary)
-                .frame(width: ThemeSwatch.size.width, height: ThemeSwatch.size.height)
-                .overlay {
-                    Image(systemName: "plus")
-                        .font(.title2)
-                        .foregroundStyle(.secondary)
-                        .fontWeight(.medium)
-                }
-                .padding(3)
-                .frame(width: Self.thumbnailWidth)
+            VStack(spacing: 4) {
+                RoundedRectangle(cornerRadius: 3)
+                    .fill(.quaternary)
+                    .frame(width: ThemeSwatch.size.width, height: ThemeSwatch.size.height)
+                    .overlay {
+                        Image(systemName: "plus")
+                            .font(.title2)
+                            .foregroundStyle(.secondary)
+                            .fontWeight(.medium)
+                    }
+                    .padding(3)
+
+                Text("Add…")
+                    .font(.callout)
+                    .lineLimit(1)
+            }
+            .frame(width: Self.thumbnailWidth)
         }
         .buttonStyle(.plain)
         .help("Add a new theme")
@@ -226,7 +256,7 @@ struct ThemesSettingsView: View {
         }
     }
 
-    /// Whether an optional value is set, for presenting it in an alert or dialog. Dismissing clears it.
+    /// Whether an optional value is set, for presenting it in an alert or dialog
     private func isPresenting<Value>(_ value: Binding<Value?>) -> Binding<Bool> {
         Binding {
             value.wrappedValue != nil

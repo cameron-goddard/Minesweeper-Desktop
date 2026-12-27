@@ -228,7 +228,21 @@ extension WindowController: NSToolbarDelegate {
 
     private func makeMoreMenu() -> NSMenu {
         let menu = NSMenu()
-        menu.autoenablesItems = false
+
+        func add(_ title: String, _ action: Selector, symbol: String? = nil) {
+            let item = menu.addItem(withTitle: title, action: action, keyEquivalent: "")
+            item.image = symbol.flatMap { NSImage(systemSymbolName: $0, accessibilityDescription: nil) }
+        }
+
+        menu.addItem(.sectionHeader(title: "Difficulty"))
+        for difficulty in ["Beginner", "Intermediate", "Hard"] {
+            add(difficulty, #selector(AppDelegate.newGame(_:)))
+        }
+        add("Custom…", #selector(AppDelegate.customGame(_:)))
+        menu.addItem(.separator())
+        menu.addItem(.sectionHeader(title: "Replays"))
+        add("Watch Replay", #selector(AppDelegate.watchReplay(_:)), symbol: "play")
+        add("Share Replay…", #selector(AppDelegate.shareReplay(_:)), symbol: "square.and.arrow.up")
         return menu
     }
 }

@@ -39,6 +39,13 @@ class MinesweeperUITestCase: XCTestCase {
         )
     }
 
+    /// Skips a test that saves scores or settings, because the test shares the installed app's preferences
+    func skipUnlessCI() throws {
+        try XCTSkipUnless(
+            ProcessInfo.processInfo.environment["CI"] != nil,
+            "Not run, changes real scores or settings")
+    }
+
     /// Clicks `title` in the menu bar menu named `menu`.
     func openMenuItem(_ title: String, in menu: String) {
         app.menuBars.menuBarItems[menu].click()

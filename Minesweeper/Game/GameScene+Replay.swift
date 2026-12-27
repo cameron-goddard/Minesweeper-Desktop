@@ -101,17 +101,18 @@ struct Replay {
         }
         try content.write(to: url, atomically: true, encoding: .utf8)
     }
+
+    /// Writes a temporary file to share, because AirDrop doesn't accept the contents alone
+    func temporaryFile() throws -> URL {
+        let url = URL.temporaryDirectory.appending(path: fileName)
+        try content.write(to: url, atomically: true, encoding: .utf8)
+        return url
+    }
 }
 
 extension Replay: Transferable {
-
-    /// Shares a temporary file, because AirDrop doesn't accept the contents alone
     static var transferRepresentation: some TransferRepresentation {
-        ProxyRepresentation { replay in
-            let url = URL.temporaryDirectory.appending(path: replay.fileName)
-            try replay.content.write(to: url, atomically: true, encoding: .utf8)
-            return url
-        }
+        ProxyRepresentation { try $0.temporaryFile() }
     }
 }
 

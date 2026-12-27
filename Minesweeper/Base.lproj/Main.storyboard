@@ -223,14 +223,23 @@
                                             </connections>
                                         </menuItem>
                                         <menuItem isSeparatorItem="YES" id="2ja-wy-Zxd"/>
-                                        <menuItem title="Release Notes" secondaryImage="book.pages" catalog="system" id="DPw-Uy-Ehh">
+                                        <menuItem title="Release Notes…" secondaryImage="book.pages" catalog="system" id="DPw-Uy-Ehh">
                                             <modifierMask key="keyEquivalentModifierMask"/>
                                             <connections>
                                                 <action selector="showReleaseNotes:" target="Voe-Tx-rLC" id="7UQ-Xy-4zB"/>
                                             </connections>
                                         </menuItem>
-                                        <menuItem title="Buy Me a Coffee" secondaryImage="cup.and.heat.waves" catalog="system" id="vgV-Pg-hGf">
+                                        <menuItem title="Report a Problem…" secondaryImage="exclamationmark.bubble" catalog="system" id="rPb-Hl-1aa">
                                             <modifierMask key="keyEquivalentModifierMask"/>
+                                            <connections>
+                                                <action selector="reportProblem:" target="Voe-Tx-rLC" id="rPb-Hl-2bb"/>
+                                            </connections>
+                                        </menuItem>
+                                        <menuItem title="Buy Me a Coffee…" secondaryImage="cup.and.heat.waves" catalog="system" id="vgV-Pg-hGf">
+                                            <modifierMask key="keyEquivalentModifierMask"/>
+                                            <connections>
+                                                <action selector="buyMeACoffee:" target="Voe-Tx-rLC" id="bMc-Hl-3cc"/>
+                                            </connections>
                                         </menuItem>
                                     </items>
                                 </menu>
@@ -756,6 +765,7 @@ DQ
         <image name="book.pages" catalog="system" width="15" height="18"/>
         <image name="chart.bar" catalog="system" width="20" height="14"/>
         <image name="cup.and.heat.waves" catalog="system" width="17" height="16"/>
+        <image name="exclamationmark.bubble" catalog="system" width="17" height="16"/>
         <image name="gear" catalog="system" width="17" height="17"/>
         <image name="medal.fill" catalog="system" width="16" height="17"/>
         <image name="play" catalog="system" width="12" height="13"/>

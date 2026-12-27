@@ -51,6 +51,9 @@ jobs:
             DEVELOPMENT_TEAM=""
 
       - name: UI Tests
+        env:
+          # xcodebuild passes this to the tests as CI. Tests that change saved scores or settings need it.
+          TEST_RUNNER_CI: "1"
         run: |
           xcodebuild test \
             -project Minesweeper.xcodeproj \

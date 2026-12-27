@@ -33,7 +33,7 @@ struct ReplayControlsView: View {
 
             HStack {
                 Menu("\(scene.playbackSpeed.formatted())×") {
-                    ForEach([0.1, 0.25, 0.5, 1, 2, 5], id: \.self) { speed in
+                    ForEach([2, 1.5, 1.25, 1, 0.5], id: \.self) { speed in
                         Toggle(
                             "\(speed.formatted())×",
                             isOn: .init(

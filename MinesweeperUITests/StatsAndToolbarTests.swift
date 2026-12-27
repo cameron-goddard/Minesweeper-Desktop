@@ -24,7 +24,9 @@ final class StatsAndToolbarTests: MinesweeperUITestCase {
         waitForDisappearance(of: statsTable)
     }
 
-    func testToolbarHasThemesAndStatsItems() {
+    func testToolbarHasThemesAndStatsItems() throws {
+        try skipUnlessCI()
+
         // The Beginner window is narrow enough to push toolbar items into the overflow menu.
         app.typeKey("3", modifierFlags: .command)
 

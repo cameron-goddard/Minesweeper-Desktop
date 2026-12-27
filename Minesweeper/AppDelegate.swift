@@ -24,8 +24,11 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     private var gameWindow: NSWindow? {
         NSApp.windows.first { $0.identifier?.rawValue == "Main" }
     }
+    private var gameViewController: ViewController? {
+        gameWindow?.contentViewController as? ViewController
+    }
     private var gameScene: GameScene? {
-        (gameWindow?.contentViewController as? ViewController)?.getScene()
+        gameViewController?.getScene()
     }
 
     func applicationWillFinishLaunching(_ aNotification: Notification) {
@@ -152,6 +155,17 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         }
     }
 
+    @objc func shareReplay(_ sender: Any?) {
+        guard let board = gameViewController?.skView, let replay = gameScene?.replay else { return }
+        do {
+            let picker = NSSharingServicePicker(items: [try replay.temporaryFile()])
+            let topEdge = NSRect(x: 0, y: board.bounds.maxY - 1, width: board.bounds.width, height: 1)
+            picker.show(relativeTo: topEdge, of: board, preferredEdge: .minY)
+        } catch {
+            NSAlert(error: error).runModal()
+        }
+    }
+
     @IBAction func watchReplay(_ sender: NSMenuItem) {
         if let replay = gameScene?.replay { watch(replay) }
     }
@@ -253,6 +267,14 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         NSWorkspace.shared.open(URL(string: "https://www.camerongoddard.com/ms-desktop/release_notes.html")!)
     }
 
+    @IBAction func reportProblem(_ sender: NSMenuItem) {
+        NSWorkspace.shared.open(URL(string: "https://github.com/cameron-goddard/Minesweeper-Desktop/issues")!)
+    }
+
+    @IBAction func buyMeACoffee(_ sender: NSMenuItem) {
+        NSWorkspace.shared.open(URL(string: "https://ko-fi.com/camerongoddard")!)
+    }
+
     private func setupKeepOnTopMenuItem() {
         guard let windowMenu = NSApplication.shared.windowsMenu else { return }
 
@@ -303,8 +325,16 @@ extension AppDelegate: NSMenuItemValidation {
                 return false
             }
         }
-        if [#selector(watchReplay(_:)), #selector(saveReplay(_:))].contains(menuItem.action) {
+        if [#selector(watchReplay(_:)), #selector(saveReplay(_:)), #selector(shareReplay(_:))]
+            .contains(menuItem.action)
+        {
             return gameScene?.replay != nil
+        }
+        if menuItem.action == #selector(newGame(_:)) {
+            menuItem.state = menuItem.title == gameViewController?.difficulty ? .on : .off
+        }
+        if menuItem.action == #selector(customGame(_:)) {
+            menuItem.state = gameViewController?.difficulty == "Custom" ? .on : .off
         }
         return true
     }

@@ -2,7 +2,9 @@ import XCTest
 
 final class MenuTests: MinesweeperUITestCase {
 
-    func testDifficultyShortcutsResizeWindow() {
+    func testDifficultyShortcutsResizeWindow() throws {
+        try skipUnlessCI()
+
         app.typeKey("1", modifierFlags: .command)
         let beginner = mainWindow.frame.width
 

@@ -33,6 +33,7 @@
 		3BD4B22F2E2D971F00798237 /* KeyBindings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BD4B22E2E2D971F00798237 /* KeyBindings.swift */; };
 		3BD67C9D2E83BC250024CFA5 /* AppIcon.icon in Resources */ = {isa = PBXBuildFile; fileRef = 3BD67C9C2E83BC250024CFA5 /* AppIcon.icon */; };
 		3BD95C782B8D99AA00D9BC3B /* Credits.rtf in Resources */ = {isa = PBXBuildFile; fileRef = 3BD95C772B8D99AA00D9BC3B /* Credits.rtf */; };
+		ACB9000000000000000000B1 /* Minesweeper.help in Resources */ = {isa = PBXBuildFile; fileRef = ACB9000000000000000000A1 /* Minesweeper.help */; };
 		3BE0B13DD3CD4EDA4033D94E /* AppearancePicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BECB1F19F7423B0F931F962 /* AppearancePicker.swift */; };
 		3BE2E227122BAB97774AD9F0 /* KeyShortcutRecorder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BE19C6600E1D70B9F27ED5E /* KeyShortcutRecorder.swift */; };
 		3BE33A3DAAF6E31410B714F0 /* SettingsWindowController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BE9649AD28EDE9B3E226045 /* SettingsWindowController.swift */; };
@@ -105,6 +106,7 @@
 		3BD4B22E2E2D971F00798237 /* KeyBindings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyBindings.swift; sourceTree = "<group>"; };
 		3BD67C9C2E83BC250024CFA5 /* AppIcon.icon */ = {isa = PBXFileReference; lastKnownFileType = folder.iconcomposer.icon; path = AppIcon.icon; sourceTree = "<group>"; };
 		3BD95C772B8D99AA00D9BC3B /* Credits.rtf */ = {isa = PBXFileReference; lastKnownFileType = text.rtf; path = Credits.rtf; sourceTree = "<group>"; };
+		ACB9000000000000000000A1 /* Minesweeper.help */ = {isa = PBXFileReference; lastKnownFileType = folder; path = Minesweeper.help; sourceTree = "<group>"; };
 		3BE0FE13171A6BC1141A7F04 /* ThemeSwatch.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThemeSwatch.swift; sourceTree = "<group>"; };
 		3BE19C6600E1D70B9F27ED5E /* KeyShortcutRecorder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyShortcutRecorder.swift; sourceTree = "<group>"; };
 		3BE240216A766DFBD3ECDB51 /* GeneralSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GeneralSettingsView.swift; sourceTree = "<group>"; };
@@ -197,6 +199,7 @@
 				3B5AB54527F96F720059BB0A /* Assets.xcassets */,
 				3B5AB54727F96F720059BB0A /* Main.storyboard */,
 				3BD95C772B8D99AA00D9BC3B /* Credits.rtf */,
+				ACB9000000000000000000A1 /* Minesweeper.help */,
 				3B5AB54A27F96F720059BB0A /* Minesweeper.entitlements */,
 			);
 			path = Minesweeper;
@@ -400,6 +403,7 @@
 				3B5AB54627F96F720059BB0A /* Assets.xcassets in Resources */,
 				3BD67C9D2E83BC250024CFA5 /* AppIcon.icon in Resources */,
 				3BD95C782B8D99AA00D9BC3B /* Credits.rtf in Resources */,
+				ACB9000000000000000000B1 /* Minesweeper.help in Resources */,
 				3B5AB54927F96F720059BB0A /* Main.storyboard in Resources */,
 			);
 		};

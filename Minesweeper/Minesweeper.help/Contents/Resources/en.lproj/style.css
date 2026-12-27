@@ -1,0 +1,22 @@
+:root {
+    color-scheme: light dark;
+}
+
+body {
+    max-width: 38em;
+    margin: 0 auto;
+    padding: 24px;
+    font: 14px/1.5 -apple-system, sans-serif;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+th,
+td {
+    padding: 8px 0;
+    border-bottom: 1px solid rgb(128 128 128 / 0.3);
+    text-align: left;
+}

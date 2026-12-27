@@ -114,7 +114,6 @@ final class ThemeManager {
         if isFavorite {
             Defaults[.Themes.favorites].append(theme.name)
         }
-        NotificationCenter.default.post(name: .updateFavorites, object: nil)
     }
 
     func theme(with name: String) -> Theme {

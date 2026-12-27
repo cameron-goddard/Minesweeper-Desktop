@@ -110,16 +110,17 @@
                                                             <action selector="watchReplay:" target="Voe-Tx-rLC" id="rPl-Wt-5ee"/>
                                                         </connections>
                                                     </menuItem>
-                                                    <menuItem title="Open Replay…" secondaryImage="arrow.up.forward" catalog="system" id="rPl-Op-6ff">
-                                                        <modifierMask key="keyEquivalentModifierMask"/>
-                                                        <connections>
-                                                            <action selector="openReplay:" target="Voe-Tx-rLC" id="rPl-Op-7gg"/>
-                                                        </connections>
-                                                    </menuItem>
                                                     <menuItem title="Save Replay…" secondaryImage="square.and.arrow.down" catalog="system" id="rPl-Sv-2bb">
                                                         <modifierMask key="keyEquivalentModifierMask"/>
                                                         <connections>
                                                             <action selector="saveReplay:" target="Voe-Tx-rLC" id="rPl-Sv-3cc"/>
+                                                        </connections>
+                                                    </menuItem>
+                                                    <menuItem isSeparatorItem="YES" id="2L0-Z8-hNB"/>
+                                                    <menuItem title="Open Replay…" secondaryImage="arrow.up.forward" catalog="system" id="rPl-Op-6ff">
+                                                        <modifierMask key="keyEquivalentModifierMask"/>
+                                                        <connections>
+                                                            <action selector="openReplay:" target="Voe-Tx-rLC" id="rPl-Op-7gg"/>
                                                         </connections>
                                                     </menuItem>
                                                 </items>

@@ -11,13 +11,6 @@ import SwiftUI
 
 final class WindowController: NSWindowController {
 
-    // There is a bug in the way macOS handles adding to NSMenu, see updateThemesMenu
-    private let themesItem: NSMenuToolbarItem = {
-        let item = NSMenuToolbarItem(.toolbarThemesMenuItem, label: "Themes", symbol: "paintbrush")
-        item.showsIndicator = false
-        return item
-    }()
-
     private let statsPanel: NSPanel = {
         let controller =
             NSStoryboard.main!.instantiateController(withIdentifier: "Stats") as! NSWindowController
@@ -58,8 +51,6 @@ final class WindowController: NSWindowController {
 
         gameScene?.gameTimer.delegate = statsViewController
 
-        NotificationCenter.default.addObserver(
-            self, selector: #selector(updateThemesMenu), name: .updateFavorites, object: nil)
         NotificationCenter.default.addObserver(
             self, selector: #selector(setTheme(notification:)), name: .setTheme, object: nil)
 
@@ -150,14 +141,15 @@ final class WindowController: NSWindowController {
         ThemeManager.shared.setCurrent(with: name)
         Defaults[.Themes.theme] = name
         gameScene?.updateTextures()
-        updateThemesMenu()
     }
+}
 
-    /// Lists favorited themes, then the current one if it isn't a favorite
-    @objc private func updateThemesMenu() {
-        // There is a bug in the way macOS handles menu updates. When it is fixed,
-        // this method should probably just modify the existing menu instead of replacing it
-        let menu = NSMenu()
+extension WindowController: NSMenuDelegate {
+    /// Fills the Themes menu as it opens
+    func menuNeedsUpdate(_ menu: NSMenu) {
+        menu.removeAllItems()
+        // The toolbar button hides the first item of a menu that's filled as it opens
+        menu.addItem(withTitle: "", action: nil, keyEquivalent: "").isHidden = true
         let current = ThemeManager.shared.current
 
         func add(_ theme: Theme) {
@@ -174,7 +166,6 @@ final class WindowController: NSWindowController {
             add(current)
         }
         //themesMenu.addItem(.init(title: "Show All...", action: nil, keyEquivalent: ""))
-        themesItem.menu = menu
     }
 }
 
@@ -185,7 +176,10 @@ extension WindowController: NSToolbarDelegate {
     ) -> NSToolbarItem? {
         guard itemIdentifier == .toolbarItemGroup else { return nil }
 
-        updateThemesMenu()
+        let themesItem = NSMenuToolbarItem(.toolbarThemesMenuItem, label: "Themes", symbol: "paintbrush")
+        themesItem.showsIndicator = false
+        themesItem.menu = NSMenu()
+        themesItem.menu.delegate = self
 
         let statsItem = NSToolbarItem(.toolbarStatsItem, label: "Stats", symbol: "chart.bar")
         statsItem.target = self

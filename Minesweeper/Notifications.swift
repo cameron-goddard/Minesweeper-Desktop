@@ -11,7 +11,6 @@ extension Notification.Name {
     static let updateStat = Notification.Name("UpdateStats")
     static let resetStats = Notification.Name("ResetStats")
     static let revealStats = Notification.Name("RevealStats")
-    static let updateFavorites = Notification.Name("UpdateFavorites")
     static let setTheme = Notification.Name("SetTheme")
     static let setSubtitle = Notification.Name("SetSubtitle")
     static let updateInfoBar = Notification.Name("UpdateInfoBar")

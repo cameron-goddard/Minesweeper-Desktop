@@ -132,7 +132,7 @@ class GameScene: SKScene {
         self.addChild(board.node)
 
         if isThemePreview {
-            // Add a transparent blocker to prevent user interaction in the themes settings window
+            // Add a transparent blocker to prevent user interaction
             let blocker = SKSpriteNode(color: .clear, size: self.size)
             blocker.position = .zero
             blocker.zPosition = 1000
@@ -140,6 +140,7 @@ class GameScene: SKScene {
 
             mineCounter.mines = 7
             gameTimer.elapsedTime = 42
+            gameTimer.set(value: 42)
         }
     }
 
@@ -172,13 +173,16 @@ class GameScene: SKScene {
     ///   - won: Whether the player won the game
     ///   - time: When the action that ended the game happened
     func finishGame(won: Bool, at time: TimeInterval) {
+        gameState = won ? .Won : .Lost
         gameTimer.stop(at: time)
-        revealStats()
         selection = .none
 
+        revealStats()
+        replay = makeReplay()
+
         if won {
-            gameState = .Won
             board.flagMines()
+            mineCounter.reset(mines: 0)
             mainButton.set(state: .Cool)
 
             if bestTimeEligible {
@@ -186,13 +190,10 @@ class GameScene: SKScene {
                     gameTimer.elapsedTime, for: difficulty, to: Defaults[.BestTimes.bestTimes])
             }
         } else {
-            gameState = .Lost
             board.lostGame()
             mainButton.set(state: .Dead)
         }
 
-        replay = makeReplay()
-        
         // Automatically save the replay if appropriate
         if won, bestTimeEligible, !difficulty.hasSuffix("Custom"), Defaults[.Gameplay.saveReplays] {
             do {

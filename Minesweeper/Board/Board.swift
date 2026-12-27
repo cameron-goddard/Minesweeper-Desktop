@@ -339,7 +339,13 @@ class Board {
                         createBlankFrom(row: r, col: c, avoid: [tile])
                     }
                     setNumbers()
-                    reveal(r: r, c: c)
+
+                    // Don't reveal any mines
+                    if tile.value == .Empty {
+                        reveal(r: r, c: c)
+                    } else {
+                        setAt(r: r, c: c, state: .Uncovered)
+                    }
                 } else {
                     tile.setState(state: .Uncovered)
                     revealedTiles += 1

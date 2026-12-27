@@ -86,6 +86,7 @@ import Testing
             #expect(!board.revealAt(r: r, c: c, isChord: false))
             #expect(board.tileAt(r: r, c: c)?.state == .Uncovered)
             #expect(board.minesLayout.count == mines)
+            #expect(board.minesLayout.allSatisfy { board.tileAt(r: $0, c: $1)?.state == .Covered })
             #expect(values(of: board) == expectedValues(of: board))
         }
     }

@@ -38,6 +38,9 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationWillFinishLaunching(_ aNotification: Notification) {
+        // Remove all full screen references
+        UserDefaults.standard.register(defaults: ["NSFullScreenMenuItemEverywhere": false])
+
         // Apply the Appearance setting before any window shows
         NSApp.appearance = Defaults[.General.appearance].appKitAppearance
         Task {
@@ -209,6 +212,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
                 NSStoryboard.main.instantiateController(withIdentifier: "Main") as! ViewController
             controller.replayGame = try replay.read()
             gameWindow?.windowController?.contentViewController = controller
+            gameWindow?.makeKeyAndOrderFront(nil)
         } catch {
             let alert = NSAlert()
             alert.messageText = "Invalid Replay File"
@@ -256,8 +260,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         else { return }
 
         do {
-            let (rows, cols, minesLayout) = try Board.deserialize(Data(contentsOf: url))
-            Defaults[.Game.customDifficulty] = [rows, cols, minesLayout.count]
+            let loadedBoard = try Board.deserialize(Data(contentsOf: url))
 
             oldScene.gameTimer.reset()
 
@@ -265,9 +268,10 @@ class AppDelegate: NSObject, NSApplicationDelegate {
                 NSStoryboard.main.instantiateController(withIdentifier: "Main") as! ViewController
 
             controller.difficulty = "Loaded Custom"
-            controller.minesLayout = minesLayout
+            controller.loadedBoard = loadedBoard
 
             window.windowController?.contentViewController = controller
+            window.makeKeyAndOrderFront(nil)
         } catch {
             let alert = NSAlert()
             alert.messageText = "Invalid Board File"
@@ -338,7 +342,19 @@ extension NSStoryboard {
 }
 
 extension AppDelegate: NSMenuItemValidation {
+
+    private static let gameActions: Set<Selector> = [
+        #selector(newGame(_:)), #selector(restartGame(_:)), #selector(customGame(_:)),
+        #selector(showBestTimes(_:)), #selector(saveBoard(_:)), #selector(openBoard(_:)),
+        #selector(watchReplay(_:)), #selector(openReplay(_:)), #selector(saveReplay(_:)),
+        #selector(shareReplay(_:)),
+    ]
+
     func validateMenuItem(_ menuItem: NSMenuItem) -> Bool {
+        // Don't change the game behind a sheet, or open another sheet after it
+        if gameWindow?.attachedSheet != nil, let action = menuItem.action, Self.gameActions.contains(action) {
+            return false
+        }
         if menuItem.action == #selector(toggleKeepOnTop(_:)) {
             if let window = NSApplication.shared.keyWindow {
                 menuItem.state = (window.level == .floating) ? .on : .off

@@ -103,14 +103,20 @@ class WindowController: NSWindowController {
     }
 
     @objc func toggleStatsWindow() {
-        if statsWC.window!.isVisible {
-            statsWC.window?.close()
+        guard let window, let panel = statsWC.window else { return }
+
+        if panel.isVisible {
+            panel.close()
         } else {
-            statsWC.window?.orderFront(self)
-            // TODO: Handle edge cases for screen edge
-            let x = self.window!.frame.origin.x + self.window!.frame.width + 25
-            let y = self.window!.frame.origin.y + self.window!.frame.height
-            statsWC.window!.setFrameTopLeftPoint(.init(x: x, y: y))
+            // Open from the right, or to the left if there's no room
+            if let screen = (window.screen ?? .main)?.visibleFrame {
+                let rightmost = screen.maxX - panel.frame.width
+                var x = window.frame.maxX + 25
+                if x > rightmost { x = window.frame.minX - 25 - panel.frame.width }
+                if x < screen.minX { x = rightmost }
+                panel.setFrameTopLeftPoint(NSPoint(x: x, y: window.frame.maxY))
+            }
+            panel.orderFront(self)
         }
     }
 

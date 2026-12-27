@@ -18,7 +18,7 @@ class ViewController: NSViewController {
     var difficulty = Defaults[.Game.difficulty]
     let scale = Defaults[.General.scale]
 
-    var minesLayout: [(Int, Int)]?
+    var loadedBoard: (rows: Int, cols: Int, minesLayout: [(Int, Int)])?
     var replayGame: Replay.Game?
     var rows, cols, mines: Int!
 
@@ -47,11 +47,10 @@ class ViewController: NSViewController {
             if let replayGame {
                 difficulty = "Replay"
                 (rows, cols, mines) = (replayGame.rows, replayGame.cols, replayGame.minesLayout.count)
-            } else if difficulty == "Custom" || difficulty == "Loaded Custom" {
-                rows = Defaults[.Game.customDifficulty][0]
-                cols = Defaults[.Game.customDifficulty][1]
-                mines = Defaults[.Game.customDifficulty][2]
+            } else if let loadedBoard {
+                (rows, cols, mines) = (loadedBoard.rows, loadedBoard.cols, loadedBoard.minesLayout.count)
             } else {
+                if difficulty == "Custom" { difficulties["Custom"] = Defaults[.Game.customDifficulty] }
                 rows = difficulties[difficulty]![0]
                 cols = difficulties[difficulty]![1]
                 mines = difficulties[difficulty]![2]
@@ -66,7 +65,7 @@ class ViewController: NSViewController {
                 replayGame.map { ReplayScene(size: size, scale: scale, game: $0) }
                 ?? GameScene(
                     size: size, scale: scale, rows: rows, cols: cols, mines: mines,
-                    minesLayout: minesLayout, difficulty: difficulty)
+                    minesLayout: loadedBoard?.minesLayout, difficulty: difficulty)
             view.presentScene(scene)
 
             // view.showsFPS = true

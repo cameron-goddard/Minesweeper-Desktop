@@ -14,7 +14,6 @@ struct ThemesSettingsView: View {
     private static let thumbnailWidth: CGFloat = 86
 
     @Default(.Themes.favorites) private var favorites
-    @Environment(\.openURL) private var openURL
 
     @State private var previewScene = GameScene.themePreview()
     @State private var isImporting = false
@@ -66,36 +65,27 @@ struct ThemesSettingsView: View {
         }
     }
 
-    /// The preview of `theme` beside its details and a button for finding more themes.
+    /// The preview of `theme` beside its details.
     private func header(for theme: Theme) -> some View {
         HStack(alignment: .top, spacing: 16) {
             SpriteView(scene: previewScene)
                 .frame(width: previewScene.size.width, height: previewScene.size.height)
                 .shadow(color: .black.opacity(0.10), radius: 3, y: 1)
 
-            VStack(alignment: .trailing, spacing: 12) {
-                HStack(alignment: .top) {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(theme.name)
-                        Text(theme.desc)
-                            .font(.callout)
-                            .foregroundStyle(.secondary)
-                    }
-
-                    Spacer()
-
-                    favoriteButton(for: theme)
+            HStack(alignment: .top) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(theme.name)
+                    Text(theme.desc)
+                        .font(.callout)
+                        .foregroundStyle(.secondary)
                 }
-                .padding(10)
-                .background(.quinary, in: .rect(cornerRadius: 10))
 
                 Spacer()
 
-                Button("Get Themes…") {
-                    openURL(URL(string: "https://mzrg.com/mines/msx/index.html")!)
-                }
-                .help("Find more themes online")
+                favoriteButton(for: theme)
             }
+            .padding(10)
+            .background(.quinary, in: .rect(cornerRadius: 10))
         }
         .fixedSize(horizontal: false, vertical: true)
     }

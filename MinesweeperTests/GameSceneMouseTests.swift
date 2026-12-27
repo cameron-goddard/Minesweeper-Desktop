@@ -587,6 +587,7 @@ extension Trait where Self == ConditionTrait {
 
         #expect(scene.gameState == .Won)
         #expect(scene.mainButton.state == .Cool)
+        #expect(scene.mineCounter.mines == 0)
         #expect(clicks(in: stats) == [3, 1, 0])
         #expect(stats.stats["3BV"] == 2)
     }
@@ -603,5 +604,6 @@ extension Trait where Self == ConditionTrait {
         #expect(stats.total3BV == 2)
         #expect(stats.stats["3BV/s"] == 1 / 20.0)
         #expect(stats.stats["Estimated"] == 40)
+        #expect(scene.replay?.content.contains("BBBV: 2") == true)
     }
 }

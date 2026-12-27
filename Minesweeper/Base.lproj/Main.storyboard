@@ -174,12 +174,6 @@
                                                 <action selector="showStats:" target="Voe-Tx-rLC" id="rWB-qy-eiS"/>
                                             </connections>
                                         </menuItem>
-                                        <menuItem title="Enter Full Screen" keyEquivalent="f" id="4J7-dP-txa">
-                                            <modifierMask key="keyEquivalentModifierMask" control="YES" command="YES"/>
-                                            <connections>
-                                                <action selector="toggleFullScreen:" target="Ady-hI-5gd" id="dU3-MA-1Rq"/>
-                                            </connections>
-                                        </menuItem>
                                     </items>
                                 </menu>
                             </menuItem>
@@ -447,22 +441,22 @@
                                 </textFieldCell>
                             </textField>
                             <imageView horizontalHuggingPriority="251" verticalHuggingPriority="251" translatesAutoresizingMaskIntoConstraints="NO" id="6bJ-Ap-1xS">
-                                <rect key="frame" x="145" y="141.5" width="16.5" height="17"/>
+                                <rect key="frame" x="145" y="142.5" width="16.5" height="17"/>
                                 <imageCell key="cell" refusesFirstResponder="YES" alignment="left" imageScaling="proportionallyDown" image="medal.fill" catalog="system" id="VRs-c1-819"/>
                                 <color key="contentTintColor" name="systemOrangeColor" catalog="System" colorSpace="catalog"/>
                             </imageView>
                             <imageView horizontalHuggingPriority="251" verticalHuggingPriority="251" translatesAutoresizingMaskIntoConstraints="NO" id="RnR-dK-023">
-                                <rect key="frame" x="145" y="116.5" width="16.5" height="17"/>
+                                <rect key="frame" x="145" y="117.5" width="16.5" height="17"/>
                                 <imageCell key="cell" refusesFirstResponder="YES" alignment="left" imageScaling="proportionallyDown" image="medal.fill" catalog="system" id="RJx-yR-IYj"/>
                                 <color key="contentTintColor" name="systemGrayColor" catalog="System" colorSpace="catalog"/>
                             </imageView>
                             <imageView horizontalHuggingPriority="251" verticalHuggingPriority="251" translatesAutoresizingMaskIntoConstraints="NO" id="ezk-xo-3rh">
-                                <rect key="frame" x="145" y="91.5" width="16.5" height="17"/>
+                                <rect key="frame" x="145" y="92.5" width="16.5" height="17"/>
                                 <imageCell key="cell" refusesFirstResponder="YES" alignment="left" imageScaling="proportionallyDown" image="medal.fill" catalog="system" id="CHZ-4f-QeE"/>
                                 <color key="contentTintColor" name="systemBrownColor" catalog="System" colorSpace="catalog"/>
                             </imageView>
                             <textField identifier="bestTimes.hard.1" focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="H2z-vH-Pgh">
-                                <rect key="frame" x="288" y="144" width="11" height="16"/>
+                                <rect key="frame" x="288" y="143" width="11" height="16"/>
                                 <textFieldCell key="cell" lineBreakMode="clipping" title="-" id="0wn-m6-Xga">
                                     <font key="font" metaFont="system"/>
                                     <color key="textColor" name="labelColor" catalog="System" colorSpace="catalog"/>
@@ -470,7 +464,7 @@
                                 </textFieldCell>
                             </textField>
                             <textField identifier="bestTimes.hard.2" focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="eva-9V-mBf">
-                                <rect key="frame" x="288" y="119" width="11" height="16"/>
+                                <rect key="frame" x="288" y="118" width="11" height="16"/>
                                 <textFieldCell key="cell" lineBreakMode="clipping" title="-" id="7eg-OI-vHc">
                                     <font key="font" metaFont="system"/>
                                     <color key="textColor" name="labelColor" catalog="System" colorSpace="catalog"/>
@@ -478,7 +472,7 @@
                                 </textFieldCell>
                             </textField>
                             <textField identifier="bestTimes.hard.3" focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="jxL-Wo-7V4">
-                                <rect key="frame" x="288" y="94" width="11" height="16"/>
+                                <rect key="frame" x="288" y="93" width="11" height="16"/>
                                 <textFieldCell key="cell" lineBreakMode="clipping" title="-" id="gVj-hy-sv4">
                                     <font key="font" metaFont="system"/>
                                     <color key="textColor" name="labelColor" catalog="System" colorSpace="catalog"/>
@@ -509,7 +503,7 @@
                                 </textFieldCell>
                             </textField>
                             <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="zQE-Bf-fm4">
-                                <rect key="frame" x="138" y="169" width="85" height="16"/>
+                                <rect key="frame" x="138" y="168" width="85" height="16"/>
                                 <textFieldCell key="cell" lineBreakMode="clipping" title="Intermediate" id="lhi-5e-SXX">
                                     <font key="font" metaFont="systemSemibold" size="13"/>
                                     <color key="textColor" name="secondaryLabelColor" catalog="System" colorSpace="catalog"/>
@@ -565,7 +559,7 @@ DQ
                             <constraint firstItem="Wa1-Sg-V5z" firstAttribute="leading" secondItem="zZj-ZX-7D2" secondAttribute="leading" constant="5" id="3Qb-Z7-lT8"/>
                             <constraint firstItem="H2z-vH-Pgh" firstAttribute="leading" secondItem="zZj-ZX-7D2" secondAttribute="leading" constant="30" id="3sA-Rw-PdZ"/>
                             <constraint firstItem="FbI-TJ-kLo" firstAttribute="firstBaseline" secondItem="M8y-cM-T7Z" secondAttribute="firstBaseline" id="3ui-EW-Sgs"/>
-                            <constraint firstItem="57h-QN-XIU" firstAttribute="top" secondItem="zQE-Bf-fm4" secondAttribute="bottom" constant="10" id="4QT-ke-yZS"/>
+                            <constraint firstItem="57h-QN-XIU" firstAttribute="top" secondItem="zQE-Bf-fm4" secondAttribute="bottom" constant="9" id="4QT-ke-yZS"/>
                             <constraint firstItem="Rqa-dg-y96" firstAttribute="leading" secondItem="zQE-Bf-fm4" secondAttribute="leading" constant="30" id="6jL-3C-Qi0"/>
                             <constraint firstItem="EGt-xl-m1m" firstAttribute="leading" secondItem="zQE-Bf-fm4" secondAttribute="leading" constant="30" id="7fG-6C-JWM"/>
                             <constraint firstItem="jd6-sl-YdT" firstAttribute="firstBaseline" secondItem="rJC-Vy-uBw" secondAttribute="firstBaseline" id="8jw-DY-qP9"/>
@@ -581,11 +575,11 @@ DQ
                             <constraint firstItem="P8z-31-yUJ" firstAttribute="leading" secondItem="JzS-LI-tWX" secondAttribute="leading" constant="5" id="Hyl-1A-irQ"/>
                             <constraint firstItem="mEf-Qc-tz8" firstAttribute="leading" secondItem="zZj-ZX-7D2" secondAttribute="leading" constant="5" id="IkK-Xt-5X7"/>
                             <constraint firstItem="1nN-1t-4ol" firstAttribute="leading" secondItem="PK9-a0-kvF" secondAttribute="trailing" constant="12" symbolic="YES" id="Iww-CW-2wx"/>
-                            <constraint firstItem="6bJ-Ap-1xS" firstAttribute="firstBaseline" secondItem="57h-QN-XIU" secondAttribute="firstBaseline" constant="1" id="JuK-Vt-ovl"/>
+                            <constraint firstItem="6bJ-Ap-1xS" firstAttribute="firstBaseline" secondItem="57h-QN-XIU" secondAttribute="firstBaseline" id="JuK-Vt-ovl"/>
                             <constraint firstAttribute="trailing" relation="greaterThanOrEqual" secondItem="jxL-Wo-7V4" secondAttribute="trailing" constant="8" id="LHH-2z-RCL"/>
                             <constraint firstItem="RnR-dK-023" firstAttribute="leading" secondItem="zQE-Bf-fm4" secondAttribute="leading" constant="5" id="Llk-wb-VtF"/>
                             <constraint firstItem="zZj-ZX-7D2" firstAttribute="top" secondItem="5ea-39-NtR" secondAttribute="bottom" constant="21" id="NjZ-Yd-Sl7"/>
-                            <constraint firstItem="RnR-dK-023" firstAttribute="firstBaseline" secondItem="EGt-xl-m1m" secondAttribute="firstBaseline" constant="1" id="SOy-aJ-3zh"/>
+                            <constraint firstItem="RnR-dK-023" firstAttribute="firstBaseline" secondItem="EGt-xl-m1m" secondAttribute="firstBaseline" id="SOy-aJ-3zh"/>
                             <constraint firstItem="jxL-Wo-7V4" firstAttribute="top" secondItem="eva-9V-mBf" secondAttribute="bottom" constant="9" id="Smm-dX-6ki"/>
                             <constraint firstAttribute="bottom" secondItem="PK9-a0-kvF" secondAttribute="bottom" constant="20" symbolic="YES" id="VLr-sC-cf4"/>
                             <constraint firstItem="s51-gu-Zrt" firstAttribute="top" secondItem="M8y-cM-T7Z" secondAttribute="bottom" constant="9" id="YL9-6T-gY5"/>
@@ -595,7 +589,7 @@ DQ
                             <constraint firstItem="RnR-dK-023" firstAttribute="leading" relation="greaterThanOrEqual" secondItem="M8y-cM-T7Z" secondAttribute="trailing" constant="8" symbolic="YES" id="ZjQ-Yp-yWr"/>
                             <constraint firstItem="eva-9V-mBf" firstAttribute="top" secondItem="H2z-vH-Pgh" secondAttribute="bottom" constant="9" id="ael-ZL-CWI"/>
                             <constraint firstItem="ezk-xo-3rh" firstAttribute="leading" secondItem="zQE-Bf-fm4" secondAttribute="leading" constant="5" id="akg-JL-oeJ"/>
-                            <constraint firstItem="H2z-vH-Pgh" firstAttribute="top" secondItem="zZj-ZX-7D2" secondAttribute="bottom" constant="8" id="crx-sI-uh7"/>
+                            <constraint firstItem="H2z-vH-Pgh" firstAttribute="top" secondItem="zZj-ZX-7D2" secondAttribute="bottom" constant="9" id="crx-sI-uh7"/>
                             <constraint firstItem="ezk-xo-3rh" firstAttribute="leading" relation="greaterThanOrEqual" secondItem="s51-gu-Zrt" secondAttribute="trailing" constant="8" symbolic="YES" id="d2y-x6-VdJ"/>
                             <constraint firstItem="jd6-sl-YdT" firstAttribute="leading" secondItem="JzS-LI-tWX" secondAttribute="leading" constant="5" id="d7r-ZY-qzy"/>
                             <constraint firstItem="1nN-1t-4ol" firstAttribute="top" secondItem="VPK-hU-ueM" secondAttribute="bottom" constant="20" symbolic="YES" id="dr3-za-FQy"/>
@@ -603,7 +597,7 @@ DQ
                             <constraint firstItem="VPK-hU-ueM" firstAttribute="leading" secondItem="lYG-Va-3I3" secondAttribute="leading" id="h8T-Sb-PPq"/>
                             <constraint firstItem="zQE-Bf-fm4" firstAttribute="leading" secondItem="JzS-LI-tWX" secondAttribute="leading" constant="120" id="hlC-5o-bte"/>
                             <constraint firstAttribute="trailing" secondItem="VPK-hU-ueM" secondAttribute="trailing" id="hn9-4e-4ae"/>
-                            <constraint firstItem="zQE-Bf-fm4" firstAttribute="top" secondItem="5ea-39-NtR" secondAttribute="bottom" constant="20" id="iWw-uP-VUa"/>
+                            <constraint firstItem="zQE-Bf-fm4" firstAttribute="top" secondItem="5ea-39-NtR" secondAttribute="bottom" constant="21" id="iWw-uP-VUa"/>
                             <constraint firstItem="PK9-a0-kvF" firstAttribute="top" secondItem="VPK-hU-ueM" secondAttribute="bottom" constant="20" symbolic="YES" id="ikT-df-DRN"/>
                             <constraint firstItem="FbI-TJ-kLo" firstAttribute="leading" secondItem="JzS-LI-tWX" secondAttribute="leading" constant="5" id="iyP-tt-viz"/>
                             <constraint firstItem="Wa1-Sg-V5z" firstAttribute="leading" relation="greaterThanOrEqual" secondItem="EGt-xl-m1m" secondAttribute="trailing" constant="8" symbolic="YES" id="jgo-ti-Uuk"/>
@@ -611,12 +605,12 @@ DQ
                             <constraint firstItem="PK9-a0-kvF" firstAttribute="leading" relation="greaterThanOrEqual" secondItem="lYG-Va-3I3" secondAttribute="leading" constant="20" symbolic="YES" id="mR4-Kd-7sW"/>
                             <constraint firstItem="rJC-Vy-uBw" firstAttribute="leading" secondItem="JzS-LI-tWX" secondAttribute="leading" constant="30" id="nWS-HM-Ev6"/>
                             <constraint firstItem="s51-gu-Zrt" firstAttribute="leading" secondItem="JzS-LI-tWX" secondAttribute="leading" constant="30" id="oXo-fC-j22"/>
-                            <constraint firstItem="FHy-Q6-uI0" firstAttribute="firstBaseline" secondItem="jxL-Wo-7V4" secondAttribute="firstBaseline" constant="1" id="olB-s0-HTf"/>
-                            <constraint firstItem="Wa1-Sg-V5z" firstAttribute="firstBaseline" secondItem="eva-9V-mBf" secondAttribute="firstBaseline" constant="1" id="ou4-TH-woY"/>
-                            <constraint firstItem="ezk-xo-3rh" firstAttribute="firstBaseline" secondItem="Rqa-dg-y96" secondAttribute="firstBaseline" constant="1" id="ovw-XQ-f4I"/>
+                            <constraint firstItem="FHy-Q6-uI0" firstAttribute="firstBaseline" secondItem="jxL-Wo-7V4" secondAttribute="firstBaseline" id="olB-s0-HTf"/>
+                            <constraint firstItem="Wa1-Sg-V5z" firstAttribute="firstBaseline" secondItem="eva-9V-mBf" secondAttribute="firstBaseline" id="ou4-TH-woY"/>
+                            <constraint firstItem="ezk-xo-3rh" firstAttribute="firstBaseline" secondItem="Rqa-dg-y96" secondAttribute="firstBaseline" id="ovw-XQ-f4I"/>
                             <constraint firstAttribute="trailing" relation="greaterThanOrEqual" secondItem="5ea-39-NtR" secondAttribute="trailing" constant="20" symbolic="YES" id="q5g-Qp-P5t"/>
                             <constraint firstItem="JzS-LI-tWX" firstAttribute="top" secondItem="5ea-39-NtR" secondAttribute="bottom" constant="21" id="qQm-Av-XCD"/>
-                            <constraint firstItem="mEf-Qc-tz8" firstAttribute="firstBaseline" secondItem="H2z-vH-Pgh" secondAttribute="firstBaseline" constant="1" id="sdf-AN-gVq"/>
+                            <constraint firstItem="mEf-Qc-tz8" firstAttribute="firstBaseline" secondItem="H2z-vH-Pgh" secondAttribute="firstBaseline" id="sdf-AN-gVq"/>
                             <constraint firstItem="EGt-xl-m1m" firstAttribute="top" secondItem="57h-QN-XIU" secondAttribute="bottom" constant="9" id="t5g-KC-wEF"/>
                             <constraint firstItem="eva-9V-mBf" firstAttribute="leading" secondItem="zZj-ZX-7D2" secondAttribute="leading" constant="30" id="tSK-Po-qJJ"/>
                             <constraint firstItem="zZj-ZX-7D2" firstAttribute="leading" relation="greaterThanOrEqual" secondItem="zQE-Bf-fm4" secondAttribute="trailing" constant="8" symbolic="YES" id="tur-wE-01k"/>

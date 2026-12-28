@@ -151,8 +151,11 @@ struct ThemesSettingsView: View {
             }
         }
         .contextMenu {
+            Button(theme.isFavorite ? "Remove from Favorites" : "Add to Favorites") {
+                ThemeManager.shared.setFavorite(!theme.isFavorite, for: theme)
+            }
             if !theme.isDefault {
-                Button("Delete Theme", role: .destructive) {
+                Button("Delete Theme…", role: .destructive) {
                     themePendingDeletion = theme
                 }
             }

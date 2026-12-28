@@ -91,6 +91,12 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         true
     }
 
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows: Bool) -> Bool {
+        guard let gameWindow, !gameWindow.isVisible, !gameWindow.isMiniaturized else { return true }
+        gameWindowController?.showWindow(nil)
+        return false
+    }
+
     // MARK: - Games
 
     private func makeGameController() -> ViewController {

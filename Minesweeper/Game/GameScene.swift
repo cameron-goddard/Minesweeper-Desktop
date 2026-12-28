@@ -297,9 +297,9 @@ class GameScene: SKScene {
         mineCounter.reset(mines: mines)
     }
 
-    /// Starts over with the same board
+    /// Starts over with the same board, or a new one if the current game was unstarted
     func restart() {
-        newGame(restart: true)
+        newGame(restart: gameState != .unstarted || board.loadedBoard)
     }
 
     /// Required method

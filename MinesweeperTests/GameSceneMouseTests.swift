@@ -215,6 +215,9 @@ extension Trait where Self == ConditionTrait {
         #expect(scene.bestTimeEligible == false)
         scene.newGame()
         #expect(scene.bestTimeEligible == true)
+        // Restarting before anything is revealed gives nothing away
+        scene.restart()
+        #expect(scene.bestTimeEligible == true)
         _ = scene.board.generateNoGuess(r: 0, c: 0)
         #expect(scene.bestTimeEligible == false)
         scene.newGame(restart: true)
@@ -325,6 +328,14 @@ extension Trait where Self == ConditionTrait {
     @Test(arguments: [(0.29, "0.29"), (9.996, "9.99")])
     func timesAreCutOffAfterHundredths(time: TimeInterval, text: String) {
         #expect(GameTimer.format(time) == text)
+    }
+
+    @Test(.needsFlags) func controlClickingFlags() {
+        send(.leftMouseDown, .tile(0, 0), modifiers: .control)
+        send(.leftMouseUp, .tile(0, 0), modifiers: .control)
+        #expect(state(0, 0) == .flagged)
+        #expect(scene.mousePress == .none)
+        #expect(scene.replayEvents.map(\.action) == [.rightDown, .rightUp])
     }
 
     // MARK: - Drags that start on the board

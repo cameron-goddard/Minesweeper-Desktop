@@ -12,6 +12,9 @@ extension GameScene {
     // MARK: - Left button
 
     override func mouseDown(with event: NSEvent) {
+        // Control clicks are registered as left clicks
+        if event.modifierFlags.contains(.control), mousePress == .none { return rightMouseDown(with: event) }
+
         highlight = nil
         if isMainButton(event) { mainButton.set(state: .happyPressed) }
         if gameState.isFinished { return }
@@ -53,7 +56,9 @@ extension GameScene {
         case .chordReleased:
             record(.leftUp, with: event)
             mousePress = .none
-        case .none, .right, .middle: updateMainButton()
+        // Control clicks are registered as left clicks
+        case .right: rightMouseUp(with: event)
+        case .none, .middle: updateMainButton()
         }
     }
 

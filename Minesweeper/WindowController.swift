@@ -64,6 +64,12 @@ final class WindowController: NSWindowController {
         }
 
         window?.level = Defaults[.General.keepOnTop] ? .floating : .normal
+        shouldCascadeWindows = false
+    }
+
+    override func showWindow(_ sender: Any?) {
+        super.showWindow(sender)
+        replayPanel?.orderFront(sender)
     }
 
     @objc private func zoomButtonClicked(_ sender: Any?) {
@@ -141,6 +147,26 @@ final class WindowController: NSWindowController {
         ThemeManager.shared.setCurrent(with: name)
         Defaults[.Themes.theme] = name
         gameScene?.updateTextures()
+    }
+}
+
+extension WindowController: NSWindowDelegate {
+    /// Close the stats and replay panels when the game window closes
+    func windowWillClose(_ notification: Notification) {
+        statsPanel.orderOut(self)
+        replayPanel?.orderOut(self)
+    }
+
+    // There is a bug where the title sometimes gets cut off by the More Items button.
+    // Until this is fixed, work around this by laying out the titlebar after a resize.
+    func windowDidResize(_ notification: Notification) {
+        guard let window, let titlebar = window.standardWindowButton(.closeButton)?.superview else { return }
+        // Small boards at 1x have no room for the title
+        window.titleVisibility = window.frame.width < 220 ? .hidden : .visible
+        DispatchQueue.main.async {
+            window.layoutIfNeeded()
+            for view in titlebar.subviews { view.needsLayout = true }
+        }
     }
 }
 
@@ -242,18 +268,4 @@ extension NSToolbarItem.Identifier {
     static let toolbarThemesMenuItem = NSToolbarItem.Identifier(rawValue: "ToolbarThemesMenuItem")
     static let toolbarStatsItem = NSToolbarItem.Identifier(rawValue: "ToolbarStatsItem")
     static let toolbarMoreMenuItem = NSToolbarItem.Identifier(rawValue: "ToolbarMoreMenuItem")
-}
-
-extension WindowController: NSWindowDelegate {
-    // There is a bug where the title sometimes gets cut off by the More Items button.
-    // Until this is fixed, work around this by laying out the titlebar after a resize.
-    func windowDidResize(_ notification: Notification) {
-        guard let window, let titlebar = window.standardWindowButton(.closeButton)?.superview else { return }
-        // Small boards at 1x have no room for the title
-        window.titleVisibility = window.frame.width < 220 ? .hidden : .visible
-        DispatchQueue.main.async {
-            window.layoutIfNeeded()
-            for view in titlebar.subviews { view.needsLayout = true }
-        }
-    }
 }

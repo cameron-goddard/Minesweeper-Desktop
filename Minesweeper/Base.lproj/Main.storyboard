@@ -3,6 +3,7 @@
     <dependencies>
         <deployment identifier="macosx"/>
         <plugIn identifier="com.apple.InterfaceBuilder.CocoaPlugin" version="25509"/>
+        <capability name="NSView safe area layout guides" minToolsVersion="12.0"/>
         <capability name="documents saved in the Xcode 8 format" minToolsVersion="8.0"/>
     </dependencies>
     <scenes>
@@ -290,7 +291,7 @@
             <objects>
                 <viewController storyboardIdentifier="Main" id="XfG-lQ-9wD" customClass="ViewController" customModule="Minesweeper" customModuleProvider="target" sceneMemberID="viewController">
                     <view key="view" id="m2S-Jp-Qdl">
-                        <rect key="frame" x="0.0" y="0.0" width="304" height="412"/>
+                        <rect key="frame" x="0.0" y="0.0" width="304" height="426"/>
                         <autoresizingMask key="autoresizingMask"/>
                         <subviews>
                             <stackView distribution="fill" orientation="vertical" alignment="leading" spacing="0.0" horizontalStackHuggingPriority="249.99998474121094" verticalStackHuggingPriority="249.99998474121094" detachesHiddenViews="YES" translatesAutoresizingMaskIntoConstraints="NO" id="nBr-St-cK1">
@@ -346,11 +347,13 @@
                             </stackView>
                         </subviews>
                         <constraints>
-                            <constraint firstItem="nBr-St-cK1" firstAttribute="top" secondItem="m2S-Jp-Qdl" secondAttribute="top" constant="38" id="A6D-IZ-mkl"/>
+                            <constraint firstItem="nBr-St-cK1" firstAttribute="top" secondItem="sfA-ar-Ea1" secondAttribute="top" id="A6D-IZ-mkl"/>
                             <constraint firstAttribute="bottom" secondItem="nBr-St-cK1" secondAttribute="bottom" id="X4H-0v-QDm"/>
                             <constraint firstItem="nBr-St-cK1" firstAttribute="leading" secondItem="m2S-Jp-Qdl" secondAttribute="leading" id="ao1-pn-0Ar"/>
                             <constraint firstAttribute="trailing" secondItem="nBr-St-cK1" secondAttribute="trailing" id="nBr-c9-trl"/>
                         </constraints>
+                        <viewLayoutGuide key="safeArea" id="sfA-ar-Ea1"/>
+                        <viewLayoutGuide key="layoutMargins" id="Hkl-l0-hq2"/>
                     </view>
                     <connections>
                         <outlet property="infoBar" destination="nBr-Vw-bA1" id="nBr-o1-bar"/>

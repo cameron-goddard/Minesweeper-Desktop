@@ -11,8 +11,8 @@ A modern Minesweeper clone for the Mac. Designed to retain the classic Minesweep
 
 
 <p align="left">
-  <img width="300" alt="Beginner Covered" src="https://github.com/user-attachments/assets/bc9e6aef-65cd-4436-b438-3f5d031bc3e6" />
-  <img width="398" alt="Intermediate in Progress with Stats" src="https://github.com/user-attachments/assets/29eb5823-8876-43db-b932-5865852b0fc0" />
+  <img width="300" alt="Beginner Covered" src="https://github.com/user-attachments/assets/f5d718f6-c126-46bc-85f1-3e89be9a9252" />
+  <img width="398" alt="Intermediate in Progress with Stats" src="https://github.com/user-attachments/assets/3f5c76c4-0123-4fd5-97d3-9dae2a47f414" />
 </p>
 
 ## Themes
@@ -20,8 +20,8 @@ Themes are fully compatible with [Minesweeper X](https://www.curtisbright.com/ms
 
 
 <p align="left">
-<img width="300" alt="Theme Preview" src="https://github.com/user-attachments/assets/3bbd95f1-4f8d-40c9-8520-de2f398d433d" />
-<img width="324" alt="Theme Preview with Settings" src="https://github.com/user-attachments/assets/c0bb703d-d086-4407-a507-d521ce588b3d" />
+<img width="300" alt="Theme Preview" src="https://github.com/user-attachments/assets/9f0dadd0-ad05-42e4-addb-f3dce2b7b420" />
+<img width="324" alt="Theme Preview with Settings" src="https://github.com/user-attachments/assets/f2fc7463-5c25-496a-a2eb-de8daed05f02" />
 </p>
 
 ## Roadmap

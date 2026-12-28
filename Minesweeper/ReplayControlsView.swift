@@ -54,7 +54,7 @@ struct ReplayControlsView: View {
                     action: scene.togglePlaying
                 )
                 .font(.system(size: 28))
-                .frame(width: 50)
+                .frame(width: 40)
                 Button("Next Click", systemImage: "forward.frame.fill") { scene.skip(forward: true) }
 
                 Menu {

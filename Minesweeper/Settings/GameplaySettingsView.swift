@@ -27,7 +27,7 @@ struct GameplaySettingsView: View {
 
                 Toggle(isOn: $noGuess) {
                     Text("No-guess mode")
-                    Text("Every board can be solved without guessing")
+                    Text("The board can be solved without guessing")
                 }
             }
 
@@ -39,7 +39,7 @@ struct GameplaySettingsView: View {
 
                 Toggle(isOn: $questions) {
                     Text("Use question marks")
-                    Text("Right-click a flag to change it to a “?”")
+                    Text("Right-click a flag to change it to a \"?\"")
                 }
                 .disabled(!flags)
 

@@ -29,8 +29,7 @@ class MinesweeperUITestCase: XCTestCase {
 
     override func setUp() async throws {
         continueAfterFailure = false
-        // Pin saved settings so tests start from the same state regardless of earlier runs.
-        app.launchArguments += ["-SUEnableAutomaticChecks", "0", "-difficulty", "Beginner"]
+        app.launchArguments += ["-SUEnableAutomaticChecks", "0"]
         app.launch()
 
         XCTAssertTrue(

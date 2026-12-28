@@ -48,6 +48,7 @@ final class CustomGameSheetTests: MinesweeperUITestCase {
     func testGenerateResizesWindowToCustomBoard() throws {
         try skipUnlessCI()
 
+        app.typeKey("1", modifierFlags: .command)
         let originalSize = mainWindow.frame.size
         openCustomGameSheet()
 

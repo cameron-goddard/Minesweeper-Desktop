@@ -233,9 +233,6 @@
                                         </menuItem>
                                         <menuItem title="Buy Me a Coffee…" id="vgV-Pg-hGf">
                                             <modifierMask key="keyEquivalentModifierMask"/>
-                                            <connections>
-                                                <action selector="buyMeACoffee:" target="Voe-Tx-rLC" id="bMc-Hl-3cc"/>
-                                            </connections>
                                         </menuItem>
                                     </items>
                                 </menu>

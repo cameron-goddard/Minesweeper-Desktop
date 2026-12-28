@@ -72,6 +72,8 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         #else
             checkForUpdatesItem.target = updaterController
             checkForUpdatesItem.action = #selector(SPUStandardUpdaterController.checkForUpdates(_:))
+            buyMeACoffeeItem.target = self
+            buyMeACoffeeItem.action = #selector(buyMeACoffee(_:))
 
             if #available(macOS 26.0, *) {
                 checkForUpdatesItem.image = NSImage(
@@ -258,7 +260,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     #if !APP_STORE
-        @IBAction func buyMeACoffee(_ sender: NSMenuItem) {
+        @objc func buyMeACoffee(_ sender: NSMenuItem) {
             NSWorkspace.shared.open(URL(string: "https://ko-fi.com/camerongoddard")!)
         }
     #endif

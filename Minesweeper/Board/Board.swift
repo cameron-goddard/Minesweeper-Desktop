@@ -219,7 +219,6 @@ final class Board {
     /// - Returns: True if a mine was revealed, false otherwise
     func revealAt(r: Int, c: Int, isChord: Bool) -> Bool {
         let tile = tiles[r][c]
-        print("[" + String(r) + ", " + String(c) + "]")
 
         if isChord { return chord(on: tile) }
         guard tile.state != .uncovered else { return false }

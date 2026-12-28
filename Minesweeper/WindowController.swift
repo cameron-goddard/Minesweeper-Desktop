@@ -243,3 +243,17 @@ extension NSToolbarItem.Identifier {
     static let toolbarStatsItem = NSToolbarItem.Identifier(rawValue: "ToolbarStatsItem")
     static let toolbarMoreMenuItem = NSToolbarItem.Identifier(rawValue: "ToolbarMoreMenuItem")
 }
+
+extension WindowController: NSWindowDelegate {
+    // There is a bug where the title sometimes gets cut off by the More Items button.
+    // Until this is fixed, work around this by laying out the titlebar after a resize.
+    func windowDidResize(_ notification: Notification) {
+        guard let window, let titlebar = window.standardWindowButton(.closeButton)?.superview else { return }
+        // Small boards at 1x have no room for the title
+        window.titleVisibility = window.frame.width < 220 ? .hidden : .visible
+        DispatchQueue.main.async {
+            window.layoutIfNeeded()
+            for view in titlebar.subviews { view.needsLayout = true }
+        }
+    }
+}
